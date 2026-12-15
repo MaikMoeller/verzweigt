@@ -22,7 +22,8 @@ Markdowns), `design-pruefen` (Oberfläche gegen `DESIGN.md`, Screenshots und Bar
 (Push auf den Fork einer anderen Person), `prs-abarbeiten` (alle offenen Pull Requests, vom einfachsten Merge an),
 `issue-schreiben`, `board-pflegen` (das Board auf GitHub), `release`, `fehler-eingrenzen` (Ursache eines Fehlers über
 eine rote Prüfung finden) und `vorhaben-klaeren` (einen Plan vor dem Bauen mit der Person durchfragen),
-`sicherheit-pruefen` (Lücken mit Angriffstest belegen, parallel zu `tdd-review` oder als Audit).
+`sicherheit-pruefen` (Lücken mit Angriffstest belegen, parallel zu `tdd-review` oder als Audit),
+`funde-sichten` (ob aus einem Nebenfund ein Issue wird).
 Aus diesem Projekt: `checks` (alle Prüfungen, auch E2E gegen Forgejo im Container).
 
 ## Nie
