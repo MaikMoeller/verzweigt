@@ -485,4 +485,5 @@ deploy/             compose.yml und Podman-Quadlet
   angemeldet wird alice einmal über das Formular von Forgejo (`e2e/auth.setup.ts`, OAuth2-App aus `e2e/oauth.ts`); Ablauf in
   [Entwicklung](docs/entwicklung.md#prüfungen). Jede Seite läuft hell und dunkel durch axe.
 - **Screenshots** der Hauptseiten hell und dunkel entstehen gegen dieselben Testdaten in `e2e/screenshots.spec.ts` (`bun run screenshots`) und landen in
-  `docs/screenshots/`; in der CI über **Actions → Update screenshots**.
+  `docs/screenshots/`; in der CI nach jedem erfolgreichen Release, wenn sich seit den letzten Bildern etwas geändert hat, das
+  sie zeigen (App, Texte, Testdaten, Aufnahmen), sonst von Hand über **Actions → Update screenshots** (macht immer Bilder).

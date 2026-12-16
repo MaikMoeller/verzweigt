@@ -23,7 +23,8 @@ Im selben Pull Request, und nur das:
 - Tests: Vitest für reine Funktionen, Playwright gegen das echte Forgejo für Seiten (keine Mocks der API);
 - die Doku in `docs/`, `ARCHITECTURE.md` oder `ROADMAP.md`, die es beschreibt;
 - das README, wenn eine sichtbare Funktion dazukommt, sich ändert oder wegfällt;
-- nach einer Änderung am Aussehen die Screenshots: **Actions → Update screenshots → Run workflow**, dann ansehen.
+- nach einer Änderung am Aussehen die Screenshots: Sie laufen nach dem nächsten Release von selbst; wer sie eher
+  braucht: **Actions → Update screenshots → Run workflow**. Danach ansehen.
 
 ## Prüfungen
 
