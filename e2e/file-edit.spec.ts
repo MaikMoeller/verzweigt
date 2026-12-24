@@ -201,7 +201,8 @@ test.describe("als alice", () => {
       await expect(page).toHaveURL(/\/compare\/main\.\.\.alice-patch-1$/);
       // Im Browser zurück, ohne die Seite neu zu laden
       await page.getByRole("link", { name: "Code", exact: true }).click();
-      await page.getByRole("link", { name: "a.md", exact: true }).click();
+      // In der Dateiliste gehört die Größe zum Namen; der Vergleich, von dem der Test kommt, hat auch einen Link „a.md“
+      await page.getByRole("link", { name: /^a\.md \d+ B/ }).click();
       await page.getByRole("link", { name: "Edit file" }).click();
       // Über 65.535 Zeichen, die Grenze von Kommentaren; wenige Zeilen, weil fill sonst sehr langsam wird
       await patch(`${"long line ".repeat(100)}\n\n`.repeat(80));

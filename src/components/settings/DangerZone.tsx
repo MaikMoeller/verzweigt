@@ -1,8 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type ReactNode, useState } from "react";
+import { SLUG } from "~/lib/schemas/settings.ts";
 import type { RepoSettings } from "~/lib/settings-types.ts";
 import { m } from "~/paraglide/messages.js";
-import { renameRepo, SLUG, setArchived, transferRepo } from "~/server/fns/settings-actions.ts";
+import { renameRepo, setArchived, transferRepo } from "~/server/fns/settings-actions.ts";
 import { Button } from "../ui/button.tsx";
 import { TextField } from "../ui/field.tsx";
 import { ConfirmButton, FormFooter, SettingsPanel } from "./SettingsPanel.tsx";

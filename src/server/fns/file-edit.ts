@@ -10,12 +10,12 @@ import {
   withLineEnding,
 } from "../../lib/file-edit.ts";
 import { hasDotSegment, parentPath } from "../../lib/paths.ts";
+import { splatSchema } from "../../lib/schemas/refs.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import { currentSession } from "../auth/session.ts";
 import { refusable } from "../branches.ts";
 import { fileFailure, fileStillAt, loadFileForEdit, loadNewFileTarget, remainingFolder } from "../file-edit.ts";
 import { forgejo } from "../forgejo/client.ts";
-import { splatSchema } from "./refs.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**

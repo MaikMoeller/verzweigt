@@ -2,11 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { sameIssue } from "../../lib/issue-ref.ts";
 import { LOCK_REASONS, type PinResult } from "../../lib/issue-state.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import type { IssueSummary } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, callNoContent, forgejo } from "../forgejo/client.ts";
 import { toIssueSummary } from "../issues.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**

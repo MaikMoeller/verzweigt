@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { hasDotSegment } from "../../lib/paths.ts";
 import type { PullList, PullSignals } from "../../lib/pull-list-types.ts";
+import { issueListSchema } from "../../lib/schemas/issues.ts";
 import type { CommitSummary, Page, Pull, PullFiles, PullPage, Review, ReviewThread } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { loadDiff } from "../diff.ts";
@@ -13,7 +14,6 @@ import { renderMarkdown } from "../markdown.ts";
 import { isBehind, mergeStyles, scheduledAutoMerge, updateStyles } from "../merge.ts";
 import { loadPullDetails, loadPulls, loadRequiredApprovals, loadViewer } from "../pull-list.ts";
 import { toChecks, toPullParts, toPullRef, toPullSignals, toPullSummary, toReview, toThreads } from "../pulls.ts";
-import { issueListSchema } from "./issues.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 /** Pull Requests: Unterhaltung mit Reviews und Prüfungen, Dateien, Commits */

@@ -2,11 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { isDueDay } from "../../lib/due-date.ts";
 import { dueToApi, MILESTONE_TITLE_MAX } from "../../lib/milestones.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import type { SettingsResult } from "../../lib/settings-types.ts";
 import { currentSession } from "../auth/session.ts";
 import { forgejo } from "../forgejo/client.ts";
 import { settingsCall } from "../settings-calls.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -18,7 +18,7 @@ import { unwrap } from "./shared.ts";
 const repoSchema = z.object({ owner: slugSchema, repo: slugSchema });
 const idSchema = repoSchema.extend({ id: z.number().int().min(1) });
 
-export const milestoneInputSchema = z.object({
+const milestoneInputSchema = z.object({
   title: z.string().trim().min(1).max(MILESTONE_TITLE_MAX),
   description: z.string().max(65_536),
   due: z.union([z.literal(""), z.string().refine(isDueDay)]),

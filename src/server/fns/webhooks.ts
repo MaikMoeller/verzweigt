@@ -1,19 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { slugSchema } from "../../lib/schemas/settings.ts";
+import { webhookSchema } from "../../lib/schemas/webhooks.ts";
 import type { SettingsResult } from "../../lib/settings-types.ts";
-import {
-  canTestHooks,
-  HOOK_CONTENT_TYPES,
-  HOOK_EVENT_MODES,
-  HOOK_EVENTS,
-  HOOK_TYPES,
-  type Webhook,
-} from "../../lib/webhooks.ts";
+import { canTestHooks, HOOK_TYPES, type Webhook } from "../../lib/webhooks.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { settingsCall } from "../settings-calls.ts";
 import { hooksBase, toCreateHookOption, toEditHookOption, toWebhook } from "../webhooks.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -29,20 +23,10 @@ async function requireSession() {
 
 const NO_CONTENT = { parseAs: "text" } as const;
 
-export const hookScopeSchema = z.discriminatedUnion("kind", [
+const hookScopeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("repo"), owner: slugSchema, repo: slugSchema }),
   z.object({ kind: z.literal("org"), org: slugSchema }),
 ]);
-
-/** Forgejo nimmt nur http und https (IsValidURL in modules/validation/helpers.go) */
-export const webhookSchema = z.object({
-  url: z.url({ protocol: /^https?$/ }).max(2048),
-  contentType: z.enum(HOOK_CONTENT_TYPES),
-  mode: z.enum(HOOK_EVENT_MODES),
-  events: z.array(z.enum(HOOK_EVENTS)).max(HOOK_EVENTS.length),
-  branchFilter: z.string().trim().max(1024),
-  active: z.boolean(),
-});
 
 const scopeSchema = z.object({ scope: hookScopeSchema });
 const idSchema = scopeSchema.extend({ id: z.number().int().min(1) });

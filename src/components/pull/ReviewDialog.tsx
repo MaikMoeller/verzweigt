@@ -18,6 +18,11 @@ const EVENT_LABEL: Record<ReviewEvent, { title: () => string; text: () => string
   REQUEST_CHANGES: { title: m.review_event_request_changes, text: m.review_event_request_changes_text },
 };
 
+/** Radix hört Esc vor dem Textfeld: Sind dort Vorschläge offen (useMentions), schließt es nur sie */
+const keepForSuggestions = (event: KeyboardEvent) => {
+  if (document.activeElement?.hasAttribute("aria-activedescendant")) event.preventDefault();
+};
+
 /**
  * Review absenden: Text, Art und die gesammelten Zeilenkommentare in einem Aufruf. Zustimmen oder Änderungen
  * anfordern darf nicht, wer den Pull Request eröffnet hat (preparePullReviewType in pull_review.go); Änderungen
@@ -92,7 +97,7 @@ export function ReviewDialog({
           <span className="rounded-full bg-background/20 px-1.5 text-xs">{drafts.length}</span>
         ) : null}
       </Button>
-      <DialogContent>
+      <DialogContent onEscapeKeyDown={keepForSuggestions}>
         <form
           className="flex flex-col gap-4 p-5"
           onSubmit={(formEvent) => {

@@ -1,11 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { deployKeySchema, names, tagRuleSchema } from "../../lib/schemas/access.ts";
+import { repoSchema, slugSchema } from "../../lib/schemas/settings.ts";
 import { COLLABORATOR_PERMISSIONS, PUSH_MODES, type SettingsResult } from "../../lib/settings-types.ts";
 import { currentSession } from "../auth/session.ts";
 import { forgejo } from "../forgejo/client.ts";
 import { toBranchProtectionOption } from "../settings.ts";
 import { settingsCall } from "../settings-calls.ts";
-import { repoSchema, slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -58,12 +59,6 @@ export const setTeam = createServerFn({ method: "POST" })
     );
   });
 
-export const deployKeySchema = z.object({
-  title: z.string().trim().min(1).max(255),
-  key: z.string().trim().min(1).max(16_384),
-  readOnly: z.boolean(),
-});
-
 /** Forgejo prüft den Schlüssel selbst (CheckPublicKeyString in models/asymkey/ssh_key_parse.go) */
 export const addDeployKey = createServerFn({ method: "POST" })
   .validator(repoSchema.extend(deployKeySchema.shape))
@@ -89,9 +84,7 @@ export const deleteDeployKey = createServerFn({ method: "POST" })
     );
   });
 
-const names = z.array(z.string().trim().min(1).max(255)).max(100);
-
-export const branchRuleSchema = z.object({
+const branchRuleSchema = z.object({
   pushMode: z.enum(PUSH_MODES),
   pushUsers: names,
   pushDeployKeys: z.boolean(),
@@ -148,11 +141,6 @@ export const deleteBranchRule = createServerFn({ method: "POST" })
       }),
     );
   });
-
-/** Forgejo verlangt mindestens eine Person oder ein Team (CreateTagProtection in routers/api/v1/repo/tag.go) */
-export const tagRuleSchema = z
-  .object({ pattern: z.string().trim().min(1).max(255), users: names, teams: names })
-  .refine((value) => value.users.length + value.teams.length > 0, { path: ["users"] });
 
 export const createTagRule = createServerFn({ method: "POST" })
   .validator(repoSchema.and(tagRuleSchema))

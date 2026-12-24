@@ -9,7 +9,7 @@ import { unwrap, unwrapPage } from "./shared.ts";
 
 const NOTIFICATION_LIMIT = 30;
 
-export const notificationListSchema = z.object({
+const notificationListSchema = z.object({
   all: z.boolean().default(false),
   page: z.number().int().min(1).max(10_000).default(1),
 });

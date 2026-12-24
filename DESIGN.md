@@ -72,6 +72,10 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   (Prüfungen, Konflikt, Entwurf, Review, eigenes Review angefragt, Größe) in den Farben der Prüfungen
   (`CheckBits.tsx`), damit nichts nur an der Farbe hängt. Schnellfilter, die nur auf die geladene Seite wirken, stehen
   als Umschalter unter dem Kopf der Liste, mit der Zahl je Filter und einem Satz, dass sie nur die Seite betrachten.
+- Syntaxfarben im Diff wie in der Dateiansicht, zu 15 % mit der Textfarbe gemischt, damit sie auf `added` und
+  `deleted` 4,5:1 halten; die Markierung innerhalb einer Zeile steht in der Textfarbe.
+- Baum der Dateien links neben dem Diff (260 px, ab `xl`, nebeneinander ab `2xl`, klebt beim Scrollen); darunter
+  hinter dem Knopf „Dateien“ im Dialog. Bei einer einzigen Datei entfällt er.
 - Merge-Panel unter der Unterhaltung eines Pull Requests: eine Zeile je Zustand (`PanelRow`: Prüfungen, Reviews,
   geplanter Auto-Merge im Akzent, Branch hinter dem Ziel, ob und wie sich mergen lässt), Symbol in der Farbe des
   Zustands. Mergen fragt mit einem zweiten Klick nach; was sich zurücknehmen lässt (Auto-Merge planen, Branch
@@ -111,7 +115,6 @@ erreichbar, gedrosselt; ohne interne Details), zu groß oder binär (Download st
 ## Bewusst nicht
 
 - Keine Ressourcen von fremden Servern (Schriften, Bilder, Skripte); Bilder und Avatare laufen über Verzweigt.
-- Kein Syntax-Highlighting im Diff (Bundle-Größe, `CLAUDE.md`).
 - Keine Animationen außer Farbübergängen, dem Pulsieren der Skeletons und den Übergängen von Radix; mit
   `prefers-reduced-motion: reduce` pulsiert nichts (`motion-reduce:animate-none`).
 - Keine eigene Farbe je Sprache oder Status außer den Tokens oben.

@@ -11,7 +11,7 @@ import { unwrap, unwrapPage } from "./shared.ts";
 export const REPO_SORTS = ["updated", "alpha", "stars", "created", "size"] as const;
 export type RepoSort = (typeof REPO_SORTS)[number];
 
-export const repoSearchSchema = z.object({
+const repoSearchSchema = z.object({
   q: z.string().max(200).default(""),
   sort: z.enum(REPO_SORTS).default("updated"),
   page: z.number().int().min(1).max(10_000).default(1),

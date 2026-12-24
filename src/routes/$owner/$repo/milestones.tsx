@@ -2,20 +2,20 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Navigate, stripSearchParams } from "@tanstack/react-router";
 import { Milestone as MilestoneIcon, Plus } from "lucide-react";
 import { useState } from "react";
-import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { MilestoneForm } from "~/components/milestones/MilestoneForm.tsx";
 import { MilestoneRow } from "~/components/milestones/MilestoneRow.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { segmentClass } from "~/components/ui/segmented.ts";
+import { oneOf, pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { milestonesQuery, repoQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({
-  state: z.enum(["open", "closed"]).default("open").catch("open"),
-  page: z.number().int().min(1).default(1).catch(1),
+const searchSchema = searchParams({
+  state: oneOf(["open", "closed"], "open"),
+  page: pageNumber,
 });
 
 export const Route = createFileRoute("/$owner/$repo/milestones")({

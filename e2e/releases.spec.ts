@@ -101,7 +101,7 @@ test.describe("als alice", () => {
       await edit.getByLabel("Title").fill("First stable");
       await edit.getByLabel("Pre-release").uncheck();
       await edit.getByRole("button", { name: "Publish release" }).click();
-      await expect(edit.getByRole("status")).toHaveText("Release saved.");
+      await expect(edit.getByRole("status").filter({ hasText: "Release saved." })).toBeVisible();
       const published = await admin<ApiRelease>("GET", `${repo}/releases/${created?.id}`);
       expect(published).toMatchObject({ name: "First stable", draft: false, prerelease: false });
       await admin("GET", `${repo}/tags/v1.0.0`);

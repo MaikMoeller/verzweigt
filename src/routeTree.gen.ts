@@ -22,6 +22,8 @@ import { Route as AttachmentsUuidRouteImport } from './routes/attachments.$uuid'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
+import { Route as RepoCreateRouteImport } from './routes/repo/create'
+import { Route as RepoMigrateRouteImport } from './routes/repo/migrate'
 import { Route as UserSettingsRouteRouteImport } from './routes/user/settings/route'
 import { Route as OwnerRepoIndexRouteImport } from './routes/$owner/$repo/index'
 import { Route as OwnerRepoBranchesRouteImport } from './routes/$owner/$repo/branches'
@@ -143,6 +145,16 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
 const AuthLogoutRoute = AuthLogoutRouteImport.update({
   id: '/auth/logout',
   path: '/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepoCreateRoute = RepoCreateRouteImport.update({
+  id: '/repo/create',
+  path: '/repo/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepoMigrateRoute = RepoMigrateRouteImport.update({
+  id: '/repo/migrate',
+  path: '/repo/migrate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UserSettingsRouteRoute = UserSettingsRouteRouteImport.update({
@@ -461,6 +473,8 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/repo/create': typeof RepoCreateRoute
+  '/repo/migrate': typeof RepoMigrateRoute
   '/$owner/': typeof OwnerIndexRoute
   '/$owner/$repo/settings': typeof OwnerRepoSettingsRouteRouteWithChildren
   '/org/$org/settings': typeof OrgOrgSettingsRouteRouteWithChildren
@@ -531,6 +545,8 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/repo/create': typeof RepoCreateRoute
+  '/repo/migrate': typeof RepoMigrateRoute
   '/$owner': typeof OwnerIndexRoute
   '/$owner/$repo/branches': typeof OwnerRepoBranchesRoute
   '/$owner/$repo/labels': typeof OwnerRepoLabelsRoute
@@ -601,6 +617,8 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/repo/create': typeof RepoCreateRoute
+  '/repo/migrate': typeof RepoMigrateRoute
   '/$owner/': typeof OwnerIndexRoute
   '/$owner/$repo/settings': typeof OwnerRepoSettingsRouteRouteWithChildren
   '/org/$org/settings': typeof OrgOrgSettingsRouteRouteWithChildren
@@ -675,6 +693,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/repo/create'
+    | '/repo/migrate'
     | '/$owner/'
     | '/$owner/$repo/settings'
     | '/org/$org/settings'
@@ -745,6 +765,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/repo/create'
+    | '/repo/migrate'
     | '/$owner'
     | '/$owner/$repo/branches'
     | '/$owner/$repo/labels'
@@ -814,6 +836,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/repo/create'
+    | '/repo/migrate'
     | '/$owner/'
     | '/$owner/$repo/settings'
     | '/org/$org/settings'
@@ -887,6 +911,8 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
+  RepoCreateRoute: typeof RepoCreateRoute
+  RepoMigrateRoute: typeof RepoMigrateRoute
   OwnerIndexRoute: typeof OwnerIndexRoute
   OrgOrgSettingsRouteRoute: typeof OrgOrgSettingsRouteRouteWithChildren
 }
@@ -982,6 +1008,20 @@ declare module '@tanstack/react-router' {
       path: '/auth/logout'
       fullPath: '/auth/logout'
       preLoaderRoute: typeof AuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repo/create': {
+      id: '/repo/create'
+      path: '/repo/create'
+      fullPath: '/repo/create'
+      preLoaderRoute: typeof RepoCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repo/migrate': {
+      id: '/repo/migrate'
+      path: '/repo/migrate'
+      fullPath: '/repo/migrate'
+      preLoaderRoute: typeof RepoMigrateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/user/settings': {
@@ -1564,6 +1604,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLogoutRoute: AuthLogoutRoute,
+  RepoCreateRoute: RepoCreateRoute,
+  RepoMigrateRoute: RepoMigrateRoute,
   OwnerIndexRoute: OwnerIndexRoute,
   OrgOrgSettingsRouteRoute: OrgOrgSettingsRouteRouteWithChildren,
 }

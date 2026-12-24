@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { PULL_FILTERS } from "./pull-filters.ts";
+import { oneOf, pageNumber, searchParams, text } from "./search-params.ts";
 
 /** Forgejo trennt den Filter nach Labels an Kommas; nach einem Label mit Komma lässt sich deshalb nicht filtern */
 export const canFilterByLabel = (name: string) => !name.includes(",");
@@ -20,19 +20,26 @@ export type IssueSort = (typeof ISSUE_SORTS)[number];
 /** Länger ist kein Login in Forgejo; längere Namen in der URL zählen als kein Filter */
 export const LOGIN_MAX = 100;
 
-/** Suchparameter der Listen von Issues und Pull Requests eines Repos, in der URL */
-export const issueSearchSchema = z.object({
-  state: z.enum(["open", "closed"]).default("open").catch("open"),
-  q: z.string().default("").catch(""),
-  label: z.string().refine(canFilterByLabel).default("").catch(""),
-  milestone: z.string().default("").catch(""),
-  author: z.string().max(LOGIN_MAX).default("").catch(""),
-  assignee: z.string().max(LOGIN_MAX).default("").catch(""),
-  sort: z.enum(ISSUE_SORTS).default("").catch(""),
-  page: z.number().int().min(1).default(1).catch(1),
-});
+const labelText = (value: unknown) => {
+  const name = text()(value);
+  return canFilterByLabel(name) ? name : "";
+};
 
-export type IssueSearch = z.infer<typeof issueSearchSchema>;
+/** Suchparameter der Listen von Issues und Pull Requests eines Repos, in der URL */
+const issueFields = {
+  state: oneOf(["open", "closed"], "open"),
+  q: text(),
+  label: labelText,
+  milestone: text(),
+  author: text(LOGIN_MAX),
+  assignee: text(LOGIN_MAX),
+  sort: oneOf(ISSUE_SORTS, ""),
+  page: pageNumber,
+};
+
+export const issueSearchSchema = searchParams(issueFields);
+
+export type IssueSearch = ReturnType<typeof issueSearchSchema>;
 
 export const ISSUE_SEARCH_DEFAULTS = {
   state: "open" as const,
@@ -46,14 +53,12 @@ export const ISSUE_SEARCH_DEFAULTS = {
 };
 
 /** Dazu für Pull Requests der Schnellfilter, der im Browser auf die geladene Seite wirkt (src/lib/pull-filters.ts) */
-export const pullSearchSchema = issueSearchSchema.extend({
-  filter: z
-    .enum(["", ...PULL_FILTERS])
-    .default("")
-    .catch(""),
+export const pullSearchSchema = searchParams({
+  ...issueFields,
+  filter: oneOf(["", ...PULL_FILTERS], ""),
 });
 
-export type PullSearch = z.infer<typeof pullSearchSchema>;
+export type PullSearch = ReturnType<typeof pullSearchSchema>;
 
 export const PULL_SEARCH_DEFAULTS = { ...ISSUE_SEARCH_DEFAULTS, filter: "" as const };
 

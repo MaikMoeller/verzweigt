@@ -1,8 +1,9 @@
 import { LockKeyhole } from "lucide-react";
 import { type FormEvent, type RefObject, useRef, useState } from "react";
 import { type ActionSecret, type ActionsScope, actionsNameProblem } from "~/lib/actions-settings.ts";
+import { secretSchema } from "~/lib/schemas/actions.ts";
 import { m } from "~/paraglide/messages.js";
-import { removeSecret, secretSchema, setSecret } from "~/server/fns/actions-settings.ts";
+import { removeSecret, setSecret } from "~/server/fns/actions-settings.ts";
 import { EmptyState } from "../EmptyState.tsx";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { RelativeTime } from "../RelativeTime.tsx";

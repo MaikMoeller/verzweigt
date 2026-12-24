@@ -1,11 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { MERGE_STYLE_OPTION, mergeProblem } from "~/lib/repo-settings.ts";
+import { repoOptionsSchema } from "~/lib/schemas/settings.ts";
 import { type RepoSettings, UPDATE_STYLES } from "~/lib/settings-types.ts";
 import { MERGE_STYLES, type MergeStyle } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { refsQuery } from "~/queries/index.ts";
-import { repoOptionsSchema } from "~/server/fns/settings-actions.ts";
 import { CheckboxField, SelectField, TextAreaField, TextField } from "../ui/field.tsx";
 import { FormSection } from "./SettingsPanel.tsx";
 import { useOptionsForm } from "./use-options-form.ts";

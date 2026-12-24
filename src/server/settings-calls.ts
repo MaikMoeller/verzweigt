@@ -114,17 +114,21 @@ export async function settingsCall<T = undefined>(
   }
 }
 
+/** Ob die Person in der Organisation Repos anlegen darf (als Owner oder über ein Team) */
+export async function canCreateIn(org: string, viewer: Viewer): Promise<boolean> {
+  const permissions = await call(() =>
+    forgejo().GET("/users/{username}/orgs/{org}/permissions", {
+      params: { path: { username: viewer.login, org } },
+    }),
+  );
+  return permissions.ok && (permissions.data.can_create_repository ?? false);
+}
+
 /**
  * Ob die angemeldete Person eine ausstehende Übertragung annehmen darf (CanUserAcceptTransfer in
  * models/repo_transfer.go): an sie selbst, oder an eine Organisation, in der sie Repos anlegen darf.
  */
 export async function canAnswerTransfer(recipient: string, viewer: Viewer | null): Promise<boolean> {
   if (!viewer || !recipient) return false;
-  if (same(recipient, viewer.login)) return true;
-  const permissions = await call(() =>
-    forgejo().GET("/users/{username}/orgs/{org}/permissions", {
-      params: { path: { username: viewer.login, org: recipient } },
-    }),
-  );
-  return permissions.ok && (permissions.data.can_create_repository ?? false);
+  return same(recipient, viewer.login) || canCreateIn(recipient, viewer);
 }

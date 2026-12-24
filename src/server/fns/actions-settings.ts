@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { type ActionsSettings, isActionsName, type RegisteredRunner } from "../../lib/actions-settings.ts";
+import type { ActionsSettings, RegisteredRunner } from "../../lib/actions-settings.ts";
+import { runnerSchema, secretSchema, variableSchema } from "../../lib/schemas/actions.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import type { SettingsResult } from "../../lib/settings-types.ts";
 import type { Viewer } from "../../lib/types.ts";
 import {
@@ -14,7 +16,6 @@ import {
   updateVariable,
 } from "../actions-settings-calls.ts";
 import { currentSession } from "../auth/session.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -23,36 +24,11 @@ import { unwrap } from "./shared.ts";
  * Owner (reqOrgOwnership), unter /user die Person selbst (routers/api/v1/api.go).
  */
 
-export const scopeSchema = z.discriminatedUnion("kind", [
+const scopeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("repo"), owner: slugSchema, repo: slugSchema }),
   z.object({ kind: z.literal("org"), org: slugSchema }),
   z.object({ kind: z.literal("user") }),
 ]);
-
-/** Werte von Secrets und Variablen; Forgejo begrenzt sie nicht eigens, Verzweigt auf 64 KiB */
-const value = z.string().max(65_536);
-
-export const secretSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .refine((name) => isActionsName(name, "secret")),
-  value: value.min(1),
-});
-
-export const variableSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .refine((name) => isActionsName(name, "variable")),
-  value: value.min(1),
-});
-
-export const runnerSchema = z.object({
-  name: z.string().trim().min(1).max(255),
-  description: z.string().max(4096),
-  ephemeral: z.boolean(),
-});
 
 async function requireViewer(): Promise<Viewer> {
   const session = await currentSession();

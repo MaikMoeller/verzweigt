@@ -10,7 +10,6 @@ import {
   GitPullRequest,
   Pin,
 } from "lucide-react";
-import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { mutationErrorText } from "~/components/mutation-error.ts";
 import { Pagination } from "~/components/Pagination.tsx";
@@ -19,15 +18,16 @@ import { Button } from "~/components/ui/button.tsx";
 import { segmentClass } from "~/components/ui/segmented.ts";
 import { cn } from "~/lib/cn.ts";
 import type { Notification } from "~/lib/notification-types.ts";
+import { flag, pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { notificationsQuery } from "~/queries/index.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
 import { markAllNotificationsRead, markNotificationRead } from "~/server/fns/notifications.ts";
 
-const searchSchema = z.object({
-  all: z.boolean().default(false).catch(false),
-  page: z.number().int().min(1).default(1).catch(1),
+const searchSchema = searchParams({
+  all: flag,
+  page: pageNumber,
 });
 
 export const Route = createFileRoute("/notifications")({

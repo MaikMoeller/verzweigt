@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { IssueTemplate, TemplateChoice } from "../../lib/issue-templates.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import { loadTemplate, loadTemplateChoice } from "../issue-templates.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 const repoSchema = z.object({ owner: slugSchema, repo: slugSchema });

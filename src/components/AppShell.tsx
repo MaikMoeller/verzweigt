@@ -4,7 +4,7 @@ import { type ReactNode, useState } from "react";
 import type { Mode } from "~/lib/preferences.ts";
 import type { AppInfo, Viewer } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { CommandPalette } from "./CommandPalette.tsx";
+import { LazyPalette } from "./LazyPalette.tsx";
 import { LogoMark } from "./Logo.tsx";
 import { PaletteContext } from "./palette-context.ts";
 import { SidebarContent } from "./Sidebar.tsx";
@@ -81,7 +81,7 @@ export function AppShell({
           </div>
         </DialogContent>
       </Dialog>
-      <CommandPalette />
+      <LazyPalette />
     </PaletteContext.Provider>
   );
 }

@@ -38,7 +38,6 @@
 1 src/server/config.ts let cached
 1 src/server/diff.ts let rest
 1 src/server/forgejo/client.ts let client
-1 src/server/highlight.ts let highlighter
 1 src/server/highlight.ts let index
 1 src/server/merge.ts let n
 1 src/server/merge.ts let result

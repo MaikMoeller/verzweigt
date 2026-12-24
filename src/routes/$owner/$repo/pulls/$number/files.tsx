@@ -2,25 +2,27 @@ import { SplitSide } from "@git-diff-view/react";
 import { useQueries, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { MessageSquare, TriangleAlert } from "lucide-react";
-import { z } from "zod";
 import { DiffSummary, DiffTruncated, DiffViewSwitch } from "~/components/DiffNotices.tsx";
 import { type DiffAnnotations, DiffViewer } from "~/components/DiffViewer.tsx";
 import { commentEditor, issuePermissions } from "~/components/issue/permissions.ts";
 import { DraftForm, LineNotesView } from "~/components/pull/LineNotes.tsx";
 import { ReviewDialog } from "~/components/pull/ReviewDialog.tsx";
 import { useReviewDrafts } from "~/components/pull/use-review-drafts.ts";
+import { useViewedFiles } from "~/components/pull/use-viewed-files.ts";
 import { Button } from "~/components/ui/button.tsx";
 import { lineInPatch } from "~/lib/diff.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
 import { type LineNotes, notesForFile, placeDrafts, threadFits } from "~/lib/review-drafts.ts";
+import { oneOf, optionalOneOf, searchParams } from "~/lib/search-params.ts";
 import type { DiffFile, ReviewThread } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { type DiffOrigin, filePatchQuery, pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
+import { type DiffOrigin, filePatchQuery } from "~/queries/diff.ts";
+import { pullFilesQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({
-  view: z.enum(["split", "unified"]).default("unified").catch("unified"),
+const searchSchema = searchParams({
+  view: oneOf(["split", "unified"], "unified"),
   /** Gesetzt vom Knopf „Zustimmen“, wenn Entwürfe vorliegen: öffnet den Review-Dialog mit vorgewählter Zustimmung */
-  review: z.enum(["approve"]).optional().catch(undefined),
+  review: optionalOneOf(["approve"]),
 });
 
 export const Route = createFileRoute("/$owner/$repo/pulls/$number/files")({
@@ -44,6 +46,7 @@ function PullFiles() {
   const { data: diff } = useSuspenseQuery(pullFilesQuery({ ...params, number }));
   const { data: viewer } = useSuspenseQuery(viewerQuery());
   const drafts = useReviewDrafts(params.owner, params.repo, number);
+  const viewed = useViewedFiles(params.owner, params.repo, number, diff.files);
   const { isAuthor } = issuePermissions(page, viewer);
   const mayEdit = commentEditor(page, viewer);
   // Reviews nimmt Forgejo von jeder angemeldeten Person mit Leserecht, nicht im archivierten Repo
@@ -96,6 +99,11 @@ function PullFiles() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <DiffSummary stats={diff.stats} />
+        {viewed.paths.size > 0 ? (
+          <p role="status" className="text-muted-foreground">
+            {m.diff_viewed_count({ viewed: viewed.paths.size, total: diff.files.length })}
+          </p>
+        ) : null}
         <DiffViewSwitch view={view} />
         {canReview ? (
           <ReviewDialog
@@ -126,7 +134,7 @@ function PullFiles() {
         </p>
       ) : null}
       <DiffTruncated truncated={diff.truncated} omitted={diff.omitted} />
-      <DiffViewer origin={origin} files={diff.files} mode={view} annotate={annotate} />
+      <DiffViewer origin={origin} files={diff.files} mode={view} annotate={annotate} viewed={viewed} />
     </div>
   );
 }

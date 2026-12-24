@@ -7,7 +7,7 @@ import { loadInbox, loadOrgs } from "../inbox.ts";
 import { ISSUE_LIMIT } from "../issue-list.ts";
 import { unwrap } from "./shared.ts";
 
-export const inboxSchema = z.object({
+const inboxSchema = z.object({
   group: z.enum(INBOX_GROUPS).default("review"),
   owner: z.string().max(100).default(""),
   page: z.number().int().min(1).max(10_000).default(1),

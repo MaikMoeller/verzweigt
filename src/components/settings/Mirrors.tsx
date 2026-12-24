@@ -1,11 +1,11 @@
 import { FolderSync } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { pushMirrorSchema } from "~/lib/schemas/mirrors.ts";
 import type { RepoSettings } from "~/lib/settings-types.ts";
 import { DURATION, formatDuration, type PushMirror, type PushMirrorInput } from "~/lib/webhooks.ts";
 import { m } from "~/paraglide/messages.js";
 import {
   addPushMirror,
-  pushMirrorSchema,
   removePushMirror,
   setMirrorInterval,
   syncPullMirror,

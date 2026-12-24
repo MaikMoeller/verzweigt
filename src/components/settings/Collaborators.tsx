@@ -1,9 +1,9 @@
 import { Users } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { SLUG } from "~/lib/schemas/settings.ts";
 import { COLLABORATOR_PERMISSIONS, type Collaborator, type CollaboratorPermission } from "~/lib/settings-types.ts";
 import { m } from "~/paraglide/messages.js";
 import { removeCollaborator, setCollaborator } from "~/server/fns/access-actions.ts";
-import { SLUG } from "~/server/fns/settings-actions.ts";
 import { Avatar } from "../Avatar.tsx";
 import { EmptyState } from "../EmptyState.tsx";
 import { Button } from "../ui/button.tsx";

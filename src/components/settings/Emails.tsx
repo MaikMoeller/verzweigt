@@ -1,7 +1,8 @@
 import { type FormEvent, useState } from "react";
 import { type AccountEmail, accountKey } from "~/lib/account.ts";
+import { emailSchema } from "~/lib/schemas/account.ts";
 import { m } from "~/paraglide/messages.js";
-import { emailSchema, removeEmail, saveEmail } from "~/server/fns/account.ts";
+import { removeEmail, saveEmail } from "~/server/fns/account.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { TextField } from "../ui/field.tsx";

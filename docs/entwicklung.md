@@ -103,9 +103,10 @@ Prüfungen.
 
 ## Konventionen
 
-- Server-Funktionen in `src/server/fns/` exportieren nur `createServerFn`, Schemas und Konstanten. Was sie benutzen,
-  liegt in `src/server/*.ts`; sonst bleibt es nach dem Entfernen der Handler im Browser-Bundle hängen (Shiki,
-  sanitize-html).
+- Server-Funktionen in `src/server/fns/` exportieren nur `createServerFn` und Konstanten. Was sie benutzen, liegt in
+  `src/server/*.ts`; sonst bleibt es nach dem Entfernen der Handler im Browser-Bundle hängen (Shiki, sanitize-html).
+  Schemas, die Formulare oder andere Dateien mitbenutzen, liegen in `src/lib/schemas/`; exportiert in `fns/` zögen sie
+  Zod in das Startpaket jeder Seite.
 - Fehler aus Forgejo sind Werte (`Result`); `unwrap` macht daraus die 404-Seite oder die Fehlerseite.
 - Seiten laden ihre Daten im Loader mit `ensureQueryData` und lesen sie mit `useSuspenseQuery`, mit denselben
   `queryOptions` aus `src/queries/`. So rendert der Server die Seite, und der Router lädt beim Hover vor.

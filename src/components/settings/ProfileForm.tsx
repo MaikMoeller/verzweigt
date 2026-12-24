@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { accountKey, changedFields, PROFILE_LIMITS, type Profile, type ProfileOptions } from "~/lib/account.ts";
+import { profileSchema } from "~/lib/schemas/account.ts";
 import { m } from "~/paraglide/messages.js";
-import { profileSchema, removeAvatar, saveProfile, setAvatar } from "~/server/fns/account.ts";
+import { removeAvatar, saveProfile, setAvatar } from "~/server/fns/account.ts";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { CheckboxField, TextAreaField, TextField } from "../ui/field.tsx";
 import { AvatarForm } from "./AvatarForm.tsx";

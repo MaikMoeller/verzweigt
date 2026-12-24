@@ -1,9 +1,9 @@
 import { UserX } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { accountKey, type BlockedUser } from "~/lib/account.ts";
+import { slugSchema } from "~/lib/schemas/settings.ts";
 import { m } from "~/paraglide/messages.js";
 import { changeBlocked } from "~/server/fns/account.ts";
-import { slugSchema } from "~/server/fns/settings-actions.ts";
 import { Avatar } from "../Avatar.tsx";
 import { EmptyState } from "../EmptyState.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";

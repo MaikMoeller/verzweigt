@@ -1,10 +1,13 @@
 import { observeWindowOffset, useWindowVirtualizer } from "@tanstack/react-virtual";
-import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, type Ref, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
 
 /** Bis zu dieser Zahl rendert die Liste alle Einträge; darüber nur die sichtbaren */
 export const VIRTUALIZE_FROM = 100;
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? () => {} : useLayoutEffect;
+
+/** Scrollt zu einem Eintrag, den die Virtualisierung noch nicht gezeichnet hat; ohne sie stehen alle da (null) */
+export type VirtualListHandle = { scrollTo: (index: number) => void };
 
 /**
  * Wie observeWindowOffset, liest die Position aber beim Anmelden einmal: TanStack Virtual hört sonst nur auf
@@ -28,8 +31,10 @@ export function VirtualList<T>({
   className,
   as: Tag = "ul",
   threshold = VIRTUALIZE_FROM,
+  handle,
 }: {
   threshold?: number;
+  handle?: Ref<VirtualListHandle>;
   items: T[];
   estimateSize: number;
   getKey: (item: T, index: number) => string;
@@ -56,6 +61,7 @@ export function VirtualList<T>({
       render={render}
       className={className}
       tag={Tag}
+      handle={handle}
     />
   );
 }
@@ -71,6 +77,7 @@ function Virtualized<T>({
   render,
   className,
   tag: Tag,
+  handle,
 }: {
   items: T[];
   estimateSize: number;
@@ -78,6 +85,7 @@ function Virtualized<T>({
   render: (item: T, index: number) => ReactNode;
   className?: string;
   tag: "ul" | "div";
+  handle?: Ref<VirtualListHandle>;
 }) {
   const ref = useRef<HTMLUListElement & HTMLDivElement>(null);
   const [margin, setMargin] = useState(0);
@@ -93,6 +101,9 @@ function Virtualized<T>({
     observeElementOffset: observeCurrentWindowOffset,
     getItemKey: (index) => getKey(items[index] as T, index),
   });
+  useImperativeHandle(handle, () => ({ scrollTo: (index) => virtualizer.scrollToIndex(index, { align: "start" }) }), [
+    virtualizer,
+  ]);
   return (
     <Tag ref={ref} className={className} style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
       {virtualizer.getVirtualItems().map((row) => (

@@ -4,6 +4,7 @@ import { type FormEvent, useId, useState } from "react";
 import { ISSUE_SORTS, type IssueSearch, type IssueSort, LOGIN_MAX } from "~/lib/issue-search.ts";
 import { m } from "~/paraglide/messages.js";
 import { assigneesQuery } from "~/queries/index.ts";
+import { IssueFilterMenus } from "./IssueFilterMenus.tsx";
 import { Button } from "./ui/button.tsx";
 import { TextField } from "./ui/field.tsx";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover.tsx";
@@ -20,7 +21,8 @@ const SORT_LABELS: Record<IssueSort, () => string> = {
 
 type People = Pick<IssueSearch, "author" | "assignee">;
 
-/** Werkzeuge neben der Suche in den Listen von Issues und Pull Requests: nach Personen filtern und sortieren */
+/** Werkzeuge neben der Suche in den Listen von Issues und Pull Requests: nach Label, Meilenstein und Personen
+ * filtern und sortieren */
 export function IssueListTools({
   repoKey,
   search,
@@ -31,10 +33,11 @@ export function IssueListTools({
   search: IssueSearch;
   /** Login der angemeldeten Person */
   viewer: string | undefined;
-  go: (next: Partial<People> & { sort?: IssueSort; page: number }) => void;
+  go: (next: Partial<People & Pick<IssueSearch, "label" | "milestone">> & { sort?: IssueSort; page: number }) => void;
 }) {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <IssueFilterMenus repoKey={repoKey} search={search} apply={(filters) => go({ ...filters, page: 1 })} />
       <PeopleFilter repoKey={repoKey} search={search} viewer={viewer} apply={(people) => go({ ...people, page: 1 })} />
       <select
         aria-label={m.sort_label()}

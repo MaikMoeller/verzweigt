@@ -15,6 +15,7 @@ import { AutoMergeRow } from "./AutoMergeRow.tsx";
 import { CHECK_ICON, CHECK_SUMMARY } from "./CheckBits.tsx";
 import { MERGE_ANCHOR } from "./MergeStatus.tsx";
 import { PanelRow as Row } from "./PanelRow.tsx";
+import { RevertRow } from "./RevertRow.tsx";
 import { UpdateBranchRow } from "./UpdateBranchRow.tsx";
 import { usePullRefresh } from "./use-pull-refresh.ts";
 
@@ -94,7 +95,7 @@ function Reviews({ reviews }: { reviews: Review[] }) {
 /**
  * Unter der Unterhaltung: Prüfungen am Kopf-Commit, ein geplanter Auto-Merge, ob der Branch hinter dem Ziel liegt, ob
  * sich mergen lässt, und mit Recht dazu die Varianten des Repos. Forgejo meldet Konflikte nur als `mergeable: false`,
- * ohne Dateien; gelöst werden sie in Forgejo oder lokal.
+ * ohne Dateien; gelöst werden sie in Forgejo oder lokal. Nach dem Merge steht hier das Zurücknehmen.
  */
 export function MergePanel({ owner, repo, page }: { owner: string; repo: string; page: PullPage }) {
   const { issue: pull, checks } = page;
@@ -104,7 +105,7 @@ export function MergePanel({ owner, repo, page }: { owner: string; repo: string;
   useEffect(() => {
     if (targeted) panel.current?.focus();
   }, [targeted]);
-  if (pull.merged) return null;
+  if (pull.merged) return page.canTriage ? <RevertRow owner={owner} repo={repo} page={page} /> : null;
   return (
     <section
       ref={panel}

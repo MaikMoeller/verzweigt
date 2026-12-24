@@ -1,12 +1,13 @@
 /**
  * Ziele im Forgejo-UI für Schritte, die nur dort gehen (ARCHITECTURE.md, Abgrenzung), an einer Stelle. Die Pfade
- * folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/pulls/{index},
+ * folgen den Routen von Forgejo (routers/web/web.go: /{owner}/{repo}/pulls/{index}, /{owner}/{repo}/commit/{sha},
  * /{owner}/{repo}/actions/runs/{index}/jobs/{job}, /{owner}/{repo}/settings/…, /org/{org}/settings/… und
  * /user/settings/…).
  */
 
 export type Page =
   | { kind: "pull"; owner: string; repo: string; number: number }
+  | { kind: "commit"; owner: string; repo: string; sha: string }
   | { kind: "action-run"; owner: string; repo: string; number: number; job?: number }
   /** `section` ist der Pfad unter /settings, leer für die allgemeinen Einstellungen */
   | { kind: "settings"; owner: string; repo: string; section: string }
@@ -21,6 +22,8 @@ export function forgejoUrl(forgejo: string, page: Page): string {
   switch (page.kind) {
     case "pull":
       return `${forgejo}${repoBase(page.owner, page.repo)}/pulls/${page.number}`;
+    case "commit":
+      return `${forgejo}${repoBase(page.owner, page.repo)}/commit/${page.sha}`;
     case "action-run":
       // Der Job ist in Forgejo seine Stelle im Lauf, ab 0 (routers/web/repo/actions/view.go)
       return `${forgejo}${repoBase(page.owner, page.repo)}/actions/runs/${page.number}${page.job !== undefined ? `/jobs/${page.job}` : ""}`;

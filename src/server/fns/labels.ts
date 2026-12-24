@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { LABEL_DESCRIPTION_MAX, LABEL_NAME_MAX, type ManagedLabel, normalizeColor } from "../../lib/labels.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import type { SettingsResult } from "../../lib/settings-types.ts";
 import { currentSession } from "../auth/session.ts";
 import { forgejo } from "../forgejo/client.ts";
@@ -8,7 +9,6 @@ import { type LabelCounts, loadLabelCounts } from "../label-counts.ts";
 import { loadLabels } from "../label-list.ts";
 import { labelsBase, toLabelOption } from "../labels.ts";
 import { settingsCall } from "../settings-calls.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -18,12 +18,12 @@ import { unwrap } from "./shared.ts";
  * deren Anfragen und Antworten am Repo dieselben sind; den Anfang des Pfads gibt labelsBase.
  */
 
-export const labelScopeSchema = z.discriminatedUnion("kind", [
+const labelScopeSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("repo"), owner: slugSchema, repo: slugSchema }),
   z.object({ kind: z.literal("org"), org: slugSchema }),
 ]);
 
-export const labelInputSchema = z.object({
+const labelInputSchema = z.object({
   name: z.string().trim().min(1).max(LABEL_NAME_MAX),
   color: z
     .string()

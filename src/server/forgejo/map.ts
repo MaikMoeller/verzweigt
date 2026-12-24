@@ -110,10 +110,11 @@ export function toCommitSummary(commit: S["Commit"]): CommitSummary {
   };
 }
 
-const LISTED: Pick<DiffFile, "binary" | "generated" | "deferred" | "patch"> = {
+const LISTED: Pick<DiffFile, "binary" | "generated" | "deferred" | "digest" | "patch"> = {
   binary: false,
   generated: false,
   deferred: true,
+  digest: "",
   patch: "",
 };
 

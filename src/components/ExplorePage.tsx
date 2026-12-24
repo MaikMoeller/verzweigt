@@ -1,17 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { z } from "zod";
+import { oneOf, pageNumber, searchParams, text } from "~/lib/search-params.ts";
 import { m } from "~/paraglide/messages.js";
 import { appInfoQuery, repoSearchQuery } from "~/queries/index.ts";
 import { REPO_SORTS } from "~/server/fns/repos.ts";
 import { RepoBrowser } from "./RepoBrowser.tsx";
 
-export const exploreSearchSchema = z.object({
-  q: z.string().default("").catch(""),
-  sort: z.enum(REPO_SORTS).default("updated").catch("updated"),
-  page: z.number().int().min(1).default(1).catch(1),
+export const exploreSearchSchema = searchParams({
+  q: text(),
+  sort: oneOf(REPO_SORTS, "updated"),
+  page: pageNumber,
 });
 
-export type ExploreSearch = z.infer<typeof exploreSearchSchema>;
+export type ExploreSearch = ReturnType<typeof exploreSearchSchema>;
 
 export const EXPLORE_DEFAULTS = { q: "", sort: "updated" as const, page: 1 };
 

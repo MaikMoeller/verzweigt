@@ -1,15 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Play } from "lucide-react";
-import { z } from "zod";
 import { DispatchForm } from "~/components/actions/DispatchForm.tsx";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { SelectField } from "~/components/ui/field.tsx";
+import { optionalText, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { dispatchWorkflowsQuery, repoQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({ workflow: z.string().max(255).optional().catch(undefined) });
+const searchSchema = searchParams({ workflow: optionalText({ max: 255 }) });
 
 /**
  * Einen Workflow von Hand starten (workflow_dispatch). Forgejo hat dafür keine eigene Seite, das Formular steht dort

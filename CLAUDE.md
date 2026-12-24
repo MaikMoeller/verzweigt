@@ -64,8 +64,9 @@ Rändern, Funktionskomponenten und Hooks, keine Klassen, Fehler als Werte (`Resu
   TypeScript 5, das Projekt prüft mit TypeScript 7.
 - **Themes mit `light-dark()`** und `color-scheme` statt einer Klasse `.dark`: Hell, dunkel und „wie das System“
   kommen so ohne Inline-Skript aus, das die strikte CSP verbieten würde.
-- **Diffs ohne Syntax-Highlighting**: `@git-diff-view/lowlight` ist per Alias durch `src/lib/diff-highlighter-stub.ts`
-  ersetzt, sonst kämen highlight.js und alle Sprachen (rund 340 KB gzip) ins Browser-Bundle.
+- **Syntaxfarben im Diff vom Server** (`src/server/diff-colors.ts`, Shiki) statt aus der Bibliothek:
+  `@git-diff-view/lowlight` ist per Alias durch `src/lib/diff-highlighter-stub.ts` ersetzt, sonst kämen highlight.js
+  und alle Sprachen (rund 340 KB gzip) ins Browser-Bundle.
 - **`Containerfile`** im Wurzelverzeichnis statt `docker/Dockerfile`: neutral für Docker und Podman, wie in den
   übrigen Projekten der Speicherstadt.
 
@@ -73,7 +74,8 @@ Rändern, Funktionskomponenten und Hooks, keine Klassen, Fehler als Werte (`Resu
 
 - `bun scripts/dev-forgejo.ts` startet dasselbe Forgejo mit Testdaten wie die E2E-Tests (Port 3001) und gibt den
   Befehl für `bun run dev` aus.
-- Server-Funktionen (`src/server/fns/`) exportieren nur `createServerFn`, Schemas und Konstanten; Hilfsfunktionen
-  liegen in `src/server/*.ts`. Sonst landen Shiki und der Sanitizer im Browser-Bundle.
+- Server-Funktionen (`src/server/fns/`) exportieren nur `createServerFn` und Konstanten; Hilfsfunktionen liegen in
+  `src/server/*.ts`, geteilte Schemas in `src/lib/schemas/`. Sonst landen Shiki, der Sanitizer und Zod im Startpaket
+  des Browsers.
 - Der Browser spricht nie mit Forgejo, außer zur Anmeldung auf dessen Seite: Rohdateien über `/$owner/$repo/raw/…`,
   Avatare über `/api/avatar`.

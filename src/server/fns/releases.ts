@@ -84,7 +84,7 @@ export const getRelease = createServerFn({ method: "GET" })
     return toReleaseDetail(unwrap(release), data.owner, data.repo, uploads ?? { enabled: false, maxBytes: 0 });
   });
 
-export const createReleaseSchema = repoSchema.merge(fields).extend({
+const createReleaseSchema = repoSchema.merge(fields).extend({
   tag: z.string().trim().min(1).max(255),
   target: z.string().trim().max(255),
 });

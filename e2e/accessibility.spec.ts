@@ -17,7 +17,7 @@ import { FILES } from "./seed-files.ts";
  * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/labels" "/acme/showcase/pulls"
  * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"
  * "/acme/showcase/compare/${splat}" (Basis...Kopf im Splat, "/acme/showcase/compare/main...develop")
- * "/acme/pipelines/actions" "/acme/pipelines/actions/runs/1" "/acme/pipelines/actions/dispatch"; angemeldet "/explore" "/issues" "/pulls" "/notifications"
+ * "/acme/pipelines/actions" "/acme/pipelines/actions/runs/1" "/acme/pipelines/actions/dispatch"; angemeldet "/explore" "/repo/create" "/repo/migrate" "/issues" "/pulls" "/notifications"
  * "/acme/showcase/releases/new" "/acme/showcase/releases/1/edit" (die ID des Releases v1.0.0, unten nachgeschlagen)
  * "/acme/showcase/edit/${splat}" "/acme/showcase/new/${splat}" "/acme/showcase/delete/${splat}" (Branch und Pfad im Splat)
  * "/acme/showcase/issues/new" "/acme/review-queue/issues/new" "/acme/governance/settings" "/acme/governance/settings/collaboration"

@@ -12,6 +12,7 @@ describe("toListedPullFile", () => {
       binary: false,
       generated: false,
       deferred: true,
+      digest: "",
       patch: "",
     });
   });
@@ -34,6 +35,7 @@ describe("toListedCommitFile", () => {
       additions: null,
       deletions: null,
       deferred: true,
+      digest: "",
     });
     expect(toListedCommitFile({ filename: "y", status: "added" }).status).toBe("added");
     expect(toListedCommitFile({ filename: "z", status: "modified" }).status).toBe("modified");

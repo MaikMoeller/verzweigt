@@ -1,12 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { intervalSchema, pushMirrorSchema } from "../../lib/schemas/mirrors.ts";
+import { repoSchema } from "../../lib/schemas/settings.ts";
 import type { SettingsResult } from "../../lib/settings-types.ts";
-import { DURATION, type PushMirror } from "../../lib/webhooks.ts";
+import type { PushMirror } from "../../lib/webhooks.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { settingsCall } from "../settings-calls.ts";
 import { toCreatePushMirrorOption, toPushMirror } from "../webhooks.ts";
-import { repoSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -19,18 +20,6 @@ async function requireSession() {
 }
 
 const NO_CONTENT = { parseAs: "text" } as const;
-
-/** Go-Dauer; Forgejo verlangt mindestens [mirror] MIN_INTERVAL (10m) oder 0 für „aus“ */
-const interval = z.string().trim().max(32).regex(DURATION);
-
-/** http(s) mit Benutzer und Passwort oder Token; SSH-Schlüssel erzeugt Verzweigt nicht (use_ssh) */
-export const pushMirrorSchema = z.object({
-  address: z.url({ protocol: /^https?$/ }).max(2048),
-  username: z.string().max(255),
-  password: z.string().max(4096),
-  interval,
-  syncOnCommit: z.boolean(),
-});
 
 export const listPushMirrors = createServerFn({ method: "GET" })
   .validator(repoSchema)
@@ -93,7 +82,7 @@ export const syncPullMirror = createServerFn({ method: "POST" })
 
 /** Abstand eines Pull-Mirrors über PATCH /repos/{owner}/{repo} (mirror_interval, updateMirror in repo.go) */
 export const setMirrorInterval = createServerFn({ method: "POST" })
-  .validator(repoSchema.extend({ interval }))
+  .validator(repoSchema.extend({ interval: intervalSchema }))
   .handler(async ({ data }): Promise<SettingsResult> => {
     await requireSession();
     return settingsCall(() =>

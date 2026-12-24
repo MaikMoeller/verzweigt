@@ -9,8 +9,8 @@ import {
   UNIT_ACCESS,
   type UnitAccess,
 } from "~/lib/org.ts";
+import { teamInputSchema } from "~/lib/schemas/org.ts";
 import { m } from "~/paraglide/messages.js";
-import { teamInputSchema } from "~/server/fns/org.ts";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { Button } from "../ui/button.tsx";
 import { CheckboxField, controlClass, TextField } from "../ui/field.tsx";

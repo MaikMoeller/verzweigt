@@ -19,7 +19,7 @@ const repoSchema = z.object({ owner: name, repo: name });
 
 export const RUNS_PER_PAGE = 20;
 
-export const runFilterSchema = z.object({
+const runFilterSchema = z.object({
   status: z.enum(RUN_STATUSES).optional(),
   /** Dateiname des Workflows wie in workflow_id, etwa ci.yml */
   workflow: z.string().max(255).optional(),

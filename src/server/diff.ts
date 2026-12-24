@@ -1,8 +1,11 @@
 import { deferHeavy, diffStats, parseDiff, parseFile } from "../lib/diff.ts";
 import { type GeneratedRule, isGenerated, parseGitattributes } from "../lib/generated.ts";
 import { pickFilePatch, readCapped } from "../lib/patch.ts";
+import type { FileColors, PatchColors } from "../lib/patch-colors.ts";
 import type { DiffFile, LoadedDiff } from "../lib/types.ts";
 import { readRaw } from "./blob.ts";
+import { colorFiles, colorPatch } from "./diff-colors.ts";
+import { patchDigest } from "./diff-digest.ts";
 import { unwrap, unwrapPage } from "./fns/shared.ts";
 import { call, fetchRaw, forgejo } from "./forgejo/client.ts";
 import { toListedCommitFile, toListedPullFile } from "./forgejo/map.ts";
@@ -30,7 +33,7 @@ function diffPath(source: DiffSource): string {
 }
 
 /** Die Zeilen einer Antwort, während sie ankommt; bricht der Leser ab, endet auch der Download */
-async function* bodyLines(response: Response): AsyncGenerator<string> {
+export async function* bodyLines(response: Response): AsyncGenerator<string> {
   if (!response.body) return;
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let rest = "";
@@ -98,8 +101,9 @@ async function listCommitFiles(source: DiffSource & { sha: string }): Promise<Lo
   };
 }
 
-const markGenerated = (files: DiffFile[], rules: GeneratedRule[]) =>
-  files.map((file) => ({ ...file, generated: isGenerated(file.newName, rules) }));
+/** Erzeugt oder nicht, und der Abdruck, solange der Patch noch dabei ist (deferHeavy nimmt ihn heraus) */
+const annotateFiles = (files: DiffFile[], rules: GeneratedRule[], ref: string) =>
+  files.map((file) => ({ ...file, generated: isGenerated(file.newName, rules), digest: patchDigest(file, ref) }));
 
 /**
  * Lädt einen Diff von Forgejo und zerlegt ihn in Dateien; `ref` ist der Stand, dessen `.gitattributes` gilt (Kopf des
@@ -110,10 +114,10 @@ export async function loadDiff(source: DiffSource, ref: string): Promise<LoadedD
   const text = await readCapped(bodyLines(unwrap(response)), MAX_DIFF_BYTES);
   if (text === null) {
     const listed = "pull" in source ? await listPullFiles(source) : await listCommitFiles(source);
-    const files = markGenerated(listed.files, rules);
+    const files = annotateFiles(listed.files, rules, ref);
     return { stats: diffStats(files), ...listed, files };
   }
-  const files = markGenerated(parseDiff(text), rules);
+  const files = annotateFiles(parseDiff(text), rules, ref);
   return { files: deferHeavy(files), stats: diffStats(files), truncated: false, omitted: 0 };
 }
 
@@ -121,8 +125,20 @@ export async function loadDiff(source: DiffSource, ref: string): Promise<LoadedD
 export async function loadFilePatch(
   source: DiffSource,
   newName: string,
-): Promise<{ patch: string; binary: boolean } | null> {
+): Promise<{ patch: string; binary: boolean; colors: PatchColors | null } | null> {
   const response = unwrap(await fetchRaw(diffPath(source)));
   const patch = await pickFilePatch(bodyLines(response), newName, MAX_DIFF_BYTES);
-  return patch === null ? null : { patch, binary: parseFile(patch.split("\n", 50)).binary };
+  if (patch === null) return null;
+  const { binary } = parseFile(patch.split("\n", 50));
+  return { patch, binary, colors: binary ? null : await colorPatch(patch, newName) };
+}
+
+/**
+ * Syntaxfarben der Dateien, deren Patch schon mit dem Diff kam. Die Seite fragt danach, wenn der Diff schon
+ * steht; über MAX_DIFF_BYTES gibt es keine, dort bringt jede nachgeladene Datei ihre mit.
+ */
+export async function loadDiffColors(source: DiffSource, ref: string): Promise<FileColors[]> {
+  const [response, rules] = await Promise.all([fetchRaw(diffPath(source)), loadGeneratedRules(source, ref)]);
+  const text = await readCapped(bodyLines(unwrap(response)), MAX_DIFF_BYTES);
+  return text === null ? [] : colorFiles(deferHeavy(annotateFiles(parseDiff(text), rules, ref)));
 }
