@@ -124,6 +124,11 @@ Wer in einer Adresse nur den Host tauscht, soll ankommen: `/src/branch/main/…`
 (`src/routes/$owner/$repo/src.$.tsx`), das für Ordner auf `/tree` weiterleitet. In `/commits/branch/…` und
 `/raw/branch/…` überspringt `resolveSplat` die Art des Refs, wenn es keinen Ref dieses Namens gibt.
 
+### Auswahl von Branch und Tag
+
+Forgejo kann Branches und Tags nicht nach dem Namen suchen. `loadRefNames` (`src/server/ref-list.ts`) lädt deshalb
+alle Seiten, je höchstens 1000 Namen, und die Auswahl filtert im Browser. Fehlen welche, steht es unter der Liste.
+
 ### Listen von Issues und Pull Requests
 
 Filter und Sortierung stehen in der URL (`src/lib/issue-search.ts`) und gehen an `GET …/issues`

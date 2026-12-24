@@ -123,7 +123,7 @@
   "raw": "Raw",
   "ref_branches": "Branches",
   "ref_filter": "Find a branch or tag…",
-  "ref_more": "Only the first 100 are listed.",
+  "ref_more": "Only some of them are listed.",
   "ref_none": "No matching branch or tag",
   "ref_switch": "Switch branch or tag",
   "ref_tags": "Tags",

@@ -123,7 +123,7 @@
   "raw": "Roh",
   "ref_branches": "Branches",
   "ref_filter": "Branch oder Tag suchen …",
-  "ref_more": "Nur die ersten 100 werden gezeigt.",
+  "ref_more": "Hier fehlen welche, es sind zu viele.",
   "ref_none": "Kein passender Branch oder Tag",
   "ref_switch": "Branch oder Tag wechseln",
   "ref_tags": "Tags",
