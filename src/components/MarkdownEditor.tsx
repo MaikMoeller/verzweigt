@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { Tabs } from "radix-ui";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { UploadTarget } from "~/lib/attachments.ts";
 import { cn } from "~/lib/cn.ts";
 import { m } from "~/paraglide/messages.js";
@@ -10,6 +10,11 @@ import { Markdown } from "./Markdown.tsx";
 import { mutationErrorText } from "./mutation-error.ts";
 import { segmentClass } from "./ui/segmented.ts";
 import { useAttachments } from "./use-attachments.ts";
+
+const focusEnd = (field: HTMLTextAreaElement) => {
+  field.focus();
+  field.setSelectionRange(field.value.length, field.value.length);
+};
 
 /**
  * Textfeld für Markdown mit Vorschau; die Vorschau rendert der Server wie den fertigen Text (Forgejo oder marked,
@@ -30,6 +35,7 @@ export function MarkdownEditor({
   readOnly,
   uploads,
   onUploading,
+  focusKey = 0,
 }: {
   owner: string;
   repo: string;
@@ -51,6 +57,8 @@ export function MarkdownEditor({
   uploads?: UploadTarget;
   /** Solange Dateien laden, steht im Text nur ein Platzhalter: nicht abschicken */
   onUploading?: (uploading: boolean) => void;
+  /** Ändert er sich, holt das Feld den Fokus und setzt den Cursor ans Ende, etwa nach einem Zitat */
+  focusKey?: number;
 }) {
   const [tab, setTab] = useState("write");
   const field = useRef<HTMLTextAreaElement>(null);
@@ -83,6 +91,20 @@ export function MarkdownEditor({
     // Nach „Bearbeiten“ ans Ende: Dort schreibt man weiter, und dort landet ein Anhang
     if (autoFocus) field.current?.setSelectionRange(field.current.value.length, field.current.value.length);
   }, [autoFocus]);
+  const focusOnMount = useRef(false);
+  useEffect(() => {
+    if (focusKey === 0) return;
+    if (field.current) return focusEnd(field.current);
+    // In der Vorschau gibt es das Feld nicht; es holt sich den Fokus, sobald es da ist
+    focusOnMount.current = true;
+    setTab("write");
+  }, [focusKey]);
+  const attachField = useCallback((element: HTMLTextAreaElement | null) => {
+    field.current = element;
+    if (!element || !focusOnMount.current) return;
+    focusOnMount.current = false;
+    focusEnd(element);
+  }, []);
   const changeTab = (next: string) => {
     setTab(next);
     if (next === "preview") preview.mutate(value);
@@ -103,7 +125,7 @@ export function MarkdownEditor({
       </Tabs.List>
       <Tabs.Content value="write" className="outline-none">
         <textarea
-          ref={field}
+          ref={attachField}
           aria-label={label}
           value={value}
           placeholder={placeholder}

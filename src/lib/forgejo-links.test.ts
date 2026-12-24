@@ -60,11 +60,12 @@ describe("rewriteForgejoLink", () => {
     expect(rewriteForgejoLink("/acme/app/commit/abc1234", F).href).toBe("/acme/app/commit/abc1234");
   });
 
-  it("points issues and pull requests at Verzweigt, a single comment stays at Forgejo", () => {
+  it("points issues, pull requests and single comments at Verzweigt, other anchors at Forgejo", () => {
     expect(rewriteForgejoLink(`${F}/acme/app/issues/3`, F)).toEqual({ href: "/acme/app/issues/3", internal: true });
     expect(rewriteForgejoLink("/acme/app/pulls/3", F)).toEqual({ href: "/acme/app/pulls/3", internal: true });
     const comment = "/acme/app/issues/3#issuecomment-7";
-    expect(rewriteForgejoLink(comment, F)).toEqual({ href: `${F}${comment}`, internal: false });
+    expect(rewriteForgejoLink(comment, F)).toEqual({ href: comment, internal: true });
+    expect(rewriteForgejoLink("/acme/app/issues/3#issue-7", F).internal).toBe(false);
   });
 
   it("keeps what Verzweigt cannot show at Forgejo", () => {

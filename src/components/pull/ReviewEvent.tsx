@@ -1,6 +1,7 @@
 import { CircleCheck, CircleX, Eye, MessageSquare } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "~/lib/cn.ts";
+import { commentAnchor } from "~/lib/comments.ts";
 import type { PullPage, ReviewState, TimelineItem } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "../Avatar.tsx";
@@ -43,7 +44,10 @@ export function ReviewEvent({
   const state = review?.state ?? "commented";
   const look = LOOK[state];
   return (
-    <div className="flex flex-col gap-3">
+    <div
+      id={commentAnchor(item.id)}
+      className="flex scroll-mt-16 flex-col gap-3 rounded-xl target:ring-2 target:ring-ring md:scroll-mt-4"
+    >
       <div className="flex items-center gap-3 py-1.5 pl-1 text-muted-foreground sm:pl-11">
         <span
           className={cn(
@@ -57,7 +61,13 @@ export function ReviewEvent({
           <Avatar src={item.actor.avatar} name={item.actor.login} size={18} />
           <span className="font-medium text-foreground">{item.actor.login}</span>
           {look.text()}
-          <RelativeTime iso={item.createdAt} />
+          <a
+            href={`#${commentAnchor(item.id)}`}
+            title={m.comment_link()}
+            className="hover:text-foreground hover:underline"
+          >
+            <RelativeTime iso={item.createdAt} />
+          </a>
           {review?.stale ? <span className="text-xs">({m.review_stale()})</span> : null}
           {review?.dismissed ? <span className="text-xs">({m.review_dismissed()})</span> : null}
         </p>

@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { CircleCheck, FileCode } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "~/lib/cn.ts";
+import { commentAnchor } from "~/lib/comments.ts";
 import type { ReviewThread as Thread } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { editComment } from "~/server/fns/issue-actions.ts";
@@ -100,6 +101,8 @@ export function ReviewThread({
             edited={comment.updatedAt !== comment.createdAt}
             body={comment.body}
             bodyHtml={comment.bodyHtml}
+            // Forgejo verlinkt Zeilenkommentare in der Unterhaltung; unter „Dateien“ gibt es den Anker nicht
+            anchor={context ? commentAnchor(comment.id) : undefined}
             canEdit={mayEdit(comment.author.login)}
             onSave={(body) => save.mutateAsync({ id: comment.id, body })}
             onDelete={mayEdit(comment.author.login) ? () => remove.mutateAsync(comment.id) : undefined}

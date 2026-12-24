@@ -5,6 +5,7 @@ import type { Dependencies, Issue, Viewer } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { appInfoQuery } from "~/queries/index.ts";
 import { CommentForm } from "./CommentForm.tsx";
+import type { CommentDraft } from "./use-comment-draft.ts";
 
 /**
  * Unter der Timeline: das Formular zum Kommentieren oder, warum es fehlt (archiviert, gesperrt, nicht angemeldet).
@@ -21,6 +22,7 @@ export function CommentArea({
   canClose,
   returnTo,
   uploads,
+  draft,
 }: {
   owner: string;
   repo: string;
@@ -33,6 +35,7 @@ export function CommentArea({
   /** Seite, auf die die Anmeldung zurückführt */
   returnTo: string;
   uploads?: UploadTarget;
+  draft: CommentDraft;
 }) {
   const { data: app } = useSuspenseQuery(appInfoQuery());
   if (canComment)
@@ -44,6 +47,7 @@ export function CommentArea({
         dependencies={dependencies}
         canClose={canClose}
         uploads={uploads}
+        draft={draft}
       />
     );
   if (archived)

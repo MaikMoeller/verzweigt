@@ -9,6 +9,7 @@ import { addComment, editIssue } from "~/server/fns/issue-actions.ts";
 import { errorCodeOf } from "~/server/forgejo/errors.ts";
 import { MarkdownEditor } from "../MarkdownEditor.tsx";
 import { Button } from "../ui/button.tsx";
+import type { CommentDraft } from "./use-comment-draft.ts";
 import { useDraftGuard } from "./use-draft-guard.ts";
 import { useIssueAction } from "./use-issue-action.ts";
 
@@ -27,6 +28,7 @@ export function CommentForm({
   dependencies,
   canClose,
   uploads,
+  draft,
 }: {
   owner: string;
   repo: string;
@@ -34,10 +36,11 @@ export function CommentForm({
   dependencies: Dependencies | null;
   canClose: boolean;
   uploads?: UploadTarget;
+  draft: CommentDraft;
 }) {
   const key = { owner, repo, number: issue.number };
   const client = useQueryClient();
-  const [body, setBody] = useState("");
+  const { body, setBody } = draft;
   const comment = useIssueAction(key, (text: string) => addComment({ data: { ...key, body: text } }));
   const toggle = useIssueAction(key, async (text: string) => {
     if (text.trim()) {
@@ -81,6 +84,7 @@ export function CommentForm({
         onSubmitShortcut={submit}
         uploads={uploads}
         onUploading={setUploading}
+        focusKey={draft.quotes}
       />
       {error ? (
         <p role="alert" className="text-deleted-foreground">

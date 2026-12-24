@@ -272,6 +272,8 @@
   "reaction_by_more": "{name} von {names} und {count} weiteren",
   "comment_edit": "Kommentar bearbeiten",
   "comment_edited": "bearbeitet",
+  "comment_link": "Link zu diesem Kommentar",
+  "comment_quote": "Zitieren",
   "comment_new": "Neuer Kommentar",
   "comment_no_description": "Keine Beschreibung.",
   "comment_placeholder": "Kommentar schreiben (Markdown)",

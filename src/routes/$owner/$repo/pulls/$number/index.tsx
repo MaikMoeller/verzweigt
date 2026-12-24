@@ -4,6 +4,7 @@ import { CommentArea } from "~/components/issue/CommentArea.tsx";
 import { IssueSidebar } from "~/components/issue/IssueSidebar.tsx";
 import { IssueTimeline } from "~/components/issue/IssueTimeline.tsx";
 import { canRequestReviews, commentEditor, issuePermissions, uploadTarget } from "~/components/issue/permissions.ts";
+import { useCommentDraft } from "~/components/issue/use-comment-draft.ts";
 import { MergePanel } from "~/components/pull/MergePanel.tsx";
 import { ReviewEvent } from "~/components/pull/ReviewEvent.tsx";
 import { ReviewersSection } from "~/components/pull/ReviewersSection.tsx";
@@ -21,6 +22,7 @@ function PullConversation() {
   const { data: viewer } = useSuspenseQuery(viewerQuery());
   const { issue } = page;
   const { canEditIssue } = issuePermissions(page, viewer);
+  const draft = useCommentDraft();
   const mayEdit = commentEditor(page, viewer);
   return (
     <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
@@ -31,6 +33,7 @@ function PullConversation() {
           page={page}
           viewer={viewer}
           canEditIssue={canEditIssue}
+          onQuote={page.canComment ? draft.quote : undefined}
           renderReview={(item) => <ReviewEvent owner={owner} repo={repo} page={page} item={item} mayEdit={mayEdit} />}
         />
         <MergePanel owner={owner} repo={repo} page={page} />
@@ -45,6 +48,7 @@ function PullConversation() {
           canClose={canEditIssue}
           returnTo={`/${owner}/${repo}/pulls/${issue.number}`}
           uploads={uploadTarget(page, viewer)}
+          draft={draft}
         />
       </div>
       <IssueSidebar

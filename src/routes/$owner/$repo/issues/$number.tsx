@@ -5,6 +5,7 @@ import { IssueHeader } from "~/components/issue/IssueHeader.tsx";
 import { IssueSidebar } from "~/components/issue/IssueSidebar.tsx";
 import { IssueTimeline } from "~/components/issue/IssueTimeline.tsx";
 import { issuePermissions, uploadTarget } from "~/components/issue/permissions.ts";
+import { useCommentDraft } from "~/components/issue/use-comment-draft.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { issueQuery, viewerQuery } from "~/queries/index.ts";
@@ -24,17 +25,30 @@ export const Route = createFileRoute("/$owner/$repo/issues/$number")({
 
 function IssueRoute() {
   const { owner, repo, number } = Route.useParams();
+  // Ein Verweis führt ohne Neuladen zum nächsten Issue; Entwürfe und Meldungen des alten gehen nicht mit
+  return <IssueView key={`${owner}/${repo}#${number}`} />;
+}
+
+function IssueView() {
+  const { owner, repo, number } = Route.useParams();
+  const draft = useCommentDraft();
   const { data: page } = useSuspenseQuery(issueQuery({ owner, repo, number: toIssueNumber(number) ?? 0 }));
   const { data: viewer } = useSuspenseQuery(viewerQuery());
   const { issue } = page;
   const { canEditIssue } = issuePermissions(page, viewer);
   return (
-    // Ein Verweis führt ohne Neuladen zum nächsten Issue; Entwürfe und Meldungen des alten gehen nicht mit
-    <div key={`${owner}/${repo}#${number}`} className="flex flex-col gap-6 px-6 pt-6 pb-12 md:px-9">
+    <div className="flex flex-col gap-6 px-6 pt-6 pb-12 md:px-9">
       <IssueHeader owner={owner} repo={repo} issue={issue} canEdit={canEditIssue} />
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">
-          <IssueTimeline owner={owner} repo={repo} page={page} viewer={viewer} canEditIssue={canEditIssue} />
+          <IssueTimeline
+            owner={owner}
+            repo={repo}
+            page={page}
+            viewer={viewer}
+            canEditIssue={canEditIssue}
+            onQuote={page.canComment ? draft.quote : undefined}
+          />
           <CommentArea
             owner={owner}
             repo={repo}
@@ -46,6 +60,7 @@ function IssueRoute() {
             canClose={canEditIssue}
             returnTo={`/${owner}/${repo}/issues/${issue.number}`}
             uploads={uploadTarget(page, viewer)}
+            draft={draft}
           />
         </div>
         <IssueSidebar owner={owner} repo={repo} page={page} />

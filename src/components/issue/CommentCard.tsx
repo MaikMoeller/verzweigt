@@ -1,8 +1,7 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, Quote, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { mutationErrorText } from "~/components/mutation-error.ts";
 import type { UploadTarget } from "~/lib/attachments.ts";
-import { cn } from "~/lib/cn.ts";
 import type { Person } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "../Avatar.tsx";
@@ -31,6 +30,8 @@ export function CommentCard({
   badge,
   footer,
   uploads,
+  anchor,
+  onQuote,
 }: {
   owner: string;
   repo: string;
@@ -46,6 +47,10 @@ export function CommentCard({
   badge?: ReactNode;
   footer?: ReactNode;
   uploads?: UploadTarget;
+  /** Anker der Karte; die Zeit im Kopf wird dann zum Link darauf */
+  anchor?: string;
+  /** Zitiert den Text in den neuen Kommentar; ohne kein Knopf */
+  onQuote?: (body: string) => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -75,40 +80,59 @@ export function CommentCard({
     }
   };
   return (
-    <article className="flex gap-3">
+    <article id={anchor} className="group/card flex scroll-mt-16 gap-3 md:scroll-mt-4">
       <Avatar src={author.avatar} name={author.login} size={32} className="mt-0.5 hidden sm:flex" />
-      <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-surface">
+      <div className="min-w-0 flex-1 overflow-hidden rounded-xl border border-border bg-surface group-target/card:ring-2 group-target/card:ring-ring">
         <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-border-subtle bg-muted/50 px-4 py-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{author.login}</span>
-          <RelativeTime iso={createdAt} />
+          {anchor ? (
+            // Kein <Link>: Nur nach einer Navigation des Browsers gilt :target
+            <a href={`#${anchor}`} title={m.comment_link()} className="hover:text-foreground hover:underline">
+              <RelativeTime iso={createdAt} />
+            </a>
+          ) : (
+            <RelativeTime iso={createdAt} />
+          )}
           {edited ? <span>· {m.comment_edited()}</span> : null}
           {badge}
-          {canEdit && draft === null ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              className="-my-1.5 ml-auto"
-              aria-label={m.comment_edit()}
-              title={m.comment_edit()}
-              onClick={() => setDraft(body)}
-            >
-              <Pencil aria-hidden="true" />
-            </Button>
-          ) : null}
-          {onDelete && draft === null ? (
-            <ConfirmButton
-              variant="ghost"
-              size="icon-sm"
-              className={cn("-my-1.5 text-muted-foreground", !canEdit && "ml-auto")}
-              aria-label={m.comment_delete()}
-              title={m.comment_delete_title()}
-              text={m.comment_delete_text()}
-              confirmLabel={m.comment_delete_confirm()}
-              onConfirm={remove}
-            >
-              <Trash2 aria-hidden="true" />
-            </ConfirmButton>
-          ) : null}
+          <div className="-my-1.5 ml-auto flex items-center">
+            {onQuote && body.trim() && draft === null ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={m.comment_quote()}
+                title={m.comment_quote()}
+                onClick={() => onQuote(body)}
+              >
+                <Quote aria-hidden="true" />
+              </Button>
+            ) : null}
+            {canEdit && draft === null ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={m.comment_edit()}
+                title={m.comment_edit()}
+                onClick={() => setDraft(body)}
+              >
+                <Pencil aria-hidden="true" />
+              </Button>
+            ) : null}
+            {onDelete && draft === null ? (
+              <ConfirmButton
+                variant="ghost"
+                size="icon-sm"
+                className="text-muted-foreground"
+                aria-label={m.comment_delete()}
+                title={m.comment_delete_title()}
+                text={m.comment_delete_text()}
+                confirmLabel={m.comment_delete_confirm()}
+                onConfirm={remove}
+              >
+                <Trash2 aria-hidden="true" />
+              </ConfirmButton>
+            ) : null}
+          </div>
         </header>
         {deleteError ? (
           <p role="alert" className="border-b border-border-subtle px-4 py-2 text-deleted-foreground">

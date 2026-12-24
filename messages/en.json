@@ -272,6 +272,8 @@
   "reaction_by_more": "{names} and {count} more reacted with {name}",
   "comment_edit": "Edit comment",
   "comment_edited": "edited",
+  "comment_link": "Link to this comment",
+  "comment_quote": "Quote reply",
   "comment_new": "New comment",
   "comment_no_description": "No description provided.",
   "comment_placeholder": "Leave a comment (Markdown)",

@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { commentAnchor } from "~/lib/comments.ts";
 import type { IssuePage, TimelineItem, Viewer } from "~/lib/types.ts";
 import { deleteComment, editComment, editIssue } from "~/server/fns/issue-actions.ts";
 import { CommentCard } from "./CommentCard.tsx";
@@ -15,6 +16,7 @@ export function IssueTimeline({
   viewer,
   canEditIssue,
   renderReview,
+  onQuote,
 }: {
   owner: string;
   repo: string;
@@ -24,6 +26,8 @@ export function IssueTimeline({
   canEditIssue: boolean;
   /** Reviews eines Pull Requests mit Zustand und Fäden; ohne fehlen sie */
   renderReview?: (item: TimelineItem) => ReactNode;
+  /** Zitiert einen Text in den neuen Kommentar; ohne kein Knopf */
+  onQuote?: (body: string) => void;
 }) {
   const { issue, timeline } = page;
   const key = { owner, repo, number: issue.number };
@@ -48,6 +52,7 @@ export function IssueTimeline({
         canEdit={canEditIssue}
         onSave={(body) => saveBody.mutateAsync(body)}
         footer={reactions()}
+        onQuote={onQuote}
         uploads={uploads}
       />
       {timeline.map((item) =>
@@ -67,6 +72,8 @@ export function IssueTimeline({
             onSave={(body) => saveComment.mutateAsync({ id: item.id, body })}
             onDelete={mayEdit(item.actor.login) ? () => removeComment.mutateAsync(item.id) : undefined}
             footer={reactions(item.id)}
+            anchor={commentAnchor(item.id)}
+            onQuote={onQuote}
             uploads={uploads}
           />
         ) : (
