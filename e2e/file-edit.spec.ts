@@ -156,7 +156,10 @@ test.describe("als alice", () => {
       await commit(page);
       await expect(page).toHaveURL(/b\.txt$/);
       await page.goto(`/${SEED.user}/${name}/new/main/%20docs`);
-      await page.getByRole("textbox", { name: "Path" }).pressSequentially("c.txt");
+      const path = page.getByRole("textbox", { name: "Path" });
+      // Bis zur Hydration ist das Feld schreibgeschützt; anders als fill wartet pressSequentially darauf nicht
+      await expect(path).toBeEditable();
+      await path.pressSequentially("c.txt");
       await content(page).fill("c\n");
       await commit(page);
       await expect(page).toHaveURL(/c\.txt$/);

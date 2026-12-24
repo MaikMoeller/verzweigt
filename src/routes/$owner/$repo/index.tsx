@@ -62,7 +62,7 @@ function Overview({ repo }: { repo: Repo }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 px-6 pt-6 pb-12 md:px-9 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="flex min-w-0 flex-col gap-5">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <RefPicker owner={repo.owner} repo={repo.name} current={current} path="" target="tree" />
           <Link
             to="/$owner/$repo/branches"
@@ -72,9 +72,10 @@ function Overview({ repo }: { repo: Repo }) {
             <GitBranch aria-hidden="true" className="size-4" />
             {m.ref_branches()}
           </Link>
-          <span className="flex-1" />
-          <GoToFile />
-          {canEditFiles(repo) ? <NewFileLink owner={repo.owner} repo={repo.name} dir={repo.defaultBranch} /> : null}
+          <div className="ml-auto flex items-center gap-3">
+            <GoToFile />
+            {canEditFiles(repo) ? <NewFileLink owner={repo.owner} repo={repo.name} dir={repo.defaultBranch} /> : null}
+          </div>
         </div>
         <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-label={m.files()}>
           {latest.items[0] ? (

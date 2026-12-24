@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ALICE_STATE } from "./auth.ts";
 import { SEED } from "./seed.ts";
 
 /** Feinschliff der Oberfläche (#2): Klon-Popover, Bewegung, Farbe der Browserleiste */
@@ -31,6 +32,18 @@ test("Repo-Übersicht ist auf dem Telefon nicht breiter als der Bildschirm", asy
   await expect(page.getByRole("link", { name: SEED.longCommitTitle }).first()).toBeVisible();
   const width = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(width).toBeLessThanOrEqual(360);
+});
+
+test.describe("mit Schreibrecht", () => {
+  test.use({ storageState: ALICE_STATE });
+
+  test("Repo-Übersicht passt auch mit „Neue Datei“ auf das Telefon", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(`/${SEED.org}/${SEED.repo}`);
+    await expect(page.getByRole("link", { name: "New file" })).toBeVisible();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(360);
+  });
 });
 
 for (const reducedMotion of ["reduce", "no-preference"] as const) {
