@@ -26,6 +26,8 @@ export async function listFolder(owner: string, repo: string, ref: string, path:
         forgejo().GET("/repos/{owner}/{repo}/contents", { params: { path: { owner, repo }, query: { ref } } }),
       );
   if (!result.ok) return result;
+  // Die Wurzel eines Branches ohne Dateien ist null (gemessen, 17.0.5)
+  if (!path && result.data === null) return { ok: true, data: [] };
   // Bei einer Datei liefert Forgejo ein Objekt statt einer Liste
   if (!Array.isArray(result.data)) return { ok: false, error: "not_found" };
   return { ok: true, data: sortEntries(result.data.map(toEntry)) };

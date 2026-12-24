@@ -6,9 +6,11 @@ import { CommitBar } from "~/components/CommitBar.tsx";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { GoToFile } from "~/components/FileFinder.tsx";
 import { FileList } from "~/components/FileList.tsx";
+import { NewFileLink } from "~/components/files/NewFileLink.tsx";
 import { Markdown } from "~/components/Markdown.tsx";
 import { RefPicker } from "~/components/RefPicker.tsx";
 import { RepoSidebar } from "~/components/RepoSidebar.tsx";
+import { canEditFiles } from "~/lib/file-edit.ts";
 import { pickReadme } from "~/lib/readme.ts";
 import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -72,6 +74,7 @@ function Overview({ repo }: { repo: Repo }) {
           </Link>
           <span className="flex-1" />
           <GoToFile />
+          {canEditFiles(repo) ? <NewFileLink owner={repo.owner} repo={repo.name} dir={repo.defaultBranch} /> : null}
         </div>
         <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-label={m.files()}>
           {latest.items[0] ? (

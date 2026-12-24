@@ -41,9 +41,12 @@ import { Route as OwnerRepoBlobSplatRouteImport } from './routes/$owner/$repo/bl
 import { Route as OwnerRepoCommitShaRouteImport } from './routes/$owner/$repo/commit.$sha'
 import { Route as OwnerRepoCommitsSplatRouteImport } from './routes/$owner/$repo/commits.$'
 import { Route as OwnerRepoCompareSplatRouteImport } from './routes/$owner/$repo/compare.$'
+import { Route as OwnerRepoDeleteSplatRouteImport } from './routes/$owner/$repo/delete.$'
+import { Route as OwnerRepoEditSplatRouteImport } from './routes/$owner/$repo/edit.$'
 import { Route as OwnerRepoIssuesIndexRouteImport } from './routes/$owner/$repo/issues/index'
 import { Route as OwnerRepoIssuesNumberRouteImport } from './routes/$owner/$repo/issues/$number'
 import { Route as OwnerRepoIssuesNewRouteImport } from './routes/$owner/$repo/issues/new'
+import { Route as OwnerRepoNewSplatRouteImport } from './routes/$owner/$repo/new.$'
 import { Route as OwnerRepoPullsIndexRouteImport } from './routes/$owner/$repo/pulls/index'
 import { Route as OwnerRepoPullsNumberRouteRouteImport } from './routes/$owner/$repo/pulls/$number/route'
 import { Route as OwnerRepoRawSplatRouteImport } from './routes/$owner/$repo/raw.$'
@@ -236,6 +239,16 @@ const OwnerRepoCompareSplatRoute = OwnerRepoCompareSplatRouteImport.update({
   path: '/compare/$',
   getParentRoute: () => OwnerRepoRouteRoute,
 } as any)
+const OwnerRepoDeleteSplatRoute = OwnerRepoDeleteSplatRouteImport.update({
+  id: '/delete/$',
+  path: '/delete/$',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
+const OwnerRepoEditSplatRoute = OwnerRepoEditSplatRouteImport.update({
+  id: '/edit/$',
+  path: '/edit/$',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
 const OwnerRepoIssuesIndexRoute = OwnerRepoIssuesIndexRouteImport.update({
   id: '/issues/',
   path: '/issues/',
@@ -249,6 +262,11 @@ const OwnerRepoIssuesNumberRoute = OwnerRepoIssuesNumberRouteImport.update({
 const OwnerRepoIssuesNewRoute = OwnerRepoIssuesNewRouteImport.update({
   id: '/issues/new',
   path: '/issues/new',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
+const OwnerRepoNewSplatRoute = OwnerRepoNewSplatRouteImport.update({
+  id: '/new/$',
+  path: '/new/$',
   getParentRoute: () => OwnerRepoRouteRoute,
 } as any)
 const OwnerRepoPullsIndexRoute = OwnerRepoPullsIndexRouteImport.update({
@@ -443,8 +461,11 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo/commit/$sha': typeof OwnerRepoCommitShaRoute
   '/$owner/$repo/commits/$': typeof OwnerRepoCommitsSplatRoute
   '/$owner/$repo/compare/$': typeof OwnerRepoCompareSplatRoute
+  '/$owner/$repo/delete/$': typeof OwnerRepoDeleteSplatRoute
+  '/$owner/$repo/edit/$': typeof OwnerRepoEditSplatRoute
   '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
   '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
+  '/$owner/$repo/new/$': typeof OwnerRepoNewSplatRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
   '/$owner/$repo/releases/new': typeof OwnerRepoReleasesNewRoute
   '/$owner/$repo/settings/actions': typeof OwnerRepoSettingsActionsRoute
@@ -504,8 +525,11 @@ export interface FileRoutesByTo {
   '/$owner/$repo/commit/$sha': typeof OwnerRepoCommitShaRoute
   '/$owner/$repo/commits/$': typeof OwnerRepoCommitsSplatRoute
   '/$owner/$repo/compare/$': typeof OwnerRepoCompareSplatRoute
+  '/$owner/$repo/delete/$': typeof OwnerRepoDeleteSplatRoute
+  '/$owner/$repo/edit/$': typeof OwnerRepoEditSplatRoute
   '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
   '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
+  '/$owner/$repo/new/$': typeof OwnerRepoNewSplatRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
   '/$owner/$repo/releases/new': typeof OwnerRepoReleasesNewRoute
   '/$owner/$repo/settings/actions': typeof OwnerRepoSettingsActionsRoute
@@ -571,8 +595,11 @@ export interface FileRoutesById {
   '/$owner/$repo/commit/$sha': typeof OwnerRepoCommitShaRoute
   '/$owner/$repo/commits/$': typeof OwnerRepoCommitsSplatRoute
   '/$owner/$repo/compare/$': typeof OwnerRepoCompareSplatRoute
+  '/$owner/$repo/delete/$': typeof OwnerRepoDeleteSplatRoute
+  '/$owner/$repo/edit/$': typeof OwnerRepoEditSplatRoute
   '/$owner/$repo/issues/$number': typeof OwnerRepoIssuesNumberRoute
   '/$owner/$repo/issues/new': typeof OwnerRepoIssuesNewRoute
+  '/$owner/$repo/new/$': typeof OwnerRepoNewSplatRoute
   '/$owner/$repo/raw/$': typeof OwnerRepoRawSplatRoute
   '/$owner/$repo/releases/new': typeof OwnerRepoReleasesNewRoute
   '/$owner/$repo/settings/actions': typeof OwnerRepoSettingsActionsRoute
@@ -639,8 +666,11 @@ export interface FileRouteTypes {
     | '/$owner/$repo/commit/$sha'
     | '/$owner/$repo/commits/$'
     | '/$owner/$repo/compare/$'
+    | '/$owner/$repo/delete/$'
+    | '/$owner/$repo/edit/$'
     | '/$owner/$repo/issues/$number'
     | '/$owner/$repo/issues/new'
+    | '/$owner/$repo/new/$'
     | '/$owner/$repo/raw/$'
     | '/$owner/$repo/releases/new'
     | '/$owner/$repo/settings/actions'
@@ -700,8 +730,11 @@ export interface FileRouteTypes {
     | '/$owner/$repo/commit/$sha'
     | '/$owner/$repo/commits/$'
     | '/$owner/$repo/compare/$'
+    | '/$owner/$repo/delete/$'
+    | '/$owner/$repo/edit/$'
     | '/$owner/$repo/issues/$number'
     | '/$owner/$repo/issues/new'
+    | '/$owner/$repo/new/$'
     | '/$owner/$repo/raw/$'
     | '/$owner/$repo/releases/new'
     | '/$owner/$repo/settings/actions'
@@ -766,8 +799,11 @@ export interface FileRouteTypes {
     | '/$owner/$repo/commit/$sha'
     | '/$owner/$repo/commits/$'
     | '/$owner/$repo/compare/$'
+    | '/$owner/$repo/delete/$'
+    | '/$owner/$repo/edit/$'
     | '/$owner/$repo/issues/$number'
     | '/$owner/$repo/issues/new'
+    | '/$owner/$repo/new/$'
     | '/$owner/$repo/raw/$'
     | '/$owner/$repo/releases/new'
     | '/$owner/$repo/settings/actions'
@@ -1043,6 +1079,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRepoCompareSplatRouteImport
       parentRoute: typeof OwnerRepoRouteRoute
     }
+    '/$owner/$repo/delete/$': {
+      id: '/$owner/$repo/delete/$'
+      path: '/delete/$'
+      fullPath: '/$owner/$repo/delete/$'
+      preLoaderRoute: typeof OwnerRepoDeleteSplatRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
+    '/$owner/$repo/edit/$': {
+      id: '/$owner/$repo/edit/$'
+      path: '/edit/$'
+      fullPath: '/$owner/$repo/edit/$'
+      preLoaderRoute: typeof OwnerRepoEditSplatRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
     '/$owner/$repo/issues/': {
       id: '/$owner/$repo/issues/'
       path: '/issues'
@@ -1062,6 +1112,13 @@ declare module '@tanstack/react-router' {
       path: '/issues/new'
       fullPath: '/$owner/$repo/issues/new'
       preLoaderRoute: typeof OwnerRepoIssuesNewRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
+    '/$owner/$repo/new/$': {
+      id: '/$owner/$repo/new/$'
+      path: '/new/$'
+      fullPath: '/$owner/$repo/new/$'
+      preLoaderRoute: typeof OwnerRepoNewSplatRouteImport
       parentRoute: typeof OwnerRepoRouteRoute
     }
     '/$owner/$repo/pulls/': {
@@ -1328,8 +1385,11 @@ interface OwnerRepoRouteRouteChildren {
   OwnerRepoCommitShaRoute: typeof OwnerRepoCommitShaRoute
   OwnerRepoCommitsSplatRoute: typeof OwnerRepoCommitsSplatRoute
   OwnerRepoCompareSplatRoute: typeof OwnerRepoCompareSplatRoute
+  OwnerRepoDeleteSplatRoute: typeof OwnerRepoDeleteSplatRoute
+  OwnerRepoEditSplatRoute: typeof OwnerRepoEditSplatRoute
   OwnerRepoIssuesNumberRoute: typeof OwnerRepoIssuesNumberRoute
   OwnerRepoIssuesNewRoute: typeof OwnerRepoIssuesNewRoute
+  OwnerRepoNewSplatRoute: typeof OwnerRepoNewSplatRoute
   OwnerRepoRawSplatRoute: typeof OwnerRepoRawSplatRoute
   OwnerRepoReleasesNewRoute: typeof OwnerRepoReleasesNewRoute
   OwnerRepoTreeSplatRoute: typeof OwnerRepoTreeSplatRoute
@@ -1356,8 +1416,11 @@ const OwnerRepoRouteRouteChildren: OwnerRepoRouteRouteChildren = {
   OwnerRepoCommitShaRoute: OwnerRepoCommitShaRoute,
   OwnerRepoCommitsSplatRoute: OwnerRepoCommitsSplatRoute,
   OwnerRepoCompareSplatRoute: OwnerRepoCompareSplatRoute,
+  OwnerRepoDeleteSplatRoute: OwnerRepoDeleteSplatRoute,
+  OwnerRepoEditSplatRoute: OwnerRepoEditSplatRoute,
   OwnerRepoIssuesNumberRoute: OwnerRepoIssuesNumberRoute,
   OwnerRepoIssuesNewRoute: OwnerRepoIssuesNewRoute,
+  OwnerRepoNewSplatRoute: OwnerRepoNewSplatRoute,
   OwnerRepoRawSplatRoute: OwnerRepoRawSplatRoute,
   OwnerRepoReleasesNewRoute: OwnerRepoReleasesNewRoute,
   OwnerRepoTreeSplatRoute: OwnerRepoTreeSplatRoute,

@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { Tabs } from "radix-ui";
 import { useState } from "react";
+import { cn } from "~/lib/cn.ts";
 import { m } from "~/paraglide/messages.js";
 import { previewMarkdown } from "~/server/fns/issue-actions.ts";
 import { Markdown } from "./Markdown.tsx";
@@ -21,6 +22,9 @@ export function MarkdownEditor({
   autoFocus,
   onSubmitShortcut,
   onCancel,
+  context,
+  large,
+  readOnly,
 }: {
   owner: string;
   repo: string;
@@ -33,9 +37,16 @@ export function MarkdownEditor({
   onSubmitShortcut?: () => void;
   /** Esc, etwa um das Bearbeiten abzubrechen */
   onCancel?: () => void;
+  /** Datei, deren relative Links die Vorschau auflöst */
+  context?: { ref: string; path: string };
+  /** Für ganze Dateien: höher und ohne Umbau der Schrift */
+  large?: boolean;
+  readOnly?: boolean;
 }) {
   const [tab, setTab] = useState("write");
-  const preview = useMutation({ mutationFn: (text: string) => previewMarkdown({ data: { owner, repo, text } }) });
+  const preview = useMutation({
+    mutationFn: (text: string) => previewMarkdown({ data: { owner, repo, text, ...context } }),
+  });
   const changeTab = (next: string) => {
     setTab(next);
     if (next === "preview") preview.mutate(value);
@@ -59,6 +70,7 @@ export function MarkdownEditor({
           aria-label={label}
           value={value}
           placeholder={placeholder}
+          readOnly={readOnly}
           // biome-ignore lint/a11y/noAutofocus: nur nach einem Klick auf „Bearbeiten“
           autoFocus={autoFocus}
           onChange={(event) => onChange(event.target.value)}
@@ -71,7 +83,10 @@ export function MarkdownEditor({
               onCancel();
             }
           }}
-          className="block min-h-36 w-full resize-y rounded-b-xl bg-transparent px-3 py-2.5 font-sans text-sm placeholder:text-muted-foreground focus:outline-none"
+          className={cn(
+            "block min-h-36 w-full resize-y rounded-b-xl bg-transparent px-3 py-2.5 font-sans text-sm placeholder:text-muted-foreground focus:outline-none",
+            large && "min-h-[55vh] font-mono text-[13px]",
+          )}
         />
       </Tabs.Content>
       <Tabs.Content value="preview" className="min-h-36 px-4 py-3 outline-none">

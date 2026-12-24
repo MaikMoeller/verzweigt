@@ -1,4 +1,5 @@
-import { Download, FileQuestion, FileText } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Download, FileQuestion, FileText, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "~/lib/cn.ts";
 import { formatBytes } from "~/lib/format.ts";
@@ -25,12 +26,15 @@ export function BlobView({
   gitRef,
   path,
   blob,
+  canEdit,
 }: {
   owner: string;
   repo: string;
   gitRef: string;
   path: string;
   blob: Blob;
+  /** Auf einem Branch und mit Schreibrecht: bearbeiten und löschen */
+  canEdit: boolean;
 }) {
   const locale = getLocale();
   const [preview, setPreview] = useState(true);
@@ -76,6 +80,28 @@ export function BlobView({
             <Download aria-hidden="true" />
           </a>
           {blob.kind === "code" || blob.kind === "markdown" ? <CopyButton text={copyText} /> : null}
+          {canEdit && blob.kind !== "image" ? (
+            <Link
+              to="/$owner/$repo/edit/$"
+              params={{ owner, repo, _splat: joinSplat(gitRef, path) }}
+              className={buttonVariants({ variant: "outline", size: "icon-sm" })}
+              aria-label={m.file_edit()}
+              title={m.file_edit()}
+            >
+              <Pencil aria-hidden="true" />
+            </Link>
+          ) : null}
+          {canEdit ? (
+            <Link
+              to="/$owner/$repo/delete/$"
+              params={{ owner, repo, _splat: joinSplat(gitRef, path) }}
+              className={buttonVariants({ variant: "outline", size: "icon-sm" })}
+              aria-label={m.file_delete()}
+              title={m.file_delete()}
+            >
+              <Trash2 aria-hidden="true" />
+            </Link>
+          ) : null}
         </div>
       </div>
       <BlobBody

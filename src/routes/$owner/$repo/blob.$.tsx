@@ -2,8 +2,9 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { BlobView } from "~/components/BlobView.tsx";
 import { PathHeader } from "~/components/PathHeader.tsx";
+import { canEditFiles } from "~/lib/file-edit.ts";
 import { pageTitle } from "~/lib/title.ts";
-import { blobQuery } from "~/queries/index.ts";
+import { blobQuery, repoQuery } from "~/queries/index.ts";
 
 /** Datei: /owner/repo/blob/<ref>/<pfad>, mit #L10 oder #L10-L20; ein Ordner leitet auf /tree um */
 export const Route = createFileRoute("/$owner/$repo/blob/$")({
@@ -20,11 +21,19 @@ export const Route = createFileRoute("/$owner/$repo/blob/$")({
 function BlobPage() {
   const params = Route.useParams();
   const { data } = useSuspenseQuery(blobQuery({ ...params, splat: params._splat ?? "" }));
+  const { data: repo } = useSuspenseQuery(repoQuery(params));
   if (data.isDir) return null;
   return (
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <PathHeader owner={params.owner} repo={params.repo} gitRef={data.ref} path={data.path} kind="blob" />
-      <BlobView owner={params.owner} repo={params.repo} gitRef={data.ref.ref} path={data.path} blob={data.blob} />
+      <BlobView
+        owner={params.owner}
+        repo={params.repo}
+        gitRef={data.ref.ref}
+        path={data.path}
+        blob={data.blob}
+        canEdit={data.ref.kind === "branch" && canEditFiles(repo)}
+      />
     </div>
   );
 }

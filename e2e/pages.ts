@@ -67,6 +67,12 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "branches-signed-in", path: "/acme/showcase/branches" },
     // Mit Schreibrecht: „Neues Release“, „Bearbeiten“ und „Löschen“; geändert wird nur in e2e/releases.spec.ts
     { name: "releases-signed-in", path: "/acme/showcase/releases" },
+    // Mit Schreibrecht; geändert wird nur in e2e/file-edit.spec.ts, in eigenen Repos
+    { name: "blob-signed-in", path: "/acme/showcase/blob/main/src/main.ts" },
+    { name: "file-edit", path: "/acme/showcase/edit/main/docs/guide.md" },
+    { name: "file-edit-code", path: "/acme/showcase/edit/main/src/main.ts" },
+    { name: "file-new", path: "/acme/showcase/new/main/src" },
+    { name: "file-delete", path: "/acme/showcase/delete/main/src/main.ts" },
     { name: "release-new", path: "/acme/showcase/releases/new" },
     { name: "private-repo", path: "/acme/secret" },
     { name: "issue-triage", path: `/acme/showcase/issues/${ISSUES.crash.number}` },

@@ -179,6 +179,21 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   Status mit anderer Meldung kommt bei gemergten Pull Requests. Mergen lehnt es mit 405 ohne Grund ab, deshalb nennt
   das Merge-Feld offene Blocker vorher und bei solchen ohne Leserecht, dass es scheitern kann.
 
+### Dateien bearbeiten
+
+- **Seiten** `/edit/<branch>/<pfad>`, `/new/<branch>/<ordner>` und `/delete/<branch>/<pfad>`, nur mit Schreibrecht und
+  auf Branches. Je Speichern ein Commit über `…/contents/{filepath}` (`src/server/fns/file-edit.ts`), direkt oder mit
+  `new_branch`; danach geht es zum Vergleich mit dem Formular für den Pull Request.
+- **Konflikte**: Beim Ändern vergleicht Forgejo die `sha` (409), beim Löschen übergeht es sie. Verzweigt fragt deshalb
+  vor beidem nach dem Stand der Datei (`fileStillAt`); zwischen Frage und Löschen bleibt ein kurzer Moment.
+  Gelesen wird über den Kopf-Commit des Branches: Heißt ein Tag gleich, nähme Forgejo bei `?ref=` den Tag.
+- **Pfade** der geöffneten Datei gehen unverändert zurück; nur neu eingetippte räumt `filePath` auf,
+  ohne die Ordner darin zu ändern. ` a.txt` und
+  `a.txt` sind für Git zwei Dateien.
+- **Unverändert zurückschreiben**: Ein Textfeld kennt nur `\n`. Verzweigt merkt sich CRLF und stellt es wieder her;
+  gemischte Zeilenenden, andere Kodierungen als UTF-8, Git LFS und mehr als 512 KB lassen sich nicht bearbeiten
+  (`toEditable` in `src/server/file-edit.ts`).
+
 ### Vorlagen für Issues
 
 - **Laden** (`src/server/issue-templates.ts`): `GET …/issue_templates` liest sie aus dem Standard-Branch und lässt

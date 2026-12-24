@@ -17,6 +17,8 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 - Commit-Ansicht mit Diff (Split und Unified, virtualisiert)
 - Releases mit Markdown-Notizen und Anhängen; anlegen, bearbeiten und löschen, Anhänge hochladen, umbenennen und
   löschen (mit Schreibrecht, Phase 7, Punkt 6)
+- Dateien bearbeiten, anlegen, umbenennen und löschen, direkt auf den Branch oder auf einen neuen mit Pull Request (mit
+  Schreibrecht, Phase 7, Punkt 9)
 - Mirror-Repos mit Kennzeichnung und Link zur Quelle
 - Befehlspalette (⌘K / Strg+K) für Navigation und Repo-Suche
 - Hell und dunkel, Deutsch und Englisch, Themes
@@ -114,7 +116,7 @@ Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 6. Releases anlegen, bearbeiten und löschen, mit Anhängen (umgesetzt, siehe Phase 1 und Grenzen der API)
 7. Labels und Meilensteine verwalten, im Repo und in der Organisation (umgesetzt, siehe Phase 2)
 8. Issues: Zuständige, Frist, sperren, anpinnen, Abhängigkeiten und Vorlagen (umgesetzt); Anhänge hochladen
-9. Dateien im Browser bearbeiten
+9. Dateien im Browser bearbeiten, anlegen und löschen (umgesetzt, siehe Phase 1)
 10. Forks und „Fork synchronisieren“, Liste der eigenen Sterne, Benachrichtigungen eines Repos als gelesen markieren
 11. Administration der Instanz: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota (nur für Admins)
 12. Wenig gefragt: Wiki, Pakete, Zeiterfassung, Git-Notizen, Topics, Avatar eines Repos

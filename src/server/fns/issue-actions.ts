@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { isDueDay, issueDueToApi } from "../../lib/due-date.ts";
+import { EDIT_MAX_BYTES, PATH_MAX_LENGTH } from "../../lib/file-edit.ts";
 import type { Person } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, callNoContent, forgejo } from "../forgejo/client.ts";
@@ -174,9 +175,18 @@ export const setLabels = createServerFn({ method: "POST" })
 
 /** Vorschau beim Schreiben, gerendert wie der fertige Kommentar */
 export const previewMarkdown = createServerFn({ method: "POST" })
-  .validator(repoSchema.extend({ text: body }))
+  .validator(
+    repoSchema.extend({
+      // Auch ganze Dateien, nicht nur Kommentare
+      text: z.string().max(EDIT_MAX_BYTES),
+      ref: z.string().max(255).optional(),
+      path: z.string().max(PATH_MAX_LENGTH).optional(),
+    }),
+  )
   .handler(async ({ data }): Promise<string> => {
     await requireSession();
     if (!data.text.trim()) return "";
-    return unwrap(await renderMarkdown(data.text, { owner: data.owner, repo: data.repo }));
+    return unwrap(
+      await renderMarkdown(data.text, { owner: data.owner, repo: data.repo, ref: data.ref, path: data.path }),
+    );
   });
