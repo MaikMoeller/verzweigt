@@ -214,6 +214,39 @@ test("Eigener Commit, während die Seite offen ist: Meldung beim Synchronisieren
   }
 });
 
+test("Eigene Commits, neue der Quelle nur in einem anderen Branch des Forks: Hinweis", async ({ page }) => {
+  const w = await world("elsewhere");
+  const fork = `/repos/${w.forker}/source`;
+  try {
+    await admin("POST", `${w.source}/branches`, { new_branch_name: "topic" });
+    await api(w.forker)("POST", `${w.source}/forks`, {});
+    await addFile(admin, w.source, "ONE.md");
+    // Die Spitze von main der Quelle kommt über den Branch topic in den Fork, dessen main eigene Commits hat
+    await admin("DELETE", `${w.source}/branches/topic`);
+    await admin("POST", `${w.source}/branches`, { new_branch_name: "topic" });
+    await api(w.forker)("POST", `${fork}/sync_fork/topic`);
+    await addFile(admin, fork, "OWN.md");
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.forker}/source`);
+    await expect(syncNotice(page)).toContainText("has commits of its own");
+  } finally {
+    await destroy(w);
+  }
+});
+
+test("Sitzung abgelaufen: Das Formular nennt den Grund", async ({ page }) => {
+  const w = await world("expired");
+  try {
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.owner}/source/forks`);
+    await expect(page.getByRole("button", { name: "New fork" })).toBeVisible();
+    await page.context().clearCookies();
+    await page.getByRole("button", { name: "New fork" }).click();
+    await expect(form(page).getByRole("alert")).toHaveText("You don't have permission to do that.");
+    await expect(form(page).getByText("already yours")).toHaveCount(0);
+  } finally {
+    await destroy(w);
+  }
+});
+
 test("Fork nur mit eigenen Commits, ohne neue in der Quelle: kein Hinweis", async ({ page }) => {
   const w = await world("ahead");
   try {
