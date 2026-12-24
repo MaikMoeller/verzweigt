@@ -234,9 +234,13 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
 - **Liste** (`/$owner/$repo/forks`, `listForks` in `src/server/fns/forks.ts`): `GET …/forks`, seitenweise; Forgejo
   zeigt nur Forks, die die Person sehen darf, die Zahl im Kopf (`forks_count`) zählt alle.
 - **Anlegen** (`createFork`): Zur Auswahl stehen der eigene Account und die Organisationen, in denen die Person Repos
-  anlegen darf (`can_create_repository` je Organisation aus `GET /user/orgs`, `loadForkTargets` in
-  `src/server/forks.ts`), wie im Forgejo-UI ohne den Besitzer der Quelle. Forgejo klont, bevor es antwortet, und
-  verwirft den Fork, wenn die Anfrage abbricht; der Aufruf darf deshalb zwei Minuten dauern statt 15 Sekunden.
+  anlegen darf (`loadForkTargets` in `src/server/forks.ts`: die ersten 50 aus `GET /user/orgs`, je Organisation
+  `can_create_repository` aus `GET /users/{username}/orgs/{org}/permissions`), ohne den Besitzer der Quelle. Anders
+  als im Forgejo-UI stehen auch Accounts dabei, die schon einen Fork haben; das meldet erst das Anlegen. Forgejo klont,
+  bevor es antwortet, und verwirft den Fork, wenn die Anfrage abbricht; der Aufruf darf deshalb zwei Minuten dauern
+  statt 15 Sekunden.
+- **Umbenannte Repos:** Unter dem alten Namen leitet Forgejo weiter, und aus dem `POST` würde ein `GET`, das gelingt.
+  Anlegen und Synchronisieren folgen deshalb keiner Weiterleitung (`postOnce`).
 - **Synchronisieren** (`syncFork`, nur der Standard-Branch): Der Hinweis über der Dateiliste (`ForkSyncNotice`)
   erscheint mit Schreibrecht am Fork. `loadForkSync` unterscheidet hinter der Quelle, hinter der Quelle und geschützt
   (`user_can_push` des Branches) und eigene Commits ([Grenzen der API](ROADMAP.md#grenzen-der-api)).

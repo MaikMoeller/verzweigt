@@ -36,9 +36,8 @@ Umgesetzt.
   (Phase 7, Punkt 7)
 - Reaktionen an Issues, Pull Requests und Kommentaren, Kommentare löschen, auch Zeilenkommentare (Phase 7, Punkt 3);
   Reaktionen lädt die Seite für die letzten 50 Kommentare, an Zeilenkommentaren zeigt sie keine
-- Benachrichtigungen
-- Favoriten (Sterne) und Beobachten, Liste der eigenen Sterne; Benachrichtigungen einzeln, je Repo oder alle als
-  gelesen markieren (Phase 7, Punkt 10)
+- Benachrichtigungen; einzeln, je Repo oder alle als gelesen markieren (Phase 7, Punkt 10)
+- Favoriten (Sterne) und Beobachten, Liste der eigenen Sterne (Phase 7, Punkt 10)
 - Dashboard mit Aktivität der eigenen Repos und Organisationen
 
 ## Phase 3: Pull Requests
@@ -199,9 +198,9 @@ geht über die API, außer:
   (`DeleteTeam` in `routers/api/v1/org/team.go` prüft es nicht), Verzweigt bietet es wie das Web-UI nicht an.
 - **Forks:** `…/sync_fork` kennt nur Fast-forward. Hat der Branch eigene Commits, meldet es `allowed: false` und 0
   Commits Rückstand, auch wenn die Quelle weiter ist (`GetSyncForkInfo` in `services/repository/sync_fork.go`);
-  Verzweigt zählt dann die Commits der Quelle, die dem Branch fehlen, und verweist auf Git. Auf einem geschützten Branch
-  scheitert der Abgleich mit 500 ohne Grund, ebenso das Forken unter einem ungültigen oder reservierten Namen;
-  Verzweigt prüft beides vorher.
+  Verzweigt prüft dann selbst, ob dem Branch Commits der Quelle fehlen, und verweist auf Git. Auf einem geschützten
+  Branch, auf den die Person nicht pushen darf, scheitert der Abgleich mit 500 ohne Grund, ebenso das Forken unter
+  einem ungültigen oder reservierten Namen; Verzweigt prüft beides vorher.
 - **Vergleich zweier Branches:** `GET …/compare/{basehead}` liefert Commits und je Commit die Namen der Dateien,
   keinen Patch und keinen Merge-Base (`CompareDiff` in `routers/api/v1/repo/compare.go`). Den zusammengefassten Diff
   (`/compare/{base}...{head}.diff`) gibt es nur im Web-UI, und das nimmt nur die Sitzung im Browser an, kein Token
