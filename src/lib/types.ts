@@ -242,6 +242,7 @@ export type TimelineKind =
   | "due_date"
   | "lock"
   | "pin"
+  | "dependency"
   | "commit_ref"
   | "issue_ref"
   | "review"
@@ -259,7 +260,7 @@ export type TimelineItem = {
   body: string;
   bodyHtml: string;
   label: Label | null;
-  /** Label, Zuständige(r), Frist, Sperre oder Pin hinzugefügt (true) oder entfernt (false); Auto-Merge geplant (true) oder abgebrochen */
+  /** Label, Zuständige(r), Frist, Sperre, Pin oder Abhängigkeit hinzugefügt (true) oder entfernt (false); Auto-Merge geplant (true) oder abgebrochen */
   added: boolean;
   milestone: string;
   oldMilestone: string;
@@ -275,12 +276,17 @@ export type TimelineItem = {
   forcePush: boolean;
 };
 
+/** `hidden`: Blocker in Repos, die die Person nicht lesen darf; Forgejo nennt nur, dass es sie gibt */
+export type Dependencies = { blockedBy: IssueSummary[]; blocks: IssueSummary[]; hidden: number };
+
 export type IssuePage = {
   issue: Issue;
   timeline: TimelineItem[];
   /** Labels und offene Meilensteine des Repos, für die Auswahl in der Seitenleiste */
   labels: Label[];
   milestones: Milestone[];
+  /** Was dieses Issue blockiert und was es blockiert; null, wenn das Repo Abhängigkeiten nicht nutzt */
+  dependencies: Dependencies | null;
   /** Repo archiviert: nichts lässt sich ändern */
   archived: boolean;
   /** Schreibrecht am nicht archivierten Repo: Labels, Meilenstein, Schließen fremder Issues */

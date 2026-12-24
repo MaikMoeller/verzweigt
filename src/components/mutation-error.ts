@@ -9,6 +9,7 @@ export function mutationErrorText(error: unknown): string {
   const code = errorCodeOf(error);
   if (code === "forbidden") return m.action_error_forbidden();
   if (code === "not_found") return m.action_error_not_found();
+  if (code === "open_dependencies") return m.action_error_open_dependencies();
   if (code === "rate_limited") return m.action_error_rate_limited();
   return m.action_error_unavailable();
 }

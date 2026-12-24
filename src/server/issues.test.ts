@@ -102,6 +102,16 @@ describe("toTimelineItem", () => {
     expect(toTimelineItem({ type: "unpin" })).toMatchObject({ kind: "pin", added: false });
   });
 
+  it("übersetzt Abhängigkeiten mit dem anderen Issue", () => {
+    const dependent_issue = { number: 3, title: "First", repository: { owner: "acme", name: "lib" } };
+    expect(toTimelineItem({ type: "add_dependency", dependent_issue })).toMatchObject({
+      kind: "dependency",
+      added: true,
+      ref: { owner: "acme", repo: "lib", number: 3 },
+    });
+    expect(toTimelineItem({ type: "remove_dependency", dependent_issue })).toMatchObject({ added: false });
+  });
+
   it("lässt Arten weg, die Verzweigt nicht zeigt", () => {
     expect(toTimelineItem({ type: "add_time_manual" })).toBeNull();
     expect(toTimelineItem({ type: "label" })).toBeNull();

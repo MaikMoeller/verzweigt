@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Archive, LockKeyhole } from "lucide-react";
-import type { Issue, Viewer } from "~/lib/types.ts";
+import type { Dependencies, Issue, Viewer } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { appInfoQuery } from "~/queries/index.ts";
 import { CommentForm } from "./CommentForm.tsx";
@@ -14,6 +14,7 @@ export function CommentArea({
   repo,
   issue,
   viewer,
+  dependencies,
   archived,
   canComment,
   canClose,
@@ -23,6 +24,7 @@ export function CommentArea({
   repo: string;
   issue: Issue;
   viewer: Viewer | null;
+  dependencies: Dependencies | null;
   archived: boolean;
   canComment: boolean;
   canClose: boolean;
@@ -30,7 +32,8 @@ export function CommentArea({
   returnTo: string;
 }) {
   const { data: app } = useSuspenseQuery(appInfoQuery());
-  if (canComment) return <CommentForm owner={owner} repo={repo} issue={issue} canClose={canClose} />;
+  if (canComment)
+    return <CommentForm owner={owner} repo={repo} issue={issue} dependencies={dependencies} canClose={canClose} />;
   if (archived)
     return (
       <p className="flex items-center gap-2 rounded-xl border border-border px-4 py-3 text-muted-foreground">

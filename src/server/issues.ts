@@ -97,6 +97,8 @@ const KINDS: Record<string, TimelineKind> = {
   unlock: "lock",
   pin: "pin",
   unpin: "pin",
+  add_dependency: "dependency",
+  remove_dependency: "dependency",
   commit_ref: "commit_ref",
   issue_ref: "issue_ref",
   pull_ref: "issue_ref",
@@ -127,11 +129,12 @@ function addedOf(kind: TimelineKind, item: S["TimelineComment"]): boolean {
   if (kind === "auto_merge") return item.type === "pull_scheduled_merge";
   if (kind === "due_date") return item.type !== "removed_deadline";
   if (kind === "lock" || kind === "pin") return item.type === kind;
+  if (kind === "dependency") return item.type === "add_dependency";
   return !item.removed_assignee;
 }
 
 /**
- * Ein Eintrag der Timeline oder null für Arten, die Verzweigt nicht zeigt (Zeiterfassung, Projekte, Abhängigkeiten;
+ * Ein Eintrag der Timeline oder null für Arten, die Verzweigt nicht zeigt (Zeiterfassung, Projekte;
  * Zeilenkommentare kommen mit ihrem Review); die stehen weiter in Forgejo. `bodyHtml` setzt der Aufrufer nach dem
  * Rendern.
  */
@@ -139,7 +142,7 @@ export function toTimelineItem(item: S["TimelineComment"]): TimelineItem | null 
   const kind = KINDS[item.type ?? ""];
   if (!kind) return null;
   if (kind === "label" && !item.label) return null;
-  const ref = item.ref_issue;
+  const ref = item.ref_issue ?? item.dependent_issue;
   const refRepo = ref ? repoOf(ref) : null;
   const push = kind === "push" ? pushContent(item.body) : { commits: [], forcePush: false };
   return {

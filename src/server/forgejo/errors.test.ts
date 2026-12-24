@@ -10,6 +10,12 @@ describe("errorFromStatus", () => {
   });
 });
 
+test("412 heißt nur mit dieser Meldung offene Abhängigkeiten", () => {
+  const blocked = "cannot close this issue because it still has open dependencies";
+  expect(errorFromStatus(412, blocked)).toBe("open_dependencies");
+  expect(errorFromStatus(412, "cannot change state of this pull request, it was already merged")).toBe("unavailable");
+});
+
 describe("errorCodeOf", () => {
   test("liest den Code aus der Meldung", () => {
     expect(errorCodeOf(new Error(`${ERROR_PREFIX}rate_limited`))).toBe("rate_limited");

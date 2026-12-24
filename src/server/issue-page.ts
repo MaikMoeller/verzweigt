@@ -1,6 +1,7 @@
 import type { ManagedLabel } from "../lib/labels.ts";
 import type { IssuePage } from "../lib/types.ts";
 import { currentSession } from "./auth/session.ts";
+import { loadDependencies } from "./dependencies.ts";
 import { unwrap } from "./fns/shared.ts";
 import { call, forgejo } from "./forgejo/client.ts";
 import type { components } from "./forgejo/schema.gen.ts";
@@ -32,7 +33,7 @@ export async function loadIssuePage(
 ): Promise<{ page: IssuePage; repo: RepoResponse; signedIn: boolean }> {
   const path = { owner, repo };
   const issuePath = { ...path, index: number };
-  const [issueResult, timelineResult, repoResult, session] = await Promise.all([
+  const [issueResult, timelineResult, repoResult, session, dependencies] = await Promise.all([
     call(() => forgejo().GET("/repos/{owner}/{repo}/issues/{index}", { params: { path: issuePath } })),
     call(() =>
       forgejo().GET("/repos/{owner}/{repo}/issues/{index}/timeline", {
@@ -41,6 +42,7 @@ export async function loadIssuePage(
     ),
     call(() => forgejo().GET("/repos/{owner}/{repo}", { params: { path } })),
     currentSession(),
+    loadDependencies(owner, repo, number),
   ]);
   const apiIssue = unwrap(issueResult);
   const apiRepo = unwrap(repoResult);
@@ -69,6 +71,7 @@ export async function loadIssuePage(
       issue.labels.map((label) => label.id),
     ),
     milestones: milestones?.ok ? milestones.data.map(toMilestone) : [],
+    dependencies,
     archived,
     canTriage,
     canPin,

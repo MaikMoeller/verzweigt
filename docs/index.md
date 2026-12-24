@@ -44,7 +44,7 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   notifications, stars and watching.
 - **Work on issues**: lists with filters, your issues across repositories, opening, commenting with preview, editing,
   deleting comments (also comments on lines of a pull request), reactions on issues, pull requests and comments,
-  closing, labels, milestones, assignees and due dates; locking a conversation and pinning issues to the top of the
+  closing, labels, milestones, assignees, due dates and dependencies; locking a conversation and pinning issues to the top of the
   list. With write access, create, edit and delete a repository's labels (name, color, description, exclusive,
   archived) and milestones (title, description, due date), and close or reopen milestones.
 - **Review pull requests**: a list that shows checks, conflicts, drafts and the review state of every open pull

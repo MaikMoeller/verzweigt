@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 import { mutationErrorText } from "~/components/mutation-error.ts";
-import type { IssuePage } from "~/lib/types.ts";
+import type { Dependencies, IssuePage } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { editIssue, setLabels } from "~/server/fns/issue-actions.ts";
 import { LabelBadge } from "../IssueBits.tsx";
 import { AssigneesSection } from "./AssigneesSection.tsx";
+import { DependenciesSection } from "./DependenciesSection.tsx";
 import { DueDateSection } from "./DueDateSection.tsx";
 import { ManageSection } from "./ManageSection.tsx";
 import { Empty, Option, Picker, Section } from "./SidebarParts.tsx";
 import { useIssueAction } from "./use-issue-action.ts";
 
-/** Labels, Meilenstein, Zuständige und Frist; mit Schreibrecht lassen sie sich setzen, das Issue sperren und anpinnen */
+const hasDependencies = ({ blockedBy, blocks, hidden }: Dependencies) => blockedBy.length + blocks.length + hidden > 0;
+
+/** Labels, Meilenstein, Zuständige, Frist und Abhängigkeiten; mit Schreibrecht lassen sie sich setzen, das Issue sperren und anpinnen */
 export function IssueSidebar({
   owner,
   repo,
@@ -91,6 +94,9 @@ export function IssueSidebar({
       </Section>
       <AssigneesSection issueKey={key} assignees={issue.assignees} canEdit={canTriage} />
       <DueDateSection issueKey={key} dueOn={issue.dueOn} open={issue.state === "open"} canEdit={canTriage} />
+      {page.dependencies && (canTriage || hasDependencies(page.dependencies)) ? (
+        <DependenciesSection issueKey={key} dependencies={page.dependencies} canEdit={canTriage} />
+      ) : null}
       {canTriage ? <ManageSection issueKey={key} issue={issue} canPin={page.canPin} /> : null}
       {error ? (
         <p role="alert" className="text-deleted-foreground">

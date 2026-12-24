@@ -40,6 +40,7 @@ function IssueRoute() {
             repo={repo}
             issue={issue}
             viewer={viewer}
+            dependencies={page.dependencies}
             archived={page.archived}
             canComment={page.canComment}
             canClose={canEditIssue}

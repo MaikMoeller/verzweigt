@@ -6,7 +6,9 @@ export function usePullRefresh(owner: string, repo: string, number: number) {
   const client = useQueryClient();
   return () =>
     Promise.all([
-      client.invalidateQueries({ queryKey: ["pull", owner, repo, number] }),
+      // Alle: Was dieser Pull Request blockiert hat, lässt sich danach mergen oder schließen
+      client.invalidateQueries({ queryKey: ["pull"] }),
+      client.invalidateQueries({ queryKey: ["issue"] }),
       client.invalidateQueries({ queryKey: ["pull-files", owner, repo, number] }),
       invalidateIssueLists(client, owner, repo),
     ]);

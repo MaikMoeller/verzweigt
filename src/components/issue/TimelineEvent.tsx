@@ -15,6 +15,7 @@ import {
   PinOff,
   Tag,
   UserRound,
+  Workflow,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import type { TimelineItem } from "~/lib/types.ts";
@@ -109,6 +110,16 @@ function describeEvent(
         icon: item.added ? <Pin aria-hidden="true" /> : <PinOff aria-hidden="true" />,
         text: item.added ? m.timeline_pinned() : m.timeline_unpinned(),
       };
+    case "dependency":
+      return {
+        icon: <Workflow aria-hidden="true" />,
+        text: (
+          <>
+            {item.added ? m.timeline_dependency_added() : m.timeline_dependency_removed()}
+            <RefLink item={item} />
+          </>
+        ),
+      };
     case "commit_ref":
       return {
         icon: <GitCommitHorizontal aria-hidden="true" />,
@@ -166,18 +177,25 @@ function milestoneText(item: TimelineItem): string {
 }
 
 function refText(item: TimelineItem, isPull: boolean): ReactNode {
-  const ref = item.ref;
-  if (!ref) return isPull ? m.timeline_pull_referenced() : m.timeline_referenced();
+  if (!item.ref) return isPull ? m.timeline_pull_referenced() : m.timeline_referenced();
   return (
     <>
       {isPull ? m.timeline_pull_referenced_from() : m.timeline_referenced_from()}
-      <Link
-        to={ref.isPull ? "/$owner/$repo/pulls/$number" : "/$owner/$repo/issues/$number"}
-        params={{ owner: ref.owner, repo: ref.repo, number: String(ref.number) }}
-        className="min-w-0 truncate text-foreground hover:underline"
-      >
-        {ref.title} <span className="text-muted-foreground">{`${ref.owner}/${ref.repo}#${ref.number}`}</span>
-      </Link>
+      <RefLink item={item} />
     </>
+  );
+}
+
+/** Titel und Verweis des anderen Issues oder Pull Requests */
+function RefLink({ item: { ref } }: { item: TimelineItem }) {
+  if (!ref) return null;
+  return (
+    <Link
+      to={ref.isPull ? "/$owner/$repo/pulls/$number" : "/$owner/$repo/issues/$number"}
+      params={{ owner: ref.owner, repo: ref.repo, number: String(ref.number) }}
+      className="min-w-0 truncate text-foreground hover:underline"
+    >
+      {ref.title} <span className="text-muted-foreground">{`${ref.owner}/${ref.repo}#${ref.number}`}</span>
+    </Link>
   );
 }

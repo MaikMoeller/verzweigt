@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { sameIssue } from "../../lib/issue-ref.ts";
 import { LOCK_REASONS, type PinResult } from "../../lib/issue-state.ts";
 import type { IssueSummary } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
@@ -9,7 +10,7 @@ import { slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
- * Sperren (Schreibrecht) und Anpinnen (Adminrecht am Repo) von Issues, im Namen der angemeldeten Person; Forgejo prüft
+ * Sperren, Abhängigkeiten (Schreibrecht) und Anpinnen (Adminrecht am Repo) von Issues, im Namen der angemeldeten Person; Forgejo prüft
  * die Rechte.
  */
 
@@ -58,6 +59,27 @@ export const setIssuePin = createServerFn({ method: "POST" })
       ),
     );
     return { ok: true };
+  });
+
+/**
+ * Fügt eine Abhängigkeit hinzu oder entfernt sie: `blocker` blockiert das Issue. Für die andere Richtung tauscht der
+ * Aufrufer beide. Dass ein Issue sich selbst blockiert, nimmt Forgejo an (gemessen gegen 17.0.5), Verzweigt nicht.
+ */
+export const setDependency = createServerFn({ method: "POST" })
+  .validator(
+    issueSchema.extend({ blocker: issueSchema, add: z.boolean() }).refine((data) => !sameIssue(data, data.blocker)),
+  )
+  .handler(async ({ data: { owner, repo, number, blocker, add } }): Promise<void> => {
+    await requireSession();
+    const params = { path: { owner, repo, index: number } };
+    const body = { owner: blocker.owner, repo: blocker.repo, index: blocker.number };
+    unwrap(
+      await call(() =>
+        add
+          ? forgejo().POST("/repos/{owner}/{repo}/issues/{index}/dependencies", { params, body })
+          : forgejo().DELETE("/repos/{owner}/{repo}/issues/{index}/dependencies", { params, body }),
+      ),
+    );
   });
 
 /** Angepinnte Issues eines Repos in ihrer Reihenfolge; ein Fehler lässt sie weg, die Liste darunter bleibt */

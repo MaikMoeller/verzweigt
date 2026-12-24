@@ -40,6 +40,12 @@ export function forgejo() {
   return client;
 }
 
+/** Meldung aus dem Fehler-JSON der API, sonst leer */
+const messageOf = (error: unknown): string =>
+  typeof error === "object" && error !== null && "message" in error && typeof error.message === "string"
+    ? error.message
+    : "";
+
 type Fetched<T> = { data?: T; error?: unknown; response: Response };
 
 /**
@@ -48,10 +54,10 @@ type Fetched<T> = { data?: T; error?: unknown; response: Response };
  */
 export async function call<T>(request: () => Promise<Fetched<T>>): Promise<Result<T>> {
   try {
-    const { data, response } = await request();
+    const { data, error, response } = await request();
     if (!response.ok || data === undefined) {
       if (response.status >= 500) console.error(`Forgejo ${response.status} ${response.url}`);
-      return { ok: false, error: errorFromStatus(response.status) };
+      return { ok: false, error: errorFromStatus(response.status, messageOf(error)) };
     }
     const total = Number(response.headers.get("x-total-count"));
     return { ok: true, data, ...(Number.isFinite(total) && response.headers.has("x-total-count") ? { total } : {}) };

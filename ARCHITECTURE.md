@@ -166,6 +166,19 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
 - **Anpinnen** (`setIssuePin`, Adminrecht am Repo, nur Issues): Über der Grenze antwortet Forgejo mit 500; Verzweigt
   fragt deshalb vorher `GET …/new_pin_allowed`. Die Liste zeigt angepinnte Issues oben, solange niemand filtert.
 
+### Abhängigkeiten
+
+- **Laden** (`src/server/dependencies.ts`): mit der Seite `GET …/dependencies` („blockiert von“) und `GET …/blocks`,
+  je höchstens 50. Nutzt das Repo keine Abhängigkeiten, antwortet Forgejo mit 404 und der Abschnitt fehlt. Blocker in
+  Repos ohne Leserecht kommen mit Nummer 0 und ohne Repo, die Seite nennt nur ihre Zahl; in `blocks` fehlen sie ganz.
+- **Ändern** (`setDependency`): immer über `…/dependencies`, für „blockiert“ mit vertauschten Seiten. Forgejo verlangt
+  Schreibrecht im Repo des blockierten Issues und antwortet sonst mit 404. Doppelte und gegenseitige Abhängigkeiten
+  beantwortet es mit 500, sich selbst nimmt es an; beides prüft Verzweigt vorher. Adressen gelten nur von Verzweigt und
+  der eigenen Instanz (`src/lib/issue-ref.ts`).
+- **Schließen** lehnt Forgejo mit 412 ab, solange ein blockierendes Issue offen ist (`open_dependencies`); derselbe
+  Status mit anderer Meldung kommt bei gemergten Pull Requests. Mergen lehnt es mit 405 ohne Grund ab, deshalb nennt
+  das Merge-Feld offene Blocker vorher und bei solchen ohne Leserecht, dass es scheitern kann.
+
 ### Pull Requests
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert

@@ -131,9 +131,18 @@ export function MergePanel({ owner, repo, page }: { owner: string; repo: string;
             <OpenInForgejo page={{ kind: "pull", owner, repo, number: pull.number }} label={m.resolve_in_forgejo()} />
           </div>
         </Row>
+      ) : page.dependencies?.blockedBy.some((issue) => issue.state === "open") ? (
+        // Forgejo mergt dann nicht und antwortet nur mit 405 „Please try again later“
+        <Row icon={<CircleAlert aria-hidden="true" />} className="text-warning-foreground">
+          <p className="font-medium">{m.merge_dependencies()}</p>
+          <p className="text-muted-foreground">{m.merge_dependencies_text()}</p>
+        </Row>
       ) : (
         <Row icon={<CircleCheck aria-hidden="true" />} className="text-added-foreground">
           <p className="font-medium">{m.merge_ready()}</p>
+          {page.dependencies && page.dependencies.hidden > 0 ? (
+            <p className="text-muted-foreground">{m.merge_dependencies_hidden()}</p>
+          ) : null}
           {page.canMerge ? <MergeForm owner={owner} repo={repo} page={page} /> : null}
         </Row>
       )}
