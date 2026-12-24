@@ -149,6 +149,16 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   31.12.9999, ein leeres `due_on` übergeht die API. Eine unveränderte Fälligkeit geht nicht mit.
 - Danach laden auch Listen und Seiten der Issues und Pull Requests neu (`issueKeys`), sie zeigen Namen und Farben.
 
+### Zuständige und Frist
+
+- **Zuständige:** `PATCH …/issues/{index}` mit `assignees` ersetzt alle. Zur Auswahl steht, wen `GET …/assignees`
+  nennt; eine Person ohne Zugriff beantwortet Forgejo mit 500. `setAssignee` ändert eine Person am frisch gelesenen
+  Stand, damit keine Zuweisung von jemand anderem verloren geht.
+- **Frist** (`src/lib/due-date.ts`): Das Forgejo-UI speichert das Ende des Tages in der Zeitzone des Servers. Forgejo
+  setzt jede Frist aus der API auf 23:59:59 UTC dieses Tages und nennt in der Timeline den Tag in der Zeitzone des
+  Servers, in Berlin also den nächsten; die Timeline von Verzweigt zeigt ihn deshalb nicht. Entfernen geht nur mit
+  `unset_due_date`.
+
 ### Pull Requests
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert

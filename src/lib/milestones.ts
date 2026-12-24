@@ -25,19 +25,7 @@ export const MILESTONE_TITLE_MAX = 255;
  */
 export const NO_DUE_DATE = "9999-12-31T12:00:00Z";
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Ein Tag, den es gibt: `Date` rechnet den 30. Februar sonst still in den März um */
-export const isDueDay = (value: string) => DAY.test(value) && dueFromApi(`${value}T00:00:00Z`) === value;
-
 /** Der Zeitpunkt für die API: das Ende des Tages in UTC, damit der Tag in keiner Zeitzone davor fällig wird */
 export function dueToApi(day: string): string {
   return day ? `${day}T23:59:59Z` : NO_DUE_DATE;
-}
-
-/** Der Tag fürs Formular aus `due_on`, in UTC wie dueToApi; leer ohne Fälligkeit */
-export function dueFromApi(iso: string): string {
-  if (!iso) return "";
-  const time = Date.parse(iso);
-  return Number.isNaN(time) ? "" : new Date(time).toISOString().slice(0, 10);
 }

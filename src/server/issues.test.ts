@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toIssueSummary, toTimeline, toTimelineItem } from "./issues.ts";
+import { sortedPersons, toIssue, toIssueSummary, toTimeline, toTimelineItem, withAssignee } from "./issues.ts";
 
 const user = { login: "alice", login_name: "", avatar_url: "https://git.example.org/a.png" };
 
@@ -16,6 +16,31 @@ describe("toIssueSummary", () => {
       state: "closed",
       isPull: true,
     });
+  });
+});
+
+describe("toIssue", () => {
+  it("nimmt die Frist, leer ohne", () => {
+    expect(toIssue({ number: 1, due_date: "2027-01-05T23:59:59Z" }).dueOn).toBe("2027-01-05T23:59:59Z");
+    expect(toIssue({ number: 1 }).dueOn).toBe("");
+  });
+});
+
+describe("sortedPersons", () => {
+  it("sortiert nach Login und lässt Einträge ohne Login weg", () => {
+    const person = (login: string) => ({ ...user, login });
+    expect(sortedPersons([person("zoe"), person(""), person("alice")]).map(({ login }) => login)).toEqual([
+      "alice",
+      "zoe",
+    ]);
+  });
+});
+
+describe("withAssignee", () => {
+  it("ändert nur die eine Person", () => {
+    expect(withAssignee(["bob"], "alice", true)).toEqual(["bob", "alice"]);
+    expect(withAssignee(["bob", "alice"], "alice", true)).toEqual(["bob", "alice"]);
+    expect(withAssignee(["bob", "alice"], "bob", false)).toEqual(["alice"]);
   });
 });
 
@@ -54,6 +79,15 @@ describe("toTimelineItem", () => {
         ref_issue: { number: 9, title: "Other", repository: { owner: "acme", name: "lib" } },
       }),
     ).toMatchObject({ kind: "issue_ref", ref: { owner: "acme", repo: "lib", number: 9, isPull: false } });
+  });
+
+  it("unterscheidet gesetzte, geänderte und entfernte Fristen", () => {
+    expect(toTimelineItem({ type: "added_deadline", body: "2027-01-05" })).toMatchObject({
+      kind: "due_date",
+      added: true,
+    });
+    expect(toTimelineItem({ type: "modified_deadline" })).toMatchObject({ kind: "due_date", added: true });
+    expect(toTimelineItem({ type: "removed_deadline" })).toMatchObject({ kind: "due_date", added: false });
   });
 
   it("lässt Arten weg, die Verzweigt nicht zeigt", () => {

@@ -14,6 +14,19 @@ export const toPerson = (user: S["User"] | undefined | null): Person => ({
   avatar: user?.avatar_url ?? "",
 });
 
+/** Personen nach Login sortiert, ohne Einträge ohne Namen */
+export const sortedPersons = (users: S["User"][]): Person[] =>
+  users
+    .map(toPerson)
+    .filter((person) => person.login !== "")
+    .sort((a, b) => a.login.localeCompare(b.login));
+
+/** Die Zuständigen mit oder ohne diese Person */
+export const withAssignee = (current: string[], login: string, assigned: boolean): string[] => [
+  ...current.filter((other) => other !== login),
+  ...(assigned ? [login] : []),
+];
+
 export const toLabel = (label: S["Label"]): Label => ({
   id: label.id ?? 0,
   name: label.name ?? "",
@@ -65,6 +78,7 @@ export const toIssue = (issue: S["Issue"]): Issue => ({
   body: issue.body ?? "",
   bodyHtml: "",
   locked: issue.is_locked ?? false,
+  dueOn: issue.due_date ?? "",
 });
 
 const KINDS: Record<string, TimelineKind> = {
@@ -75,6 +89,9 @@ const KINDS: Record<string, TimelineKind> = {
   milestone: "milestone",
   assignees: "assignee",
   change_title: "title",
+  added_deadline: "due_date",
+  modified_deadline: "due_date",
+  removed_deadline: "due_date",
   commit_ref: "commit_ref",
   issue_ref: "issue_ref",
   pull_ref: "issue_ref",
@@ -99,10 +116,11 @@ export function pushContent(body: string | undefined): { commits: string[]; forc
   }
 }
 
-/** Ob ein Label oder eine Zuständige dazukam oder ein Auto-Merge geplant (statt abgebrochen) wurde */
+/** Ob ein Label, eine Zuständige oder eine Frist dazukam oder ein Auto-Merge geplant (statt abgebrochen) wurde */
 function addedOf(kind: TimelineKind, item: S["TimelineComment"]): boolean {
   if (kind === "label") return item.body === "1";
   if (kind === "auto_merge") return item.type === "pull_scheduled_merge";
+  if (kind === "due_date") return item.type !== "removed_deadline";
   return !item.removed_assignee;
 }
 

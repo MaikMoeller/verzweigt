@@ -1,7 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { isDueDay, issueDueToApi } from "../../lib/due-date.ts";
+import type { Person } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, callNoContent, forgejo } from "../forgejo/client.ts";
+import { sortedPersons, toIssueSummary, withAssignee } from "../issues.ts";
 import { renderMarkdown } from "../markdown.ts";
 import { unwrap } from "./shared.ts";
 
@@ -86,7 +89,10 @@ export const deleteComment = createServerFn({ method: "POST" })
     );
   });
 
-/** Titel, Text, Zustand oder Meilenstein; nur die gesetzten Felder ändern sich. Meilenstein 0 entfernt ihn */
+/**
+ * Titel, Text, Zustand, Meilenstein oder Frist; nur die gesetzten Felder ändern sich. Meilenstein 0
+ * entfernt ihn, eine leere Frist entfernt sie.
+ */
 export const editIssue = createServerFn({ method: "POST" })
   .validator(
     issueSchema.extend({
@@ -94,6 +100,10 @@ export const editIssue = createServerFn({ method: "POST" })
       body: body.optional(),
       state: z.enum(["open", "closed"]).optional(),
       milestone: z.number().int().min(0).optional(),
+      due: z
+        .string()
+        .refine((value) => value === "" || isDueDay(value))
+        .optional(),
     }),
   )
   .handler(async ({ data }): Promise<void> => {
@@ -102,10 +112,42 @@ export const editIssue = createServerFn({ method: "POST" })
       await call(() =>
         forgejo().PATCH("/repos/{owner}/{repo}/issues/{index}", {
           params: { path: { owner: data.owner, repo: data.repo, index: data.number } },
-          body: { title: data.title, body: data.body, state: data.state, milestone: data.milestone },
+          body: {
+            title: data.title,
+            body: data.body,
+            state: data.state,
+            milestone: data.milestone,
+            ...(data.due === undefined ? {} : issueDueToApi(data.due)),
+          },
         }),
       ),
     );
+  });
+
+/** Wem sich ein Issue oder Pull Request zuweisen lässt (`GET …/assignees`): wer im Repo schreiben darf */
+export const listAssignees = createServerFn({ method: "GET" })
+  .validator(repoSchema)
+  .handler(async ({ data }): Promise<Person[]> => {
+    await requireSession();
+    const users = await call(() =>
+      forgejo().GET("/repos/{owner}/{repo}/assignees", { params: { path: { owner: data.owner, repo: data.repo } } }),
+    );
+    return sortedPersons(unwrap(users));
+  });
+
+/**
+ * Weist eine Person zu oder nimmt sie heraus. `assignees` ersetzt bei Forgejo alle; Verzweigt liest sie deshalb frisch,
+ * sonst ginge verloren, was seit dem Laden der Seite jemand anderes geändert hat.
+ */
+export const setAssignee = createServerFn({ method: "POST" })
+  .validator(issueSchema.extend({ login: name, assigned: z.boolean() }))
+  .handler(async ({ data }): Promise<void> => {
+    await requireSession();
+    const params = { path: { owner: data.owner, repo: data.repo, index: data.number } };
+    const issue = unwrap(await call(() => forgejo().GET("/repos/{owner}/{repo}/issues/{index}", { params })));
+    const current = toIssueSummary(issue).assignees.map((person) => person.login);
+    const assignees = withAssignee(current, data.login, data.assigned);
+    unwrap(await call(() => forgejo().PATCH("/repos/{owner}/{repo}/issues/{index}", { params, body: { assignees } })));
   });
 
 /** Ersetzt die Labels eines Issues durch die angegebenen */

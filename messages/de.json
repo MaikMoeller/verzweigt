@@ -294,6 +294,14 @@
   "issue_reopen": "Issue wieder öffnen",
   "issue_reopen_with_comment": "Mit Kommentar wieder öffnen",
   "issue_sidebar_assignees": "Zuständig",
+  "issue_sidebar_assignees_edit": "Zuständige bearbeiten",
+  "issue_sidebar_assignees_failed": "Die Personen ließen sich nicht laden.",
+  "issue_sidebar_no_candidates": "Hier lässt sich niemand zuweisen.",
+  "issue_sidebar_due_date": "Frist",
+  "issue_sidebar_due_date_edit": "Frist bearbeiten",
+  "issue_sidebar_due_date_remove": "Entfernen",
+  "issue_sidebar_no_due_date": "Keine Frist",
+  "issue_sidebar_overdue": "Überfällig",
   "issue_sidebar_labels": "Labels",
   "issue_sidebar_labels_edit": "Labels bearbeiten",
   "issue_sidebar_milestone": "Meilenstein",
@@ -417,6 +425,8 @@
   "timeline_referenced_from": "erwähnte das Issue in",
   "timeline_reopened": "öffnete das Issue wieder",
   "timeline_title": "änderte den Titel von {old} zu {new}",
+  "timeline_due_date_set": "setzte die Frist",
+  "timeline_due_date_removed": "entfernte die Frist",
   "timeline_unassigned": "entfernte die Zuweisung an {login}",
   "issue_comment_count": [
     {

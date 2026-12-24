@@ -1,9 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
+import { api } from "./api.ts";
 import { ALICE_STATE } from "./auth.ts";
 import { ADMIN } from "./forgejo.ts";
 import { FORGEJO_URL } from "./ports.ts";
 import { SEED } from "./seed.ts";
 import { ISSUES } from "./seed-issues.ts";
+import { aliceRepo, createUser } from "./seed-settings.ts";
 
 /** Issues, Dashboard, Benachrichtigungen und Sterne gegen das echte Forgejo; jeder Test legt eigene Issues an */
 
@@ -109,6 +111,195 @@ test.describe("als alice", () => {
 
     await page.goto(`${REPO}/issues?label=bug`);
     await expect(page.getByRole("link", { name: `${title} (renamed)` })).toBeVisible();
+  });
+
+  test("Zuständige setzen und entfernen", async ({ page }) => {
+    await newIssue(page, `Assign me ${Date.now()}`);
+    await expect(page.getByText("No one assigned")).toBeVisible();
+
+    await page.getByRole("button", { name: "Edit assignees" }).click();
+    // Nicht alice: Der Test zu „Meine Issues“ erwartet, dass ihr nichts zugewiesen ist
+    const admin = page.getByRole("button", { name: ADMIN.username, exact: true });
+    await expect(admin).toHaveAttribute("aria-pressed", "false");
+    await admin.click();
+    await expect(admin).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("list", { name: "Assignees" }).getByText(ADMIN.username)).toBeVisible();
+    await expect(page.getByText(` assigned ${ADMIN.username}`)).toBeVisible();
+
+    await page.getByRole("button", { name: "Edit assignees" }).click();
+    await admin.click();
+    await expect(admin).toHaveAttribute("aria-pressed", "false");
+    await page.keyboard.press("Escape");
+    await expect(page.getByText("No one assigned")).toBeVisible();
+    await expect(page.getByText(`unassigned ${ADMIN.username}`)).toBeVisible();
+  });
+
+  test("Frist setzen, überfällig sehen und entfernen", async ({ page }) => {
+    await newIssue(page, `Due soon ${Date.now()}`);
+    await expect(page.getByText("No due date")).toBeVisible();
+
+    const edit = page.getByRole("button", { name: "Edit due date" });
+    const day = page.getByRole("dialog", { name: "Edit due date" }).getByLabel("Due date");
+    await edit.click();
+    await expect(page.getByRole("button", { name: "Save" })).toBeDisabled();
+    await day.fill("2099-03-04");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Mar 4, 2099")).toBeVisible();
+    await expect(page.getByText("Overdue")).toHaveCount(0);
+    await expect(page.getByText("set the due date")).toHaveCount(1);
+
+    await edit.click();
+    await expect(day).toHaveValue("2099-03-04");
+    await day.fill("2020-03-04");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Overdue")).toBeVisible();
+
+    await edit.click();
+    await page.getByRole("button", { name: "Remove" }).click();
+    await expect(page.getByText("No due date")).toBeVisible();
+    await expect(page.getByText("removed the due date")).toBeVisible();
+  });
+
+  test("Zuweisen behält Zuständige, die jemand anderes inzwischen gesetzt hat, und den Fokus", async ({ page }) => {
+    const admin = api();
+    const name = await aliceRepo(admin, "assignees");
+    const repo = `/repos/${SEED.user}/${name}`;
+    // Nicht alice, siehe oben
+    const helper = await createUser(admin, "helper");
+    try {
+      for (const login of [helper, ADMIN.username])
+        await admin("PUT", `${repo}/collaborators/${login}`, { permission: "write" });
+      await admin("POST", `${repo}/issues`, { title: "Both" });
+      await page.goto(`/${SEED.user}/${name}/issues/1`);
+      const edit = page.getByRole("button", { name: "Edit assignees" });
+      const option = page.getByRole("button", { name: ADMIN.username, exact: true });
+      await edit.click();
+      await expect(option).toHaveAttribute("aria-pressed", "false");
+      await admin("PATCH", `${repo}/issues/1`, { assignees: [helper] });
+      await option.focus();
+      await page.keyboard.press("Enter");
+      await expect(option).toHaveAttribute("aria-pressed", "true");
+      await expect(option).toBeFocused();
+      const issue = await admin<{ assignees: { login: string }[] }>("GET", `${repo}/issues/1`);
+      expect(issue.assignees.map((person) => person.login).sort()).toEqual([ADMIN.username, helper].sort());
+    } finally {
+      await admin("DELETE", repo);
+      await admin("DELETE", `/admin/users/${helper}`);
+    }
+  });
+
+  test("ein abgelehnter Kommentar behält Text und Meldung", async ({ page }) => {
+    const admin = api();
+    const name = `comment-locked-${Date.now()}`;
+    const repo = `/repos/${ADMIN.username}/${name}`;
+    try {
+      await admin("POST", "/user/repos", { name, auto_init: true });
+      await admin("POST", `${repo}/issues`, { title: "Locked meanwhile" });
+      await page.goto(`/${ADMIN.username}/${name}/issues/1`);
+      const editor = page.getByRole("textbox", { name: "New comment" });
+      await editor.fill("A long answer");
+      await admin("PUT", `${repo}/issues/1/lock`, { reason: "Off-topic" });
+      await page.getByRole("button", { name: "Comment", exact: true }).click();
+      await expect(page.getByRole("alert")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByRole("alert")).toBeVisible();
+      await expect(editor).toHaveValue("A long answer");
+    } finally {
+      await admin("DELETE", repo);
+    }
+  });
+
+  test("scheitert die Frist nach dem Schließen der Auswahl, steht der Grund im Abschnitt", async ({ page }) => {
+    const admin = api();
+    const name = await aliceRepo(admin, "due-error");
+    const repo = `/repos/${SEED.user}/${name}`;
+    try {
+      await admin("POST", `${repo}/issues`, { title: "Late" });
+      await page.goto(`/${SEED.user}/${name}/issues/1`);
+      await page.getByRole("button", { name: "Edit due date" }).click();
+      await page.getByRole("dialog", { name: "Edit due date" }).getByLabel("Due date").fill("2099-03-04");
+      const closed = Promise.withResolvers<void>();
+      await page.route("**/_serverFn/**", async (route) => {
+        if (route.request().method() === "POST") {
+          await closed.promise;
+          // Forgejo lehnt Änderungen am archivierten Repo ab
+          await admin("PATCH", repo, { archived: true });
+        }
+        await route.continue();
+      });
+      await page.getByRole("button", { name: "Save" }).click();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      closed.resolve();
+      await expect(page.getByRole("alert")).toBeVisible();
+    } finally {
+      await admin("DELETE", repo);
+    }
+  });
+
+  test("ein Verweis zum nächsten Issue nimmt offene Formulare nicht mit", async ({ page }) => {
+    const admin = api();
+    const name = await aliceRepo(admin, "issue-switch");
+    const repo = `/repos/${SEED.user}/${name}`;
+    try {
+      for (const title of ["First", "Second"]) await admin("POST", `${repo}/issues`, { title });
+      await admin("POST", `${repo}/issues/2/comments`, { body: "see #1" });
+      await page.goto(`/${SEED.user}/${name}/issues/1`);
+      await page.getByRole("button", { name: "Edit", exact: true }).click();
+      await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue("First");
+      await page.getByRole("link", { name: /Second/ }).click();
+      await expect(page.getByRole("heading", { name: "Second" })).toBeVisible();
+      await expect(page.getByRole("textbox", { name: "Title" })).toHaveCount(0);
+    } finally {
+      await admin("DELETE", repo);
+    }
+  });
+
+  test("Zuständige und Frist eines Pull Requests, geschlossen nicht überfällig", async ({ page }) => {
+    const admin = api();
+    const name = await aliceRepo(admin, "due-pull");
+    const repo = `/repos/${SEED.user}/${name}`;
+    try {
+      const content = Buffer.from("x").toString("base64");
+      await admin("POST", `${repo}/contents/x.txt`, { content, message: "x", new_branch: "topic" });
+      await admin("POST", `${repo}/pulls`, { title: "Topic", head: "topic", base: "main" });
+      await page.goto(`/${SEED.user}/${name}/pulls/1`);
+      await page.getByRole("button", { name: "Edit assignees" }).click();
+      const alice = page.getByRole("button", { name: SEED.user, exact: true });
+      await alice.click();
+      await expect(alice).toHaveAttribute("aria-pressed", "true");
+      await page.keyboard.press("Escape");
+      await page.getByRole("button", { name: "Edit due date" }).click();
+      await page.getByRole("dialog", { name: "Edit due date" }).getByLabel("Due date").fill("2020-03-04");
+      await page.getByRole("button", { name: "Save" }).click();
+      await expect(page.getByText("Overdue")).toBeVisible();
+      await admin("PATCH", `${repo}/pulls/1`, { state: "closed" });
+      await page.reload();
+      await expect(page.getByText("Mar 4, 2020")).toBeVisible();
+      await expect(page.getByText("Overdue")).toHaveCount(0);
+    } finally {
+      await admin("DELETE", repo);
+    }
+  });
+
+  test("ohne Schreibrecht sind Zuständige und Frist nur zu sehen", async ({ page }) => {
+    const admin = api();
+    const repo = `readonly-${Date.now()}`;
+    await admin("POST", "/user/repos", { name: repo, auto_init: true });
+    try {
+      await admin("POST", `/repos/${ADMIN.username}/${repo}/issues`, {
+        title: "Look only",
+        assignees: [ADMIN.username],
+        due_date: "2099-03-04T23:59:59Z",
+      });
+      await page.goto(`/${ADMIN.username}/${repo}/issues/1`);
+      await expect(page.getByRole("list", { name: "Assignees" }).getByText(ADMIN.username)).toBeVisible();
+      await expect(page.getByText("Mar 4, 2099")).toBeVisible();
+      await expect(page.getByRole("button", { name: /^Edit (assignees|due date)$/ })).toHaveCount(0);
+    } finally {
+      await admin("DELETE", `/repos/${ADMIN.username}/${repo}`);
+    }
   });
 
   test("Meine Issues zeigen, was alice eröffnet hat", async ({ page }) => {

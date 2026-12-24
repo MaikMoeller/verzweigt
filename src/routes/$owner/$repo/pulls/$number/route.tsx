@@ -28,7 +28,8 @@ function PullLayout() {
   const { data: viewer } = useSuspenseQuery(viewerQuery());
   const { canEditIssue } = issuePermissions(page, viewer);
   return (
-    <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
+    // Wie bei Issues: Entwürfe und Meldungen gehen nicht zum nächsten mit
+    <div key={`${owner}/${repo}#${number}`} className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <IssueHeader
         owner={owner}
         repo={repo}

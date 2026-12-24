@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import {
+  CalendarClock,
   CircleCheck,
   CircleDot,
   Clock,
@@ -86,6 +87,12 @@ function describeEvent(
       return {
         icon: <Pencil aria-hidden="true" />,
         text: m.timeline_title({ old: item.oldTitle, new: item.newTitle }),
+      };
+    case "due_date":
+      // Ohne den Tag: Forgejo nennt ihn hier in der Zeitzone des Servers, dort ist es oft schon der nächste
+      return {
+        icon: <CalendarClock aria-hidden="true" />,
+        text: item.added ? m.timeline_due_date_set() : m.timeline_due_date_removed(),
       };
     case "commit_ref":
       return {

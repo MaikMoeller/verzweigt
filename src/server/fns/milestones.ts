@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { dueToApi, isDueDay, MILESTONE_TITLE_MAX } from "../../lib/milestones.ts";
+import { isDueDay } from "../../lib/due-date.ts";
+import { dueToApi, MILESTONE_TITLE_MAX } from "../../lib/milestones.ts";
 import type { SettingsResult } from "../../lib/settings-types.ts";
 import { currentSession } from "../auth/session.ts";
 import { forgejo } from "../forgejo/client.ts";

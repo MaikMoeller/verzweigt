@@ -225,6 +225,8 @@ export type Issue = IssueSummary & {
   body: string;
   bodyHtml: string;
   locked: boolean;
+  /** Frist als Zeitpunkt, leer ohne */
+  dueOn: string;
 };
 
 export type TimelineKind =
@@ -235,6 +237,7 @@ export type TimelineKind =
   | "milestone"
   | "assignee"
   | "title"
+  | "due_date"
   | "commit_ref"
   | "issue_ref"
   | "review"
@@ -251,7 +254,7 @@ export type TimelineItem = {
   body: string;
   bodyHtml: string;
   label: Label | null;
-  /** Label oder Zuständige(r) hinzugefügt (true) oder entfernt (false); Auto-Merge geplant (true) oder abgebrochen */
+  /** Label, Zuständige(r) oder Frist hinzugefügt (true) oder entfernt (false); Auto-Merge geplant (true) oder abgebrochen */
   added: boolean;
   milestone: string;
   oldMilestone: string;
@@ -279,23 +282,6 @@ export type IssuePage = {
   canTriage: boolean;
   /** Angemeldet, Repo nicht archiviert und Issue nicht gesperrt (oder mit Schreibrecht) */
   canComment: boolean;
-};
-
-export type NotificationType = "issue" | "pull" | "commit" | "repository";
-
-export type Notification = {
-  id: number;
-  unread: boolean;
-  pinned: boolean;
-  type: NotificationType;
-  title: string;
-  /** open, closed oder merged; leer bei Commits und Repos */
-  state: string;
-  owner: string;
-  repo: string;
-  /** Nummer des Issues oder Pull Requests, sonst null */
-  number: number | null;
-  updatedAt: string;
 };
 
 export type ReviewState = "approved" | "changes_requested" | "commented" | "request_review" | "pending";

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { Notification, Page } from "../../lib/types.ts";
+import type { Notification } from "../../lib/notification-types.ts";
+import type { Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { toNotification } from "../notifications.ts";

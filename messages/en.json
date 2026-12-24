@@ -294,6 +294,14 @@
   "issue_reopen": "Reopen issue",
   "issue_reopen_with_comment": "Reopen with comment",
   "issue_sidebar_assignees": "Assignees",
+  "issue_sidebar_assignees_edit": "Edit assignees",
+  "issue_sidebar_assignees_failed": "The people could not be loaded.",
+  "issue_sidebar_no_candidates": "No one can be assigned here.",
+  "issue_sidebar_due_date": "Due date",
+  "issue_sidebar_due_date_edit": "Edit due date",
+  "issue_sidebar_due_date_remove": "Remove",
+  "issue_sidebar_no_due_date": "No due date",
+  "issue_sidebar_overdue": "Overdue",
   "issue_sidebar_labels": "Labels",
   "issue_sidebar_labels_edit": "Edit labels",
   "issue_sidebar_milestone": "Milestone",
@@ -417,6 +425,8 @@
   "timeline_referenced_from": "referenced this issue in",
   "timeline_reopened": "reopened this issue",
   "timeline_title": "changed the title from {old} to {new}",
+  "timeline_due_date_set": "set the due date",
+  "timeline_due_date_removed": "removed the due date",
   "timeline_unassigned": "unassigned {login}",
   "issue_comment_count": [
     {

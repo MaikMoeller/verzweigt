@@ -1,7 +1,7 @@
 import type { BranchFailure, BranchRow, ReviewRequestFailure } from "../lib/branch-types.ts";
 import type { Person } from "../lib/types.ts";
 import type { components } from "./forgejo/schema.gen.ts";
-import { toPerson } from "./issues.ts";
+import { sortedPersons } from "./issues.ts";
 import { messageOf } from "./merge.ts";
 
 /** Branches anlegen und löschen, Review-Anfragen: Zeilen der Liste und die Antworten von Forgejo als eigene Gründe */
@@ -50,10 +50,7 @@ export function branchFailure(status: number, body: string): BranchFailure {
  * reviewer“, IsValidReviewRequest in services/issue/assignee.go). Nach Login sortiert.
  */
 export function reviewerCandidates(users: S["User"][], author: string): Person[] {
-  return users
-    .map(toPerson)
-    .filter((person) => person.login !== "" && person.login !== author)
-    .sort((a, b) => a.login.localeCompare(b.login));
+  return sortedPersons(users).filter((person) => person.login !== author);
 }
 
 /**

@@ -8,7 +8,7 @@ import { m } from "~/paraglide/messages.js";
 import { reviewerCandidatesQuery } from "~/queries/index.ts";
 import { setReviewRequest } from "~/server/fns/review-requests.ts";
 import { Avatar } from "../Avatar.tsx";
-import { Empty, Option, Picker, Section } from "../issue/IssueSidebar.tsx";
+import { Empty, Option, Picker, Section } from "../issue/SidebarParts.tsx";
 import { useIssueAction } from "../issue/use-issue-action.ts";
 import { mutationErrorText } from "../mutation-error.ts";
 

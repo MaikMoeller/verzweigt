@@ -1,4 +1,4 @@
-import type { Notification, NotificationType } from "../lib/types.ts";
+import type { Notification, NotificationType } from "../lib/notification-types.ts";
 import type { components } from "./forgejo/schema.gen.ts";
 
 type S = components["schemas"];

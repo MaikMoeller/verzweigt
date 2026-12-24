@@ -24,6 +24,7 @@ export function useIssueAction<T, R = unknown>(
   const client = useQueryClient();
   return useMutation({
     mutationFn: action,
+    // Nicht nach einem Fehler: Ist inzwischen gesperrt oder archiviert, verschwände das Formular samt Text und Meldung
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: ["issue", owner, repo, number] }),

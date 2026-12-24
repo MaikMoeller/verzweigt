@@ -29,7 +29,8 @@ function IssueRoute() {
   const { issue } = page;
   const { canEditIssue } = issuePermissions(page, viewer);
   return (
-    <div className="flex flex-col gap-6 px-6 pt-6 pb-12 md:px-9">
+    // Ein Verweis führt ohne Neuladen zum nächsten Issue; Entwürfe und Meldungen des alten gehen nicht mit
+    <div key={`${owner}/${repo}#${number}`} className="flex flex-col gap-6 px-6 pt-6 pb-12 md:px-9">
       <IssueHeader owner={owner} repo={repo} issue={issue} canEdit={canEditIssue} />
       <div className="flex flex-col gap-8 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-6">

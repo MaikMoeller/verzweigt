@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
-import { dueFromApi, isDueDay, MILESTONE_TITLE_MAX, type MilestoneInput, milestoneKeys } from "~/lib/milestones.ts";
+import { dueFromApi, isDueDay } from "~/lib/due-date.ts";
+import { MILESTONE_TITLE_MAX, type MilestoneInput, milestoneKeys } from "~/lib/milestones.ts";
 import type { Milestone } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { createMilestone, editMilestone } from "~/server/fns/milestones.ts";

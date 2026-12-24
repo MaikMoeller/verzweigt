@@ -19,6 +19,7 @@ import { getDashboard } from "~/server/fns/dashboard.ts";
 import { getFilePatch } from "~/server/fns/diff.ts";
 import { getBlob, getFileIndex, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
 import { listInbox } from "~/server/fns/inbox.ts";
+import { listAssignees } from "~/server/fns/issue-actions.ts";
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
 import { getLabelCounts, listLabels } from "~/server/fns/labels.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
@@ -109,6 +110,10 @@ export const reviewerCandidatesQuery = ({ owner, repo, author }: RepoKey & { aut
     queryKey: ["reviewer-candidates", owner, repo, author],
     queryFn: () => listReviewerCandidates({ data: { owner, repo, author } }),
   });
+
+/** Wem sich ein Issue zuweisen lässt; erst geladen, wenn die Auswahl aufgeht */
+export const assigneesQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({ queryKey: ["assignees", owner, repo], queryFn: () => listAssignees({ data: { owner, repo } }) });
 
 export const commitsQuery = ({ owner, repo, splat, page }: SplatKey & { page: number }) =>
   queryOptions({
