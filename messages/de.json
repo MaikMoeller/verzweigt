@@ -1372,5 +1372,42 @@
   "file_not_editable_large": "Sie ist größer als 512 KB.",
   "file_not_editable_line_endings": "Sie mischt Zeilenenden; das Speichern würde Zeilen ändern, die du nicht angefasst hast.",
   "file_not_editable_lfs": "Sie liegt in Git LFS.",
-  "file_not_editable_not_file": "Sie ist ein symbolischer Link oder ein Submodul."
+  "file_not_editable_not_file": "Sie ist ein symbolischer Link oder ein Submodul.",
+  "nav_stars": "Sterne",
+  "stars_empty": "Noch keine Sterne",
+  "stars_empty_text": "Gib einem Repo einen Stern, dann findest du es hier wieder.",
+  "notifications_mark_repo": "Nach Repo markieren",
+  "forks_title": "Forks",
+  "forks_empty": "Noch keine Forks",
+  "fork_new": "Neuer Fork",
+  "fork_owner": "Besitzer",
+  "fork_name": "Name des Repos",
+  "fork_name_invalid": "Erlaubt sind Buchstaben ohne Umlaute, Ziffern, Binde- und Unterstriche und Punkte. „-“ allein und die Endungen .git, .wiki, .rss und .atom sind reserviert.",
+  "fork_create": "Fork anlegen",
+  "fork_creating": "Forgejo kopiert das Repo …",
+  "fork_no_target": "Das Repo gehört dir schon, und es gibt keine Organisation, in der du Repos anlegen darfst.",
+  "fork_failed_already_forked": "Dieser Account hat schon einen Fork des Repos.",
+  "fork_failed_name_taken": "Ein Repo mit diesem Namen gibt es dort schon.",
+  "fork_failed_limit_reached": "Dieser Account darf keine weiteren Repos haben.",
+  "fork_failed_quota": "Der Speicherplatz dieses Accounts ist aufgebraucht.",
+  "fork_failed_forbidden": "Du darfst dort keine Repos anlegen.",
+  "fork_failed_not_found": "Das Repo oder die Organisation gibt es nicht mehr.",
+  "fork_failed_unknown": "Forgejo konnte den Fork nicht anlegen. Versuche es später noch einmal.",
+  "fork_sync_label": "Fork und Quelle",
+  "fork_sync": "Fork synchronisieren",
+  "fork_sync_behind": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{branch} liegt {count} Commit hinter {source}.",
+        "n=other": "{branch} liegt {count} Commits hinter {source}."
+      }
+    }
+  ],
+  "fork_sync_protected": "{branch} ist geschützt, und du darfst nicht darauf pushen; deshalb kann Forgejo nicht synchronisieren.",
+  "fork_sync_diverged": "{source} hat neue Commits, {branch} aber auch eigene. Das kann Forgejo nicht synchronisieren; führe die Quelle mit Git zusammen.",
+  "fork_sync_done": "{branch} ist auf dem Stand von {source}.",
+  "fork_sync_failed_not_possible": "Forgejo konnte nicht synchronisieren: Der Fork hat sich inzwischen geändert.",
+  "fork_sync_failed_unknown": "Forgejo konnte den Fork nicht synchronisieren. Versuche es später noch einmal."
 }

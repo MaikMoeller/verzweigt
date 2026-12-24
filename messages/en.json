@@ -1372,5 +1372,42 @@
   "file_not_editable_large": "It is larger than 512 KB.",
   "file_not_editable_line_endings": "It mixes line endings; saving would change lines you did not touch.",
   "file_not_editable_lfs": "It is stored with Git LFS.",
-  "file_not_editable_not_file": "It is a symbolic link or a submodule."
+  "file_not_editable_not_file": "It is a symbolic link or a submodule.",
+  "nav_stars": "Stars",
+  "stars_empty": "No stars yet",
+  "stars_empty_text": "Star a repository to find it here again.",
+  "notifications_mark_repo": "Mark by repository",
+  "forks_title": "Forks",
+  "forks_empty": "No forks yet",
+  "fork_new": "New fork",
+  "fork_owner": "Owner",
+  "fork_name": "Repository name",
+  "fork_name_invalid": "Use letters, numbers, dashes, underscores and dots. “-” alone and the endings .git, .wiki, .rss and .atom are reserved.",
+  "fork_create": "Create fork",
+  "fork_creating": "Forgejo is copying the repository…",
+  "fork_no_target": "The repository is already yours, and there is no organization in which you may create repositories.",
+  "fork_failed_already_forked": "This account already has a fork of the repository.",
+  "fork_failed_name_taken": "There is already a repository with this name.",
+  "fork_failed_limit_reached": "This account can't have any more repositories.",
+  "fork_failed_quota": "The storage quota of this account is used up.",
+  "fork_failed_forbidden": "You don't have permission to create repositories there.",
+  "fork_failed_not_found": "The repository or the organization no longer exists.",
+  "fork_failed_unknown": "Forgejo couldn't create the fork. Try again later.",
+  "fork_sync_label": "Fork and source",
+  "fork_sync": "Sync fork",
+  "fork_sync_behind": [
+    {
+      "declarations": ["input count", "local n = count: plural"],
+      "selectors": ["n"],
+      "match": {
+        "n=one": "{branch} is {count} commit behind {source}.",
+        "n=other": "{branch} is {count} commits behind {source}."
+      }
+    }
+  ],
+  "fork_sync_protected": "{branch} is protected and you may not push to it, so Forgejo can't sync it.",
+  "fork_sync_diverged": "{source} has new commits, but {branch} has commits of its own. Forgejo can't sync that; merge the source with Git.",
+  "fork_sync_done": "{branch} is up to date with {source}.",
+  "fork_sync_failed_not_possible": "Forgejo couldn't sync: the fork has changed in the meantime.",
+  "fork_sync_failed_unknown": "Forgejo couldn't sync the fork. Try again later."
 }

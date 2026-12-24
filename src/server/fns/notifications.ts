@@ -3,8 +3,9 @@ import { z } from "zod";
 import type { Notification } from "../../lib/notification-types.ts";
 import type { Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
-import { call, forgejo } from "../forgejo/client.ts";
+import { call, callNoContent, forgejo } from "../forgejo/client.ts";
 import { toNotification } from "../notifications.ts";
+import { slugSchema } from "./settings-actions.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 const NOTIFICATION_LIMIT = 30;
@@ -64,3 +65,17 @@ export const markAllNotificationsRead = createServerFn({ method: "POST" }).handl
   await requireSession();
   unwrap(await call(() => forgejo().PUT("/notifications", { params: { query: { "to-status": "read" } } })));
 });
+
+/** Alle ungelesenen eines Repos als gelesen markieren; Angeheftetes bleibt (ReadRepoNotifications, notify/repo.go) */
+export const markRepoNotificationsRead = createServerFn({ method: "POST" })
+  .validator(z.object({ owner: slugSchema, repo: slugSchema }))
+  .handler(async ({ data }): Promise<void> => {
+    await requireSession();
+    unwrap(
+      await callNoContent(() =>
+        forgejo().PUT("/repos/{owner}/{repo}/notifications", {
+          params: { path: data, query: { "to-status": "read" } },
+        }),
+      ),
+    );
+  });

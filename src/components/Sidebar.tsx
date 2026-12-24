@@ -1,6 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Bell, CircleDot, Compass, ExternalLink, GitPullRequest, House, type LucideIcon, Search } from "lucide-react";
+import {
+  Bell,
+  CircleDot,
+  Compass,
+  ExternalLink,
+  GitPullRequest,
+  House,
+  type LucideIcon,
+  Search,
+  Star,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Mode } from "~/lib/preferences.ts";
 import { readRecent } from "~/lib/preferences.ts";
@@ -54,7 +64,7 @@ function NavLink({
   label,
   count = 0,
 }: {
-  to: "/" | "/explore" | "/issues" | "/pulls" | "/notifications";
+  to: "/" | "/explore" | "/issues" | "/pulls" | "/notifications" | "/user/stars";
   icon: LucideIcon;
   label: string;
   /** Zahl rechts, etwa ungelesene Benachrichtigungen; 0 blendet sie aus */
@@ -108,6 +118,7 @@ export function SidebarContent({ app, viewer, mode }: { app: AppInfo; viewer: Vi
             <NavLink to="/issues" icon={CircleDot} label={m.nav_issues()} />
             <NavLink to="/pulls" icon={GitPullRequest} label={m.nav_pulls()} />
             <NavLink to="/notifications" icon={Bell} label={m.nav_notifications()} count={unread ?? 0} />
+            <NavLink to="/user/stars" icon={Star} label={m.nav_stars()} />
             <NavLink to="/explore" icon={Compass} label={m.nav_explore()} />
           </>
         ) : (
