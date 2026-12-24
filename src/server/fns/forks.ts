@@ -41,12 +41,13 @@ export const listForks = createServerFn({ method: "GET" })
     return { items: forks.map(toRepoSummary), total, page: data.page, limit: FORKS_PER_PAGE };
   });
 
-/** Eigener Account und Organisationen, in die die Person forken darf; anonym keine */
+/** Eigener Account und Organisationen, in die die Person forken darf */
 export const listForkTargets = createServerFn({ method: "GET" })
   .validator(z.object({ owner: slugSchema }))
   .handler(async ({ data }): Promise<string[]> => {
     const session = await currentSession();
-    return session ? loadForkTargets(data.owner, session.viewer.login) : [];
+    if (!session) return unwrap({ ok: false, error: "forbidden" });
+    return unwrap(await loadForkTargets(data.owner, session.viewer.login));
   });
 
 /** `target` ist der eigene Login oder eine Organisation */

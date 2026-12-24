@@ -1,62 +1,32 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import type { ForkFailure } from "~/lib/fork-types.ts";
 import { m } from "~/paraglide/messages.js";
 import { forkTargetsQuery } from "~/queries/forks.ts";
-import { createFork, forkNameSchema } from "~/server/fns/forks.ts";
+import { forkNameSchema } from "~/server/fns/forks.ts";
 import { mutationErrorText } from "../mutation-error.ts";
 import { Button } from "../ui/button.tsx";
 import { SelectField, TextField } from "../ui/field.tsx";
-
-/** Eigene Texte zu den Gründen, aus denen Forgejo einen Fork ablehnt (forkFailure) */
-const FAILURE_TEXT: Record<ForkFailure, () => string> = {
-  already_forked: m.fork_failed_already_forked,
-  name_taken: m.fork_failed_name_taken,
-  limit_reached: m.fork_failed_limit_reached,
-  quota: m.fork_failed_quota,
-  forbidden: m.fork_failed_forbidden,
-  not_found: m.fork_failed_not_found,
-  unknown: m.fork_failed_unknown,
-};
+import { useCreateFork } from "./use-create-fork.ts";
 
 type RepoKey = { owner: string; repo: string };
 
 /** Neuer Fork im eigenen Account oder in einer Organisation; danach geht Verzweigt zum Fork */
 export function ForkForm({ repoKey, onClose }: { repoKey: RepoKey; onClose: () => void }) {
-  const { owner, repo } = repoKey;
-  const navigate = useNavigate();
-  const client = useQueryClient();
-  const { data: targets, isPending } = useQuery(forkTargetsQuery({ owner }));
+  const { data: targets, error: targetsError } = useQuery(forkTargetsQuery(repoKey));
   const [chosen, setChosen] = useState("");
-  const [name, setName] = useState(repo);
+  const [name, setName] = useState(repoKey.repo);
   const target = chosen || (targets?.[0] ?? "");
   const nameValid = forkNameSchema.safeParse(name).success;
-  const create = useMutation({
-    mutationFn: (input: { target: string; name: string }) => createFork({ data: { ...repoKey, ...input } }),
-    onSuccess: async (result, input) => {
-      if (!result.ok) return;
-      // Zahl und Liste der Forks an der Quelle
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ["repo", owner, repo] }),
-        client.invalidateQueries({ queryKey: ["forks", owner, repo] }),
-      ]);
-      await navigate({ to: "/$owner/$repo", params: { owner: input.target, repo: input.name } });
-    },
-  });
-  const error = create.error
-    ? mutationErrorText(create.error)
-    : create.data && !create.data.ok
-      ? FAILURE_TEXT[create.data.reason]()
-      : null;
-  const noTarget = !isPending && !target;
+  const { create, isPending: creating, error: refused } = useCreateFork(repoKey);
+  const error = targetsError ? mutationErrorText(targetsError) : refused;
+  const noTarget = targets?.length === 0;
   return (
     <form
       aria-label={m.fork_new()}
       className="flex flex-col gap-3 border-b border-border px-4 py-4"
       onSubmit={(event) => {
         event.preventDefault();
-        create.mutate({ target, name: name.trim() });
+        create({ target, name: name.trim() });
       }}
     >
       {noTarget ? (
@@ -66,7 +36,7 @@ export function ForkForm({ repoKey, onClose }: { repoKey: RepoKey; onClose: () =
           <SelectField
             label={m.fork_owner()}
             value={target}
-            disabled={isPending}
+            disabled={!targets}
             onChange={(event) => setChosen(event.target.value)}
           >
             {(targets ?? []).map((login) => (
@@ -92,7 +62,7 @@ export function ForkForm({ repoKey, onClose }: { repoKey: RepoKey; onClose: () =
           <p role="alert" className="mr-auto text-deleted-foreground">
             {error}
           </p>
-        ) : create.isPending ? (
+        ) : creating ? (
           <p role="status" className="mr-auto text-muted-foreground">
             {m.fork_creating()}
           </p>
@@ -101,7 +71,7 @@ export function ForkForm({ repoKey, onClose }: { repoKey: RepoKey; onClose: () =
           {m.settings_cancel()}
         </Button>
         {noTarget ? null : (
-          <Button type="submit" size="sm" disabled={create.isPending || !target || !nameValid}>
+          <Button type="submit" size="sm" disabled={creating || !target || !nameValid}>
             {m.fork_create()}
           </Button>
         )}

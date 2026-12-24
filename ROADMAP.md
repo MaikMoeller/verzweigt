@@ -199,7 +199,7 @@ geht über die API, außer:
   (`DeleteTeam` in `routers/api/v1/org/team.go` prüft es nicht), Verzweigt bietet es wie das Web-UI nicht an.
 - **Forks:** `…/sync_fork` kennt nur Fast-forward. Hat der Branch eigene Commits, meldet es `allowed: false` und 0
   Commits Rückstand, auch wenn die Quelle weiter ist (`GetSyncForkInfo` in `services/repository/sync_fork.go`);
-  Verzweigt prüft dann, ob der Fork die Spitze der Quelle kennt, und verweist auf Git. Auf einem geschützten Branch
+  Verzweigt zählt dann die Commits der Quelle, die dem Branch fehlen, und verweist auf Git. Auf einem geschützten Branch
   scheitert der Abgleich mit 500 ohne Grund, ebenso das Forken unter einem ungültigen oder reservierten Namen;
   Verzweigt prüft beides vorher.
 - **Vergleich zweier Branches:** `GET …/compare/{basehead}` liefert Commits und je Commit die Namen der Dateien,

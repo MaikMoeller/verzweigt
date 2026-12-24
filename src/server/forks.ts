@@ -1,5 +1,6 @@
 import type { ForkFailure, ForkSync, SyncFailure } from "../lib/fork-types.ts";
 import { call, forgejo } from "./forgejo/client.ts";
+import type { Result } from "./forgejo/errors.ts";
 import { messageOf } from "./merge.ts";
 
 /** Forks anlegen und mit der Quelle abgleichen: Antworten von Forgejo als eigene Gründe, Stand und mögliche Ziele */
@@ -37,32 +38,34 @@ export function syncFailure(status: number): SyncFailure {
 }
 
 /** Ob der Branch Regeln hat, nach denen die Person nicht pushen darf; Forgejo gliche ihn dann nicht ab */
-async function mayPush(path: RepoPath, branch: string): Promise<boolean> {
+async function isProtected(path: RepoPath, branch: string): Promise<boolean> {
   const found = await call(() =>
     forgejo().GET("/repos/{owner}/{repo}/branches/{branch}", { params: { path: { ...path, branch } } }),
   );
-  return found.ok && (found.data.user_can_push ?? false);
+  return found.ok && found.data.user_can_push === false;
 }
 
 /**
  * Stand des Standard-Branches gegenüber dem gleichnamigen der Quelle (GetSyncForkInfo in
  * services/repository/sync_fork.go), oder null, wenn nichts zu tun ist oder Forgejo nichts sagt. `allowed` heißt: die
  * Quelle enthält die Spitze des Forks, ein Fast-forward geht. Hat der Fork eigene Commits, meldet Forgejo nur
- * `allowed: false` und 0 Commits Rückstand, auch wenn die Quelle weiter ist. Ob das so ist, zeigt ihre Spitze: Kennt
- * der Fork diesen Commit nicht, fehlt ihm etwas.
+ * `allowed: false` und 0 Commits Rückstand, auch wenn die Quelle weiter ist. Ob das so ist, zeigen die Commits von
+ * ihrer Spitze aus ohne die des Branches (GetAllCommits in routers/api/v1/repo/commits.go): Kennt der Fork die Spitze
+ * gar nicht (404) oder nur aus einem anderen Branch, fehlt dem Branch etwas.
  */
 export async function loadForkSync(path: RepoPath, branch: string): Promise<ForkSync | null> {
   const info = await call(() => forgejo().GET("/repos/{owner}/{repo}/sync_fork", { params: { path } }));
   if (!info.ok) return null;
   const { allowed, base_commit: source, fork_commit: own, commits_behind: behind = 0 } = info.data;
-  if (allowed) return { state: (await mayPush(path, branch)) ? "behind" : "protected", behind };
-  if (!source || source === own) return null;
-  const known = await call(() =>
-    forgejo().GET("/repos/{owner}/{repo}/git/commits/{sha}", {
-      params: { path: { ...path, sha: source }, query: { stat: false, verification: false, files: false } },
+  if (allowed) return { state: (await isProtected(path, branch)) ? "protected" : "behind", behind };
+  if (!source || !own || source === own) return null;
+  const missing = await call(() =>
+    forgejo().GET("/repos/{owner}/{repo}/commits", {
+      params: { path, query: { sha: source, not: own, limit: 1, stat: false, verification: false, files: false } },
     }),
   );
-  return !known.ok && known.error === "not_found" ? { state: "diverged" } : null;
+  const diverged = missing.ok ? missing.data.length > 0 : missing.error === "not_found";
+  return diverged ? { state: "diverged" } : null;
 }
 
 /** Forgejo begrenzt eine Seite auf MAX_RESPONSE_ITEMS (Standard 50) */
@@ -73,9 +76,10 @@ const ORG_LIMIT = 50;
  * den eigenen Account und in Organisationen, in denen die Person Repos anlegen darf, aber nicht zum Owner der Quelle.
  * Wo es schon einen Fork gibt, sagt erst die Antwort beim Anlegen.
  */
-export async function loadForkTargets(owner: string, login: string): Promise<string[]> {
+export async function loadForkTargets(owner: string, login: string): Promise<Result<string[]>> {
   const orgs = await call(() => forgejo().GET("/user/orgs", { params: { query: { limit: ORG_LIMIT } } }));
-  const names = orgs.ok ? orgs.data.map((org) => org.name ?? "").filter(Boolean) : [];
+  if (!orgs.ok) return orgs;
+  const names = orgs.data.map((org) => org.name ?? "").filter(Boolean);
   const allowed = await Promise.all(
     names.map(async (org) => {
       const permissions = await call(() =>
@@ -84,7 +88,6 @@ export async function loadForkTargets(owner: string, login: string): Promise<str
       return permissions.ok && (permissions.data.can_create_repository ?? false);
     }),
   );
-  return [login, ...names.filter((_, index) => allowed[index])].filter(
-    (target) => target.toLowerCase() !== owner.toLowerCase(),
-  );
+  const targets = [login, ...names.filter((_, index) => allowed[index])];
+  return { ok: true, data: targets.filter((target) => target.toLowerCase() !== owner.toLowerCase()) };
 }

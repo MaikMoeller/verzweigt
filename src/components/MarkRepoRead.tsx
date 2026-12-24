@@ -7,7 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 type RepoKey = { owner: string; repo: string };
 
 /** Die Repos mit Ungelesenem unter den geladenen Benachrichtigungen, jedes einmal, nach Namen */
-export function unreadRepos(items: Notification[]): RepoKey[] {
+function unreadRepos(items: Notification[]): RepoKey[] {
   const unread = items.filter((item) => item.unread && item.owner && item.repo);
   const byName = new Map(unread.map(({ owner, repo }) => [`${owner}/${repo}`, { owner, repo }]));
   return [...byName].sort(([a], [b]) => a.localeCompare(b)).map(([, key]) => key);
