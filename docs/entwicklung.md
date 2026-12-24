@@ -71,9 +71,11 @@ neuen.
 Die Einstellungen prüft axe in `acme/governance` (`e2e/seed-settings.ts`), in dem alice Admin ist, mit einer Regel für
 `main`, einem geschützten Tag und einem Deploy Key; Tests, die Einstellungen ändern, legen eigene Repos von alice an,
 damit diese Daten gleich bleiben. Dazu kommen dort ein Webhook und ein Push-Mirror, ein Secret und eine Variable an
-`alice/dotfiles`, bei alice selbst und in der Organisation `workshop`, deren Owner alice ist (`e2e/seed-operations.ts`),
-dort auch das Team `reviewers` mit alice (`e2e/seed-orgs.ts`). Die Tests für Organisationen (`e2e/settings-org.spec.ts`)
-legen je eine eigene Organisation und weitere Personen an und löschen sie am Ende.
+`alice/dotfiles`, bei alice selbst und in der Organisation `workshop`, deren Owner alice ist
+(`e2e/seed-operations.ts`), dort auch das Team `reviewers` mit alice (`e2e/seed-orgs.ts`). `acme/upstream` hat zwei
+Forks (`e2e/seed-forks.ts`): `alice/upstream` liegt einen Commit hinter der Quelle, `workshop/upstream` hat einen
+eigenen; Tests, die forken, legen eigene Personen an. Die Tests für Organisationen (`e2e/settings-org.spec.ts`) legen
+je eine eigene Organisation und weitere Personen an und löschen sie am Ende.
 Der letzte Commit in `alice/dotfiles` hat einen langen Titel, den die Seitenleiste in einer Zeile kürzt: Daran prüft
 `e2e/appearance.spec.ts`, dass die Repo-Übersicht auf dem Telefon nicht breiter als der Bildschirm wird.
 Tests für Webhooks, Mirrors und Actions-Einstellungen legen eigene private Repos und Organisationen an und löschen sie

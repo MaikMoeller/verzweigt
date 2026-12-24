@@ -13,6 +13,7 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 - Repo-Übersicht mit Dateiliste, letztem Commit, README und Seitenleiste „Über“ und „Letzte Commits“
 - Datei-Browser mit Highlighting, verlinkbaren Zeilen, Rohansicht, Download und Kopieren
 - Auswahl von Branch und Tag; Branches anlegen und löschen (mit Login), umgesetzt
+- Liste der Forks; Fork anlegen und synchronisieren (mit Login, Phase 7, Punkt 10)
 - Commit-Liste, auch für eine Datei oder einen Ordner
 - Commit-Ansicht mit Diff (Split und Unified, virtualisiert)
 - Releases mit Markdown-Notizen und Anhängen; anlegen, bearbeiten und löschen, Anhänge hochladen, umbenennen und
@@ -36,7 +37,8 @@ Umgesetzt.
 - Reaktionen an Issues, Pull Requests und Kommentaren, Kommentare löschen, auch Zeilenkommentare (Phase 7, Punkt 3);
   Reaktionen lädt die Seite für die letzten 50 Kommentare, an Zeilenkommentaren zeigt sie keine
 - Benachrichtigungen
-- Favoriten (Sterne) und Beobachten
+- Favoriten (Sterne) und Beobachten, Liste der eigenen Sterne; Benachrichtigungen einzeln, je Repo oder alle als
+  gelesen markieren (Phase 7, Punkt 10)
 - Dashboard mit Aktivität der eigenen Repos und Organisationen
 
 ## Phase 3: Pull Requests
@@ -119,6 +121,7 @@ Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 8. Issues: Zuständige, Frist, sperren, anpinnen, Abhängigkeiten, Vorlagen und Anhänge (umgesetzt, siehe Phase 2)
 9. Dateien im Browser bearbeiten, anlegen und löschen (umgesetzt, siehe Phase 1)
 10. Forks und „Fork synchronisieren“, Liste der eigenen Sterne, Benachrichtigungen eines Repos als gelesen markieren
+    (umgesetzt, siehe Phase 1 und 2 und Grenzen der API)
 11. Administration der Instanz: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota (nur für Admins)
 12. Wenig gefragt: Wiki, Pakete, Zeiterfassung, Git-Notizen, Topics, Avatar eines Repos
 
@@ -194,6 +197,11 @@ geht über die API, außer:
   und einen vergebenen Teamnamen beim Umbenennen meldet die API als 500 mit Text (`ErrLastOrgOwner`,
   `UpdateTeam` in `models/org_team.go`); Verzweigt erkennt den Text. Das Team „Owners“ ließe sich über die API löschen
   (`DeleteTeam` in `routers/api/v1/org/team.go` prüft es nicht), Verzweigt bietet es wie das Web-UI nicht an.
+- **Forks:** `…/sync_fork` kennt nur Fast-forward. Hat der Branch eigene Commits, meldet es `allowed: false` und 0
+  Commits Rückstand, auch wenn die Quelle weiter ist (`GetSyncForkInfo` in `services/repository/sync_fork.go`);
+  Verzweigt prüft dann, ob der Fork die Spitze der Quelle kennt, und verweist auf Git. Auf einem geschützten Branch
+  scheitert der Abgleich mit 500 ohne Grund, ebenso das Forken unter einem ungültigen oder reservierten Namen;
+  Verzweigt prüft beides vorher.
 - **Vergleich zweier Branches:** `GET …/compare/{basehead}` liefert Commits und je Commit die Namen der Dateien,
   keinen Patch und keinen Merge-Base (`CompareDiff` in `routers/api/v1/repo/compare.go`). Den zusammengefassten Diff
   (`/compare/{base}...{head}.diff`) gibt es nur im Web-UI, und das nimmt nur die Sitzung im Browser an, kein Token
