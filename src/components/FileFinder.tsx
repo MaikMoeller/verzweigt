@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { FileText, Search } from "lucide-react";
-import { useDeferredValue, useState } from "react";
+import { type KeyboardEvent, useDeferredValue, useState } from "react";
 import { FILE_INDEX_LIMIT, matchFiles } from "~/lib/file-finder.ts";
 import { joinSplat } from "~/lib/paths.ts";
 import { m } from "~/paraglide/messages.js";
@@ -36,12 +36,20 @@ export function FileFinder({
   const deferred = useDeferredValue(query);
   const navigate = useNavigate();
   const index = useQuery(fileIndexQuery({ owner, repo, ref: gitRef }));
-  const { items, total } = matchFiles(index.data?.files ?? [], deferred, SHOWN);
+  const files = index.data?.files ?? [];
+  const { items, total } = matchFiles(files, deferred, SHOWN);
   // Ohne eigenes Filtern hält cmdk die Auswahl auch, wenn die Zeile verschwindet; dann gilt der erste Treffer
   const active = items.includes(selected) ? selected : (items[0] ?? "");
   const go = (path: string) => {
     close();
     void navigate({ to: "/$owner/$repo/blob/$", params: { owner, repo, _splat: joinSplat(gitRef, path) } });
+  };
+  /** Die Liste hinkt der Eingabe nach; Enter öffnet dann den ersten Treffer des Getippten, nicht den der alten Liste */
+  const openTyped = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" || event.nativeEvent.isComposing || deferred === query) return;
+    event.preventDefault();
+    const [first] = matchFiles(files, query, 1).items;
+    if (first) go(first);
   };
   const note = "px-3 py-2 text-xs text-muted-foreground";
   const number = (value: number) => value.toLocaleString(getLocale());
@@ -50,7 +58,13 @@ export function FileFinder({
       <DialogContent>
         <DialogTitle className="sr-only">{m.finder_title()}</DialogTitle>
         <DialogDescription className="sr-only">{m.finder_description({ ref: gitRef })}</DialogDescription>
-        <Command shouldFilter={false} label={m.finder_title()} value={active} onValueChange={setSelected}>
+        <Command
+          shouldFilter={false}
+          label={m.finder_title()}
+          value={active}
+          onValueChange={setSelected}
+          onKeyDown={openTyped}
+        >
           <CommandInput value={query} onValueChange={setQuery} placeholder={m.finder_placeholder()} />
           <CommandList>
             <CommandEmpty>

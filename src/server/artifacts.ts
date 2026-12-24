@@ -1,6 +1,6 @@
 import { hasDotSegment } from "../lib/paths.ts";
 import { copyLength } from "./content-length.ts";
-import { call, fetchRaw, forgejo, isSignedIn } from "./forgejo/client.ts";
+import { call, fetchDownload, forgejo, isSignedIn } from "./forgejo/client.ts";
 import { contentDisposition, rawCacheControl } from "./raw.ts";
 import { RAW_CSP } from "./security.ts";
 
@@ -46,7 +46,7 @@ export async function serveArtifact(owner: string, repo: string, value: string):
   );
   if (!meta.ok) return failure(meta.error);
   if (meta.data.expired) return status(404, "Not found");
-  const upstream = await fetchRaw(
+  const upstream = await fetchDownload(
     `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/actions/artifacts/${id}/zip`,
   );
   if (!upstream.ok) return failure(upstream.error);

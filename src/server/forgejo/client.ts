@@ -6,7 +6,7 @@ import { errorFromStatus, type Result } from "./errors.ts";
 import type { paths } from "./schema.gen.ts";
 
 /** Zeit, nach der eine Anfrage an Forgejo als „nicht erreichbar“ gilt */
-const TIMEOUT_MS = 15_000;
+export const TIMEOUT_MS = 15_000;
 
 let client: ReturnType<typeof createClient<paths>> | undefined;
 
@@ -82,19 +82,29 @@ export function callNoContent(
   });
 }
 
-/**
- * Rohe Antwort (Dateien, Diffs) mit derselben Fehlerzuordnung. `pass`: Status, die der Aufrufer selbst behandelt und
- * als Antwort bekommt statt als Fehler (etwa 416 auf einen Range).
- */
-export async function fetchRaw(path: string, init?: RequestInit, pass: number[] = []): Promise<Result<Response>> {
+/** fetch mit einer Frist nur bis zu den Headern: Ein Download darf danach so lange dauern, wie er braucht */
+export async function fetchHeaders(url: string, init: RequestInit, timeout = TIMEOUT_MS): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Eine rohe Antwort der API; `load` bestimmt, wie lange sie dauern darf */
+async function raw(
+  path: string,
+  init: RequestInit,
+  pass: number[],
+  load: (url: string, init: RequestInit) => Promise<Response>,
+): Promise<Result<Response>> {
   // Pfade aus der URL nie über „..“ aus /repos/{owner}/{repo}/… hinaus (fetch normalisiert die Segmente)
   if (hasDotSegment(path.split("?", 1)[0] ?? "")) return { ok: false, error: "not_found" };
   try {
-    const response = await fetch(`${config().FORGEJO_URL}/api/v1${path}`, {
-      ...init,
-      headers: { ...(await authHeaders()), ...init?.headers },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    const headers = { ...(await authHeaders()), ...init.headers };
+    const response = await load(`${config().FORGEJO_URL}/api/v1${path}`, { ...init, headers });
     if (!response.ok && !pass.includes(response.status)) return { ok: false, error: errorFromStatus(response.status) };
     return { ok: true, data: response };
   } catch (error) {
@@ -102,3 +112,15 @@ export async function fetchRaw(path: string, init?: RequestInit, pass: number[] 
     return { ok: false, error: "unavailable" };
   }
 }
+
+/**
+ * Rohe Antwort, die der Server selbst liest (Dateien, Diffs, Logs), mit derselben Fehlerzuordnung und einer Frist für
+ * alles. `pass`: Status, die der Aufrufer selbst behandelt und als Antwort bekommt statt als Fehler (etwa 416 auf
+ * einen Range).
+ */
+export const fetchRaw = (path: string, init: RequestInit = {}, pass: number[] = []): Promise<Result<Response>> =>
+  raw(path, init, pass, (url, options) => fetch(url, { ...options, signal: AbortSignal.timeout(TIMEOUT_MS) }));
+
+/** Datei zum Weiterreichen an den Browser, ungepackt, damit er die Größe kennt; die Frist gilt nur bis zu den Headern */
+export const fetchDownload = (path: string): Promise<Result<Response>> =>
+  raw(path, { headers: { "accept-encoding": "identity" } }, [], fetchHeaders);

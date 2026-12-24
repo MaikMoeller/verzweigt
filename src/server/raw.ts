@@ -1,7 +1,7 @@
 import { encodePath } from "../lib/paths.ts";
 import { config } from "./config.ts";
 import { copyLength } from "./content-length.ts";
-import { fetchRaw, isSignedIn } from "./forgejo/client.ts";
+import { fetchDownload, isSignedIn } from "./forgejo/client.ts";
 import { resolveSplat } from "./refs.ts";
 import { RAW_CSP } from "./security.ts";
 
@@ -61,7 +61,7 @@ export async function serveRaw(request: Request, owner: string, repo: string, sp
   if (!resolved.ok) return resolved.error === "not_found" ? notFound() : new Response("Bad gateway", { status: 502 });
   const { ref, path } = resolved.data;
   if (!path) return notFound();
-  const upstream = await fetchRaw(
+  const upstream = await fetchDownload(
     `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/raw/${encodePath(path)}?ref=${encodeURIComponent(ref)}`,
   );
   if (!upstream.ok) return upstream.error === "not_found" ? notFound() : new Response("Bad gateway", { status: 502 });

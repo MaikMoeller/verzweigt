@@ -3,7 +3,7 @@ import type { AssetFailure, ReleaseDetail, UploadResult } from "../lib/release-t
 import { currentSession } from "./auth/session.ts";
 import { config } from "./config.ts";
 import { copyLength } from "./content-length.ts";
-import { authHeaders, call, forgejo, isSignedIn } from "./forgejo/client.ts";
+import { authHeaders, call, fetchHeaders, forgejo, isSignedIn, TIMEOUT_MS } from "./forgejo/client.ts";
 import { contentDisposition, rawCacheControl, rawContentType } from "./raw.ts";
 import {
   ASSET_FAILURE_STATUS,
@@ -21,9 +21,6 @@ import { RAW_CSP } from "./security.ts";
  * src/server/raw.ts und Artefakte in src/server/artifacts.ts): hier das Gemeinsame und die Anhänge von Issues und
  * Kommentaren, die von Releases in src/server/release-assets.ts. Rechte prüft Forgejo mit dem Token der Person.
  */
-
-/** Zeit bis zu den Headern der Antwort; danach darf der Download so lange dauern, wie er braucht */
-const HEADERS_TIMEOUT_MS = 15_000;
 
 /** Mindestens so schnell muss ein Upload sein (250 KB/s), sonst bricht Verzweigt ihn ab */
 const MIN_UPLOAD_BYTES_PER_MS = 250;
@@ -43,17 +40,6 @@ export async function loadUploadSettings(): Promise<ReleaseDetail["uploads"] | n
   const result = await call(() => forgejo().GET("/settings/attachment"));
   if (!result.ok) return null;
   return { enabled: result.data.enabled ?? false, maxBytes: uploadLimit(result.data.max_size) };
-}
-
-/** fetch mit einer Frist nur bis zu den Headern; der Körper selbst läuft danach ohne Frist weiter */
-async function fetchHeaders(url: string, init: RequestInit): Promise<Response> {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), HEADERS_TIMEOUT_MS);
-  try {
-    return await fetch(url, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 /**
@@ -166,7 +152,7 @@ export async function forwardUpload(request: Request, path: string): Promise<Upl
       body,
       // Node verlangt das für einen Körper als Strom
       duplex: "half",
-      signal: AbortSignal.timeout(HEADERS_TIMEOUT_MS + size.size / MIN_UPLOAD_BYTES_PER_MS),
+      signal: AbortSignal.timeout(TIMEOUT_MS + size.size / MIN_UPLOAD_BYTES_PER_MS),
     } as RequestInit);
     const answer = await response.text();
     if (response.ok) return { ok: true, uuid: uuidOf(answer) };

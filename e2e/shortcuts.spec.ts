@@ -93,3 +93,19 @@ test("Ein Repo mit mehr Dateien, als die Suche lädt, bleibt bedienbar", async (
   await expect(page).toHaveURL(`/${SEED.org}/${FILES.repo}/blob/main/${path}`);
   await expect(page.getByText("file 4242")).toBeVisible();
 });
+
+test("Enter gleich nach dem Tippen öffnet den Treffer der Eingabe, nicht den der alten Liste", async ({ page }) => {
+  await open(page, `/${SEED.org}/${FILES.repo}`);
+  await page.keyboard.press("t");
+  await expect(finder(page).getByText(/^Showing 50 of [\d,]+ matches/)).toBeVisible();
+  const path = manyFilePath(4242);
+  // Eingabe und Enter ohne Pause dazwischen: Die Liste zeigt da noch die Treffer von vorher
+  await finder(page)
+    .getByRole("combobox")
+    .evaluate((input: HTMLInputElement, text) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, text);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+    }, path.split("/")[1] ?? "");
+  await expect(page).toHaveURL(`/${SEED.org}/${FILES.repo}/blob/main/${path}`);
+});
