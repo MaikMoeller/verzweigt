@@ -54,6 +54,8 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - Grundbausteine in `src/components/ui/` im Stil von shadcn/ui auf Radix (Button, Badge, Dialog, Popover, Menü,
   Command, Input, Skeleton). Neue Bausteine zuerst dort, mit Varianten über `class-variance-authority`.
 - Icons aus `lucide-react`, 16 px, immer `aria-hidden` mit sichtbarem Text oder `aria-label` am Button.
+- Repo-Kopf auf dem Telefon: Beobachten, Stern und Klonen nur auf der Startseite des Repos; die Tabs scrollen
+  waagerecht und rücken den aktiven ins Bild.
 - Umschalter zwischen Ansichten einer Liste (offen/geschlossen, ungelesen/alle) überall gleich: `segmentClass` aus
   `src/components/ui/segmented.ts`, aktiv auf `muted`.
 - Listen mit Tastatur (Inbox, `useListKeys`): `j`/`k` setzen den echten Fokus auf den Titel der Zeile, die Zeile

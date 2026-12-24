@@ -34,8 +34,34 @@ test("Repo-Übersicht ist auf dem Telefon nicht breiter als der Bildschirm", asy
   expect(width).toBeLessThanOrEqual(360);
 });
 
+test("Tabs auf dem Telefon: der aktive ist im Bild, der Repo-Kopf auf Unterseiten kleiner", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  const nav = page.getByRole("navigation", { name: "Repository" });
+  for (const [path, name] of [
+    ["releases", /^Releases/],
+    ["commits/main", /^Commits/],
+    ["pulls", /^Pull requests/],
+    ["", /^Code/],
+  ] as const) {
+    await page.goto(`/${SEED.org}/${SEED.repo}/${path}`);
+    const tab = nav.getByRole("link", { name });
+    await expect(tab).toHaveAttribute("aria-current", "page");
+    await expect(tab).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("button", { name: "Clone" })).toBeVisible({ visible: path === "" });
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(`/${SEED.org}/${SEED.repo}/pulls`);
+  await expect(page.getByRole("button", { name: "Clone" })).toBeVisible();
+});
+
 test.describe("mit Schreibrecht", () => {
   test.use({ storageState: ALICE_STATE });
+
+  test("„Explore“ nennt angemeldet nicht nur öffentliche Repos", async ({ page }) => {
+    await page.goto("/explore");
+    await expect(page.getByText(/^Repositories on /)).toBeVisible();
+    await expect(page.getByText(/^Public repositories/)).toHaveCount(0);
+  });
 
   test("Repo-Übersicht passt auch mit „Neue Datei“ auf das Telefon", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });

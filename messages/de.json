@@ -78,6 +78,7 @@
   "error_unknown_title": "Fehler",
   "explore_repositories": "Repositories",
   "explore_subtitle": "Öffentliche Repositories auf {instance}",
+  "explore_subtitle_signed_in": "Repositories auf {instance}",
   "explore_title": "Erkunden",
   "files": "Dateien",
   "folder_empty": "Der Ordner ist leer",

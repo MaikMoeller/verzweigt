@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useMatchRoute } from "@tanstack/react-router";
 import { Archive, BookMarked, GitFork, Globe, Lock } from "lucide-react";
+import { cn } from "~/lib/cn.ts";
 import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { CloneButton } from "./CloneButton.tsx";
@@ -8,9 +9,13 @@ import { RepoTabs } from "./RepoTabs.tsx";
 import { TransferNotice } from "./settings/TransferNotice.tsx";
 import { Badge } from "./ui/badge.tsx";
 
-/** Kopf eines Repos wie in der Vorlage: Pfad, Kennzeichen, Kennzahlen, Klonen, Tabs */
+/**
+ * Kopf eines Repos: Pfad, Kennzeichen, Beobachten, Stern, Klonen und Tabs. Auf dem Telefon stehen die Knöpfe nur auf der
+ * Startseite des Repos, sonst schöben sie auf jeder Seite den Inhalt nach unten.
+ */
 export function RepoHeader({ repo }: { repo: Repo }) {
   const params = { owner: repo.owner, repo: repo.name };
+  const isHome = Boolean(useMatchRoute()({ to: "/$owner/$repo" }));
   return (
     <header className="flex flex-col gap-4 border-b border-border px-6 pt-6 md:px-9">
       <div className="flex flex-wrap items-center gap-3">
@@ -27,7 +32,7 @@ export function RepoHeader({ repo }: { repo: Repo }) {
           </Link>
         </h1>
         <RepoBadges repo={repo} />
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className={cn("ml-auto flex-wrap items-center gap-2 md:flex", isHome ? "flex" : "hidden")}>
           <RepoSocialButtons repo={repo} />
           {repo.empty ? null : <CloneButton https={repo.cloneUrl} ssh={repo.sshUrl} />}
         </div>

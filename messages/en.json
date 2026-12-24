@@ -78,6 +78,7 @@
   "error_unknown_title": "Error",
   "explore_repositories": "Repositories",
   "explore_subtitle": "Public repositories on {instance}",
+  "explore_subtitle_signed_in": "Repositories on {instance}",
   "explore_title": "Explore",
   "files": "Files",
   "folder_empty": "This folder is empty",

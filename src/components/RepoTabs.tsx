@@ -9,6 +9,7 @@ import {
   Settings,
   Tag,
 } from "lucide-react";
+import { useEffect, useRef } from "react";
 import { cn } from "~/lib/cn.ts";
 import { formatCount } from "~/lib/format.ts";
 import type { Repo } from "~/lib/types.ts";
@@ -25,13 +26,26 @@ export function RepoTabs({ repo }: { repo: Repo }) {
   const locale = getLocale();
   const params = { owner: repo.owner, repo: repo.name };
   const tabs = useTabs(repo);
+  const nav = useRef<HTMLElement>(null);
+  const activeKey = tabs.find((tab) => tab.active)?.key;
+  // Auf dem Telefon den aktiven Tab in die Mitte rücken; scrollIntoView verschöbe dabei auch die Seite
+  useEffect(() => {
+    const list = nav.current;
+    const tab = list?.querySelector<HTMLElement>(`[data-tab="${activeKey}"]`);
+    if (!list || !tab) return;
+    const [view, target] = [list.getBoundingClientRect(), tab.getBoundingClientRect()];
+    list.scrollLeft += target.left - view.left - (view.width - target.width) / 2;
+  }, [activeKey]);
   return (
-    <nav aria-label={m.repo_tabs_label()} className="-mb-px flex gap-6 overflow-x-auto">
+    <nav ref={nav} aria-label={m.repo_tabs_label()} className="-mb-px flex gap-6 overflow-x-auto">
       {tabs.map((tab) => (
         <Link
           key={tab.key}
+          data-tab={tab.key}
           to={tab.to}
           params={{ ...params, _splat: repo.defaultBranch }}
+          // Sonst markiert der Router „Code“ auf jeder Unterseite als aktuell
+          activeOptions={{ exact: true }}
           aria-current={tab.active ? "page" : undefined}
           className={cn(
             TAB,
