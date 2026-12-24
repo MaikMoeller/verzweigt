@@ -27,7 +27,8 @@ Umgesetzt; Zuständige, Sperren und Abhängigkeiten setzt Verzweigt noch nicht, 
 
 - Anmelden mit OAuth2 über Forgejo, Sitzung im verschlüsselten Cookie
 - Private Repos
-- Issues lesen, anlegen und kommentieren, Labels und Meilensteine
+- Issues lesen, anlegen und kommentieren, Labels und Meilensteine; beide auch anlegen, bearbeiten und löschen, Labels
+  auch an der Organisation (Phase 7, Punkt 7)
 - Reaktionen an Issues, Pull Requests und Kommentaren, Kommentare löschen, auch Zeilenkommentare (Phase 7, Punkt 3);
   Reaktionen lädt die Seite für die letzten 50 Kommentare, an Zeilenkommentaren zeigt sie keine
 - Benachrichtigungen
@@ -110,7 +111,7 @@ Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 4. Organisation: Webhooks, umbenennen und löschen; einen vorhandenen GPG-Schlüssel bestätigen (umgesetzt, siehe Phase 6)
 5. Actions: Artefakte, Workflow von Hand starten (umgesetzt, siehe Phase 4)
 6. Releases anlegen, bearbeiten und löschen, mit Anhängen (umgesetzt, siehe Phase 1 und Grenzen der API)
-7. Labels und Meilensteine verwalten, im Repo und in der Organisation
+7. Labels und Meilensteine verwalten, im Repo und in der Organisation (umgesetzt, siehe Phase 2)
 8. Issues: sperren, anpinnen, Abhängigkeiten, Frist; Anhänge hochladen; Vorlagen
 9. Dateien im Browser bearbeiten
 10. Forks und „Fork synchronisieren“, Liste der eigenen Sterne, Benachrichtigungen eines Repos als gelesen markieren

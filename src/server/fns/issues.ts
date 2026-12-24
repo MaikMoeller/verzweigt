@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { canFilterByLabel } from "../../lib/issue-search.ts";
+import { LABEL_NAME_MAX } from "../../lib/labels.ts";
+import { MILESTONE_TITLE_MAX } from "../../lib/milestones.ts";
 import type { IssuePage, IssueSummary, Milestone, Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
@@ -18,16 +21,8 @@ export const issueListSchema = repoSchema.extend({
   state: z.enum(ISSUE_STATES).default("open"),
   q: z.string().max(200).default(""),
   // Forgejo trennt `labels` an Kommas und sucht nur nach Namen (routers/api/v1/repo/issue.go)
-  labels: z
-    .array(
-      z
-        .string()
-        .max(100)
-        .refine((label) => !label.includes(",")),
-    )
-    .max(20)
-    .default([]),
-  milestone: z.string().max(200).default(""),
+  labels: z.array(z.string().max(LABEL_NAME_MAX).refine(canFilterByLabel)).max(20).default([]),
+  milestone: z.string().max(MILESTONE_TITLE_MAX).default(""),
   page: z.number().int().min(1).max(10_000).default(1),
 });
 

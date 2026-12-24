@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CircleDot, GitPullRequest, MessageSquare, Milestone as MilestoneIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { canFilterByLabel } from "~/lib/issue-search.ts";
 import type { IssueSummary } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "./Avatar.tsx";
@@ -34,8 +35,7 @@ function IssueRow({ issue, showRepo, status }: { issue: IssueSummary; showRepo: 
             {issue.title}
           </Link>
           {issue.labels.map((label) =>
-            // Forgejo filtert nicht nach einem Label mit Komma (labels wird an Kommas getrennt)
-            label.name.includes(",") ? (
+            !canFilterByLabel(label.name) ? (
               <LabelBadge key={label.id} label={label} />
             ) : (
               <Link

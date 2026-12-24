@@ -44,7 +44,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   notifications, stars and watching.
 - **Work on issues**: lists with filters, your issues across repositories, opening, commenting with preview, editing,
   deleting comments (also comments on lines of a pull request), reactions on issues, pull requests and comments,
-  closing, labels and milestones.
+  closing, labels and milestones. With write access, create, edit and delete a repository's labels (name, color,
+  description, exclusive, archived) and milestones (title, description, due date), and close or reopen milestones.
 - **Review pull requests**: a list that shows checks, conflicts, drafts and the review state of every open pull
   request and the size of all, with quick filters for what is ready to merge, what is broken (failed checks or a conflict) and, signed
   in, what waits for your review; an inbox at Pull requests in the sidebar with the pull requests of all
@@ -80,7 +81,7 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   area (code, issues, pull requests and more), optionally to all repositories, adding and removing their members and
   repositories. Adding someone to a team makes them a member. Members see the members and the teams and open their
   own teams; everyone shows or hides their own membership on their profile. The Owners team cannot be changed or
-  deleted. Owners also manage the organization's webhooks, like those of a repository but without a test delivery,
+  deleted. Owners also manage the organization's labels, available in all its repositories, and its webhooks, like those of a repository but without a test delivery,
   which Forgejo's API only offers for repositories. In the danger zone of the profile, owners rename the organization
   (links with the old name redirect) or delete it, after typing its name; Forgejo deletes only an organization without
   repositories and packages.

@@ -13,7 +13,7 @@ import { FILES } from "./seed-files.ts";
  * "/" "/acme" "/acme/showcase" "/acme/showcase/tree/main/src" "/acme/showcase/blob/main/src/main.ts"
  * "/acme/showcase/commits/main" "/acme/showcase/commit/0000000" "/acme/showcase/releases" "/acme/showcase/branches"
  * "/acme/showcase/tree/${splat}" "/acme/showcase/blob/${splat}" (Ref und Pfad im Splat)
- * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/pulls"
+ * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/labels" "/acme/showcase/pulls"
  * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"
  * "/acme/showcase/compare/${splat}" (Basis...Kopf im Splat, "/acme/showcase/compare/main...develop")
  * "/acme/pipelines/actions" "/acme/pipelines/actions/runs/1" "/acme/pipelines/actions/dispatch"; angemeldet "/explore" "/issues" "/pulls" "/notifications"
@@ -22,7 +22,7 @@ import { FILES } from "./seed-files.ts";
  * "/acme/governance/settings/branches" "/acme/governance/settings/tags" "/acme/governance/settings/keys"
  * "/acme/governance/settings/hooks" "/acme/governance/settings/mirrors" "/acme/governance/settings/actions"
  * "/org/workshop/settings" "/org/workshop/settings/members" "/org/workshop/settings/teams"
- * "/org/workshop/settings/teams/reviewers" "/org/workshop/settings/hooks" "/org/workshop/settings/actions"
+ * "/org/workshop/settings/teams/reviewers" "/org/workshop/settings/labels" "/org/workshop/settings/hooks" "/org/workshop/settings/actions"
  * "/user/settings" "/user/settings/emails" "/user/settings/keys" "/user/settings/applications" "/user/settings/blocked"
  * "/user/settings/actions" "/user/settings/agents"
  */

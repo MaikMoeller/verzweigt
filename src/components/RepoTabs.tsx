@@ -68,7 +68,11 @@ function useTabs(repo: Repo) {
   const base = "/$owner/$repo";
   const active: Record<string, boolean> = {
     commits: Boolean(matchRoute({ to: `${base}/commits/$`, fuzzy: true }) || matchRoute({ to: `${base}/commit/$sha` })),
-    issues: Boolean(matchRoute({ to: `${base}/issues`, fuzzy: true }) || matchRoute({ to: `${base}/milestones` })),
+    issues: Boolean(
+      matchRoute({ to: `${base}/issues`, fuzzy: true }) ||
+        matchRoute({ to: `${base}/milestones` }) ||
+        matchRoute({ to: `${base}/labels` }),
+    ),
     pulls: Boolean(matchRoute({ to: `${base}/pulls`, fuzzy: true })),
     releases: Boolean(matchRoute({ to: `${base}/releases`, fuzzy: true })),
     actions: Boolean(matchRoute({ to: `${base}/actions`, fuzzy: true })),

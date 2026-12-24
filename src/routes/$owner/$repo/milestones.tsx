@@ -1,15 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
-import { CalendarClock, Milestone as MilestoneIcon } from "lucide-react";
+import { createFileRoute, Link, Navigate, stripSearchParams } from "@tanstack/react-router";
+import { Milestone as MilestoneIcon, Plus } from "lucide-react";
+import { useState } from "react";
 import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
+import { MilestoneForm } from "~/components/milestones/MilestoneForm.tsx";
+import { MilestoneRow } from "~/components/milestones/MilestoneRow.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
-import { RelativeTime } from "~/components/RelativeTime.tsx";
+import { Button } from "~/components/ui/button.tsx";
 import { segmentClass } from "~/components/ui/segmented.ts";
 import { pageTitle } from "~/lib/title.ts";
-import type { Milestone } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { milestonesQuery } from "~/queries/index.ts";
+import { milestonesQuery, repoQuery } from "~/queries/index.ts";
 
 const searchSchema = z.object({
   state: z.enum(["open", "closed"]).default("open").catch("open"),
@@ -25,10 +27,22 @@ export const Route = createFileRoute("/$owner/$repo/milestones")({
   component: MilestonesPage,
 });
 
+/** Meilensteine des Repos; wer schreiben darf, legt sie an, bearbeitet, schließt und löscht sie */
 function MilestonesPage() {
   const params = Route.useParams();
   const search = Route.useSearch();
-  const { data } = useSuspenseQuery(milestonesQuery({ ...params, ...search }));
+  const { data: repo } = useSuspenseQuery(repoQuery(params));
+  const { data, isFetching } = useSuspenseQuery(milestonesQuery({ ...params, ...search }));
+  // 0 legt einen neuen an, sonst die ID des Meilensteins, der gerade bearbeitet wird
+  const [editing, setEditing] = useState<number | null>(null);
+  const canWrite = repo.canPush && !repo.archived;
+  // Nur das eigene Formular: Während des Speicherns kann schon ein anderes offen sein
+  const close = (id: number) => setEditing((current) => (current === id ? null : current));
+  // Der letzte Meilenstein der Seite ist geschlossen oder gelöscht: zur letzten Seite, die noch welche hat. Nicht mit
+  // altem Stand aus dem Zwischenspeicher, die Seite kann inzwischen wieder welche haben.
+  const lastPage = Math.max(1, Math.ceil(data.total / data.limit));
+  if (!isFetching && search.page > lastPage)
+    return <Navigate to="/$owner/$repo/milestones" params={params} search={{ ...search, page: lastPage }} replace />;
   const stateLink = (state: "open" | "closed") => (
     <Link
       to="/$owner/$repo/milestones"
@@ -42,19 +56,43 @@ function MilestonesPage() {
   );
   return (
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
-      <h2 className="text-lg font-semibold">{m.milestones_title()}</h2>
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-semibold">{m.milestones_title()}</h2>
+        {canWrite && editing !== 0 ? (
+          <Button size="sm" className="ml-auto" onClick={() => setEditing(0)}>
+            <Plus aria-hidden="true" />
+            {m.milestone_new()}
+          </Button>
+        ) : null}
+      </div>
       <section className="overflow-hidden rounded-xl border border-border bg-surface">
         <nav aria-label={m.milestones_title()} className="flex gap-2 border-b border-border px-3 py-2.5">
           {stateLink("open")}
           {stateLink("closed")}
         </nav>
+        {editing === 0 ? (
+          <div className="border-b border-border">
+            <MilestoneForm repoKey={params} milestone={null} onClose={() => close(0)} />
+          </div>
+        ) : null}
         {data.items.length === 0 ? (
           <EmptyState icon={<MilestoneIcon aria-hidden="true" />} title={m.milestones_empty()} />
         ) : (
           <ul className="divide-y divide-border-subtle">
-            {data.items.map((milestone) => (
-              <MilestoneRow key={milestone.id} owner={params.owner} repo={params.repo} milestone={milestone} />
-            ))}
+            {data.items.map((milestone) =>
+              canWrite && editing === milestone.id ? (
+                <li key={milestone.id}>
+                  <MilestoneForm repoKey={params} milestone={milestone} onClose={() => close(milestone.id)} />
+                </li>
+              ) : (
+                <MilestoneRow
+                  key={milestone.id}
+                  repoKey={params}
+                  milestone={milestone}
+                  onEdit={canWrite ? () => setEditing(milestone.id) : undefined}
+                />
+              ),
+            )}
           </ul>
         )}
       </section>
@@ -65,51 +103,5 @@ function MilestonesPage() {
         link={(page) => ({ to: "/$owner/$repo/milestones", params, search: { ...search, page } })}
       />
     </div>
-  );
-}
-
-function MilestoneRow({ owner, repo, milestone }: { owner: string; repo: string; milestone: Milestone }) {
-  const total = milestone.openIssues + milestone.closedIssues;
-  const percent = total ? Math.round((milestone.closedIssues / total) * 100) : 0;
-  return (
-    <li className="flex flex-col gap-2 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-6">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <Link
-          to="/$owner/$repo/issues"
-          params={{ owner, repo }}
-          search={{ milestone: milestone.title, state: "open", q: "", label: "", page: 1 }}
-          className="truncate font-medium hover:underline"
-        >
-          {milestone.title}
-        </Link>
-        {milestone.description ? <p className="line-clamp-2 text-muted-foreground">{milestone.description}</p> : null}
-        <p className="flex flex-wrap items-center gap-x-3 text-xs text-muted-foreground">
-          {milestone.state === "closed" && milestone.closedAt ? (
-            <span>
-              {m.milestone_closed()} <RelativeTime iso={milestone.closedAt} />
-            </span>
-          ) : milestone.dueOn ? (
-            <span className="flex items-center gap-1">
-              <CalendarClock aria-hidden="true" className="size-3.5" />
-              {m.milestone_due()} <RelativeTime iso={milestone.dueOn} />
-            </span>
-          ) : null}
-          <span>{m.milestone_counts({ open: milestone.openIssues, closed: milestone.closedIssues })}</span>
-        </p>
-      </div>
-      <div className="flex items-center gap-2 sm:w-56">
-        <div
-          role="progressbar"
-          aria-label={m.milestone_progress({ title: milestone.title })}
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
-        >
-          <div className="h-full rounded-full bg-added-foreground" style={{ width: `${percent}%` }} />
-        </div>
-        <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">{percent}%</span>
-      </div>
-    </li>
   );
 }

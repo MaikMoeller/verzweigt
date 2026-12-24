@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
-import { Milestone as MilestoneIcon, Plus } from "lucide-react";
+import { Milestone as MilestoneIcon, Plus, Tag } from "lucide-react";
 import { activeFilters } from "~/components/IssueBits.tsx";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
 import { buttonVariants } from "~/components/ui/button.tsx";
@@ -38,6 +38,10 @@ function IssuesPage() {
         >
           <MilestoneIcon aria-hidden="true" />
           {m.milestones_title()}
+        </Link>
+        <Link to="/$owner/$repo/labels" params={params} className={buttonVariants({ variant: "outline", size: "sm" })}>
+          <Tag aria-hidden="true" />
+          {m.labels_title()}
         </Link>
         <span className="flex-1" />
         {viewer && !repo.archived ? (

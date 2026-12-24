@@ -82,6 +82,13 @@ export const ORG_SETTINGS_SECTIONS = [
   { key: "members", to: "/org/$org/settings/members", label: m.org_members, icon: UserRound },
   { key: "teams", to: "/org/$org/settings/teams", label: m.settings_teams, icon: Users },
   {
+    key: "labels",
+    to: "/org/$org/settings/labels",
+    label: m.labels_title,
+    icon: Tag,
+    ownerOnly: true,
+  },
+  {
     key: "hooks",
     to: "/org/$org/settings/hooks",
     label: m.settings_hooks,

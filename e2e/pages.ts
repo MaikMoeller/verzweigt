@@ -30,6 +30,7 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "issues-closed", path: "/acme/showcase/issues?state=closed" },
     { name: "issue", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
     { name: "milestones", path: "/acme/showcase/milestones" },
+    { name: "labels", path: "/acme/showcase/labels" },
     { name: "pulls", path: "/acme/showcase/pulls" },
     // Pull Requests in allen Zuständen (e2e/seed-queue.ts), mit Schnellfilter
     { name: "pulls-states", path: "/acme/review-queue/pulls" },
@@ -68,6 +69,9 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "release-new", path: "/acme/showcase/releases/new" },
     { name: "private-repo", path: "/acme/secret" },
     { name: "issue-triage", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
+    // Mit Schreibrecht: Knöpfe je Zeile; geändert wird nur in e2e/labels.spec.ts, in eigenen Repos
+    { name: "milestones-signed-in", path: "/acme/showcase/milestones" },
+    { name: "labels-signed-in", path: "/acme/showcase/labels" },
     { name: "issue-new", path: "/acme/showcase/issues/new" },
     { name: "pulls-waiting", path: "/acme/review-queue/pulls?filter=waiting" },
     { name: "pull-signed-in", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
@@ -96,6 +100,7 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "org-settings-teams", path: "/org/workshop/settings/teams" },
     { name: "org-settings-team", path: "/org/workshop/settings/teams/reviewers" },
     { name: "org-settings-actions", path: "/org/workshop/settings/actions" },
+    { name: "org-settings-labels", path: "/org/workshop/settings/labels" },
     { name: "org-settings-hooks", path: "/org/workshop/settings/hooks" },
     // Konto von alice: nur lesend, Änderungen prüft e2e/settings-account.spec.ts mit eigenen Personen
     { name: "user-settings-profile", path: "/user/settings" },

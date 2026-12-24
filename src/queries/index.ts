@@ -3,6 +3,7 @@ import { accountKey } from "~/lib/account.ts";
 import { isDone, type RunStatus } from "~/lib/action-types.ts";
 import { type ActionsScope, actionsScopeKey } from "~/lib/actions-settings.ts";
 import type { InboxGroup } from "~/lib/inbox.ts";
+import { type LabelScope, labelScopeKey } from "~/lib/labels.ts";
 import { orgKey } from "~/lib/org.ts";
 import { pullRefresh, type Unmergeable } from "~/lib/pull-refresh.ts";
 import { type HookScope, hookScopeKey } from "~/lib/webhooks.ts";
@@ -19,6 +20,7 @@ import { getFilePatch } from "~/server/fns/diff.ts";
 import { getBlob, getFileIndex, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
 import { listInbox } from "~/server/fns/inbox.ts";
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
+import { getLabelCounts, listLabels } from "~/server/fns/labels.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
 import { getOrgMembers, getOrgProfile, getOrgRole, getOrgTeam, getOrgTeams } from "~/server/fns/org.ts";
@@ -231,6 +233,17 @@ export const milestonesQuery = ({ owner, repo, state, page }: RepoKey & { state:
   queryOptions({
     queryKey: ["milestones", owner, repo, state, page],
     queryFn: () => listMilestones({ data: { owner, repo, state, page } }),
+  });
+
+/** Labels eines Repos oder einer Organisation zum Verwalten, alle auf einmal */
+export const labelsQuery = (scope: LabelScope) =>
+  queryOptions({ queryKey: labelScopeKey(scope), queryFn: () => listLabels({ data: { scope } }) });
+
+/** Offene Issues je Label; unter „issues“, damit sie nach jeder Änderung an einem Issue neu lädt */
+export const labelCountsQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["issues", owner, repo, "label-counts"],
+    queryFn: () => getLabelCounts({ data: { owner, repo } }),
   });
 
 type MyIssueFilters = {

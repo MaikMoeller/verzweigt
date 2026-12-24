@@ -133,6 +133,22 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   `routers/api/v1/repo/issue_comment.go`); sie löscht `deleteReviewComment` über
   `DELETE …/pulls/{index}/reviews/{id}/comments/{comment}`.
 
+### Labels und Meilensteine
+
+- **Labels** verwaltet eine Komponente (`src/components/labels/`) für Repo (`/{owner}/{repo}/labels`) und Organisation
+  (`/org/{org}/settings/labels`, nur Owner); Server-Funktionen in `src/server/fns/labels.ts`, die Pfade unterscheidet
+  `labelsBase`. Bearbeiten schickt immer alle Felder: Fehlt `is_archived`, holt Forgejo das Label aus dem Archiv.
+- **Auswahl am Issue:** Labels des Repos und seiner Organisation, archivierte nur, solange sie am Issue sind
+  (`pickableLabels`).
+- **Zahl der offenen Issues je Label:** Am Label nennt die API keine. `loadLabelCounts` liest nach dem Laden der Seite
+  die offenen Issues und zählt; bei mehr als 500 offenen entfällt die Zahl.
+- **Rechte:** Die Knöpfe zeigt das Schreibrecht am Repo (`canPush`), Forgejo prüft das auf Issues und Pull Requests.
+  Die API nennt nur `admin`, `push` und `pull`; wer in einer Organisation nur Issues schreiben darf, sieht die Knöpfe
+  nicht, wer nur Code schreiben darf, bekommt eine Meldung.
+- **Meilensteine** (`src/components/milestones/`, `src/server/fns/milestones.ts`): Eine Fälligkeit entfernt nur der
+  31.12.9999, ein leeres `due_on` übergeht die API. Eine unveränderte Fälligkeit geht nicht mit.
+- Danach laden auch Listen und Seiten der Issues und Pull Requests neu (`issueKeys`), sie zeigen Namen und Farben.
+
 ### Pull Requests
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert

@@ -1,9 +1,12 @@
+import type { ManagedLabel } from "../lib/labels.ts";
 import type { IssuePage } from "../lib/types.ts";
 import { currentSession } from "./auth/session.ts";
 import { unwrap } from "./fns/shared.ts";
 import { call, forgejo } from "./forgejo/client.ts";
 import type { components } from "./forgejo/schema.gen.ts";
-import { toIssue, toLabel, toMilestone, toTimeline } from "./issues.ts";
+import { toIssue, toMilestone, toTimeline } from "./issues.ts";
+import { loadLabels } from "./label-list.ts";
+import { pickableLabels } from "./labels.ts";
 import { renderMarkdown } from "./markdown.ts";
 import { renderItems } from "./render-timeline.ts";
 
@@ -11,6 +14,12 @@ import { renderItems } from "./render-timeline.ts";
 const TIMELINE_LIMIT = 200;
 
 type RepoResponse = components["schemas"]["Repository"];
+
+/** Gehört das Repo einer Person, antwortet Forgejo für die Organisation mit 404 und es bleiben die Labels des Repos */
+async function loadRepoAndOrgLabels(owner: string, repo: string): Promise<ManagedLabel[]> {
+  const lists = await Promise.all([loadLabels({ kind: "repo", owner, repo }), loadLabels({ kind: "org", org: owner })]);
+  return lists.flatMap((list) => (list.ok ? list.data : []));
+}
 
 /**
  * Was Issue und Pull Request gemeinsam haben: Text, Timeline, Rechte und die Auswahl für die Seitenleiste. Pull
@@ -39,9 +48,7 @@ export async function loadIssuePage(
   const archived = apiRepo.archived ?? false;
   const canTriage = (apiRepo.permissions?.push ?? false) && !archived;
   const [labels, milestones, body, timeline] = await Promise.all([
-    canTriage
-      ? call(() => forgejo().GET("/repos/{owner}/{repo}/labels", { params: { path, query: { limit: 100 } } }))
-      : Promise.resolve(null),
+    canTriage ? loadRepoAndOrgLabels(owner, repo) : [],
     canTriage
       ? call(() =>
           forgejo().GET("/repos/{owner}/{repo}/milestones", {
@@ -56,7 +63,10 @@ export async function loadIssuePage(
   const page: IssuePage = {
     issue,
     timeline,
-    labels: labels?.ok ? labels.data.map(toLabel) : [],
+    labels: pickableLabels(
+      labels,
+      issue.labels.map((label) => label.id),
+    ),
     milestones: milestones?.ok ? milestones.data.map(toMilestone) : [],
     archived,
     canTriage,
