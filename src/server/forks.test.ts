@@ -30,6 +30,8 @@ describe("syncFailure", () => {
     [401, "forbidden"],
     [403, "forbidden"],
     [404, "not_found"],
+    // Umbenanntes Repo: RedirectToRepo in services/context/repo.go
+    [301, "not_found"],
     [423, "archived"],
     [500, "unknown"],
   ])("%i ist %s", (status, reason) => {

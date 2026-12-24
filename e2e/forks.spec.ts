@@ -233,6 +233,27 @@ test("Eigene Commits, neue der Quelle nur in einem anderen Branch des Forks: Hin
   }
 });
 
+test("Repo umbenannt: Fork unter dem alten Namen meldet keinen falschen Erfolg", async ({ page }) => {
+  const w = await world("renamed");
+  try {
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.owner}/source/forks`);
+    await page.getByRole("button", { name: "New fork" }).click();
+    await expect(form(page).getByRole("combobox")).toHaveValue(w.forker);
+    // Umbenannt, während das Formular offen ist
+    await admin("PATCH", w.source, { name: "renamed" });
+    await form(page).getByRole("button", { name: "Create fork" }).click();
+    await expect(form(page).getByRole("alert")).toHaveText("The repository or the organization no longer exists.");
+    // Neu geladen unter dem alten Namen: Das Formular nimmt den neuen
+    await page.reload();
+    await page.getByRole("button", { name: "New fork" }).click();
+    await form(page).getByRole("button", { name: "Create fork" }).click();
+    await expect(page).toHaveURL(`/${w.forker}/renamed`);
+    await expect(page.getByText("Forked from")).toContainText(`${w.owner}/renamed`);
+  } finally {
+    await destroy(w);
+  }
+});
+
 test("Sitzung abgelaufen: Das Formular nennt den Grund", async ({ page }) => {
   const w = await world("expired");
   try {
