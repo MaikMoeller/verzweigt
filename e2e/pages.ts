@@ -2,6 +2,7 @@ import { bigDiffSha, contextSha, sourcesSha } from "./data.ts";
 import { ISSUES } from "./seed-issues.ts";
 import { LARGE } from "./seed-large.ts";
 import { PULLS } from "./seed-pulls.ts";
+import { BUG_TEMPLATE } from "./seed-templates.ts";
 
 /** Alle Seiten ohne Anmeldung mit Testdaten; dieselbe Liste prüft axe (accessibility.spec.ts) */
 export async function allPages(): Promise<{ name: string; path: string }[]> {
@@ -73,6 +74,9 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "milestones-signed-in", path: "/acme/showcase/milestones" },
     { name: "labels-signed-in", path: "/acme/showcase/labels" },
     { name: "issue-new", path: "/acme/showcase/issues/new" },
+    // Vorlagen aus e2e/templates; angelegt wird nur in e2e/templates.spec.ts, in eigenen Repos
+    { name: "issue-templates", path: "/acme/review-queue/issues/new" },
+    { name: "issue-template", path: `/acme/review-queue/issues/new?template=${encodeURIComponent(BUG_TEMPLATE)}` },
     { name: "pulls-waiting", path: "/acme/review-queue/pulls?filter=waiting" },
     { name: "pull-signed-in", path: `/acme/showcase/pulls/${PULLS.greeting.number}` },
     // Mit Formular „Pull Request erstellen“; angelegt wird nur in e2e/compare.spec.ts, in eigenen Repos

@@ -1,82 +1,73 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useId, useState } from "react";
-import { useDraftGuard } from "~/components/issue/use-draft-guard.ts";
-import { invalidateIssueLists } from "~/components/issue/use-issue-action.ts";
-import { MarkdownEditor } from "~/components/MarkdownEditor.tsx";
-import { mutationErrorText } from "~/components/mutation-error.ts";
-import { Button } from "~/components/ui/button.tsx";
-import { Input } from "~/components/ui/input.tsx";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { z } from "zod";
+import { NewIssueForm } from "~/components/issue/NewIssueForm.tsx";
+import { BLANK, TemplateChooser } from "~/components/issue/TemplateChooser.tsx";
+import type { TemplateChoice } from "~/lib/issue-templates.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
-import { viewerQuery } from "~/queries/index.ts";
+import { issueTemplateQuery, issueTemplatesQuery } from "~/queries/issue-templates.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
-import { createIssue } from "~/server/fns/issue-actions.ts";
+
+/** Pfad der Vorlage wie in Forgejo (`/issues/new?template=…`) oder `blank`; ohne steht hier die Auswahl */
+const searchSchema = z.object({ template: z.string().min(1).max(500).optional().catch(undefined) });
+
+/** Ob es etwas auszuwählen gibt; ohne Vorlagen und Links geht es gleich zum leeren Formular */
+const hasChoice = (choice: TemplateChoice) => choice.templates.length + choice.links.length > 0;
+
+/** Vorlage, die das Formular füllt; ohne Vorlage null, `undefined` heißt: erst auswählen */
+function chosenFile(template: string | undefined, choice: TemplateChoice): string | null | undefined {
+  if (!hasChoice(choice)) return null;
+  if (template === BLANK) return choice.blank ? null : undefined;
+  return template;
+}
 
 export const Route = createFileRoute("/$owner/$repo/issues/new")({
+  validateSearch: searchSchema,
   // Nur angemeldet; sonst zur Anmeldung und danach wieder hierher
   beforeLoad: ({ context, location }) => requireViewer(context.queryClient, location.href),
+  loaderDeps: ({ search }) => search,
+  loader: async ({ context, params, deps }) => {
+    const choice = await context.queryClient.ensureQueryData(issueTemplatesQuery(params));
+    const file = chosenFile(deps.template, choice);
+    if (file) await context.queryClient.ensureQueryData(issueTemplateQuery({ ...params, file }));
+  },
   head: ({ params }) => pageTitle(m.issue_new(), `${params.owner}/${params.repo}`),
   component: NewIssuePage,
 });
 
 function NewIssuePage() {
   const params = Route.useParams();
-  const navigate = useNavigate();
-  const client = useQueryClient();
-  useSuspenseQuery(viewerQuery());
-  const titleId = useId();
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
-  const guard = useDraftGuard(title.trim() !== "" || body.trim() !== "");
-  const create = useMutation({
-    mutationFn: () => createIssue({ data: { ...params, title, body } }),
-    onSuccess: async ({ number }) => {
-      guard.release();
-      await invalidateIssueLists(client, params.owner, params.repo);
-      return navigate({ to: "/$owner/$repo/issues/$number", params: { ...params, number: String(number) } });
-    },
-  });
-  const submit = (event?: FormEvent) => {
-    event?.preventDefault();
-    if (title.trim() && !create.isPending) create.mutate();
-  };
+  const { template } = Route.useSearch();
+  const { data: choice } = useSuspenseQuery(issueTemplatesQuery(params));
+  const file = chosenFile(template, choice);
   return (
     <div className="flex max-w-4xl flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
-      <h2 className="text-lg font-semibold">{m.issue_new()}</h2>
-      <form onSubmit={submit} className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={titleId} className="font-medium">
-            {m.issue_title_label()}
-          </label>
-          <Input
-            id={titleId}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            required
-            maxLength={255}
-            autoFocus
-          />
-        </div>
-        <MarkdownEditor
-          {...params}
-          value={body}
-          onChange={setBody}
-          label={m.issue_body_label()}
-          placeholder={m.issue_body_placeholder()}
-          onSubmitShortcut={submit}
-        />
-        {create.isError ? (
-          <p role="alert" className="text-deleted-foreground">
-            {mutationErrorText(create.error)}
-          </p>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 className="text-lg font-semibold">{m.issue_new()}</h2>
+        {file !== undefined && hasChoice(choice) ? (
+          <Link
+            to="/$owner/$repo/issues/new"
+            params={params}
+            search={{}}
+            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+          >
+            {m.issue_template_change()}
+          </Link>
         ) : null}
-        <div className="flex justify-end">
-          <Button type="submit" disabled={!title.trim() || create.isPending}>
-            {m.issue_create()}
-          </Button>
-        </div>
-      </form>
+      </div>
+      {file === undefined ? (
+        <TemplateChooser {...params} choice={choice} />
+      ) : file === null ? (
+        <NewIssueForm key={`${params.owner}/${params.repo}`} {...params} />
+      ) : (
+        <FromTemplate key={`${params.owner}/${params.repo}/${file}`} {...params} file={file} />
+      )}
     </div>
   );
+}
+
+function FromTemplate({ owner, repo, file }: { owner: string; repo: string; file: string }) {
+  const { data: template } = useSuspenseQuery(issueTemplateQuery({ owner, repo, file }));
+  return <NewIssueForm owner={owner} repo={repo} template={template} />;
 }

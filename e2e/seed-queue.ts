@@ -6,6 +6,7 @@
 import type { Forgejo } from "./forgejo.ts";
 import { type Api, client, SEED } from "./seed.ts";
 import { writeFile } from "./seed-pulls.ts";
+import { seedTemplates } from "./seed-templates.ts";
 
 export const QUEUE = {
   repo: "review-queue",
@@ -120,6 +121,8 @@ export async function seedQueue(forgejo: Forgejo): Promise<void> {
     content: "# review-queue\n\nPull requests in every state.\n",
     message: "Describe the repository",
   });
+  // Vor den Branches, damit kein Pull Request dahinter zurückliegt
+  await seedTemplates(admin, repoPath());
   await admin("POST", `${repoPath()}/pulls`, { title: QUEUE.conflict, head: "docs/readme", base: "main" });
 
   for (const spec of SPECS) await waitUntilChecked(admin, await openPull(admin, alice, spec));

@@ -21,3 +21,9 @@ export async function loadLabels(scope: LabelScope, page = 1, seen = 0): Promise
   const rest = await loadLabels(scope, page + 1, count);
   return rest.ok ? { ok: true, data: [...labels, ...rest.data] } : rest;
 }
+
+/** Gehört das Repo einer Person, antwortet Forgejo für die Organisation mit 404 und es bleiben die Labels des Repos */
+export async function loadRepoAndOrgLabels(owner: string, repo: string): Promise<ManagedLabel[]> {
+  const lists = await Promise.all([loadLabels({ kind: "repo", owner, repo }), loadLabels({ kind: "org", org: owner })]);
+  return lists.flatMap((list) => (list.ok ? list.data : []));
+}

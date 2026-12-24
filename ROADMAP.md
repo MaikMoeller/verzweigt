@@ -23,12 +23,13 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 
 ## Phase 2: Login und Issues
 
-Umgesetzt; Anhänge hochladen und Vorlagen gehen im Forgejo-UI.
+Umgesetzt; Anhänge hochladen geht im Forgejo-UI.
 
 - Anmelden mit OAuth2 über Forgejo, Sitzung im verschlüsselten Cookie
 - Private Repos
-- Issues lesen, anlegen und kommentieren, Zuständige und Frist, sperren und anpinnen, Abhängigkeiten, Labels und
-  Meilensteine; beide auch anlegen, bearbeiten und löschen, Labels auch an der Organisation (Phase 7, Punkt 7)
+- Issues lesen, anlegen (auch mit Vorlagen) und kommentieren, Zuständige und Frist, sperren und anpinnen,
+  Abhängigkeiten, Labels und Meilensteine; beide auch anlegen, bearbeiten und löschen, Labels auch an der Organisation
+  (Phase 7, Punkt 7)
 - Reaktionen an Issues, Pull Requests und Kommentaren, Kommentare löschen, auch Zeilenkommentare (Phase 7, Punkt 3);
   Reaktionen lädt die Seite für die letzten 50 Kommentare, an Zeilenkommentaren zeigt sie keine
 - Benachrichtigungen
@@ -112,7 +113,7 @@ Verzweigt noch nicht. Nach Nutzen geordnet, je Punkt ein Pull Request.
 5. Actions: Artefakte, Workflow von Hand starten (umgesetzt, siehe Phase 4)
 6. Releases anlegen, bearbeiten und löschen, mit Anhängen (umgesetzt, siehe Phase 1 und Grenzen der API)
 7. Labels und Meilensteine verwalten, im Repo und in der Organisation (umgesetzt, siehe Phase 2)
-8. Issues: Zuständige, Frist, sperren, anpinnen und Abhängigkeiten (umgesetzt); Anhänge hochladen; Vorlagen
+8. Issues: Zuständige, Frist, sperren, anpinnen, Abhängigkeiten und Vorlagen (umgesetzt); Anhänge hochladen
 9. Dateien im Browser bearbeiten
 10. Forks und „Fork synchronisieren“, Liste der eigenen Sterne, Benachrichtigungen eines Repos als gelesen markieren
 11. Administration der Instanz: Nutzer, Organisationen, Cron-Aufgaben, Runner, Quota (nur für Admins)

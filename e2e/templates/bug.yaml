@@ -1,0 +1,45 @@
+name: Bug report
+about: Something is broken
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Thanks for **reporting**!"
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: "See `--version`"
+      value: v1
+    validations:
+      required: true
+      regex: "v[0-9]+"
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      render: shell
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options: [Linux, macOS]
+    validations:
+      required: true
+  - type: dropdown
+    id: browsers
+    attributes:
+      label: Browsers
+      multiple: true
+      options: [Firefox, Chrome]
+    validations:
+      required: true
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before you send
+      options:
+        - label: I searched the existing issues
+          required: true
+        - label: I can help, see the [guide](https://example.org/guide)

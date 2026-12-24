@@ -31,6 +31,7 @@ export const createIssue = createServerFn({ method: "POST" })
       body,
       labels: z.array(z.number().int()).max(50).default([]),
       milestone: z.number().int().min(1).optional(),
+      ref: z.string().max(255).optional(),
     }),
   )
   .handler(async ({ data }): Promise<{ number: number }> => {
@@ -38,7 +39,13 @@ export const createIssue = createServerFn({ method: "POST" })
     const result = await call(() =>
       forgejo().POST("/repos/{owner}/{repo}/issues", {
         params: { path: { owner: data.owner, repo: data.repo } },
-        body: { title: data.title, body: data.body, labels: data.labels, milestone: data.milestone },
+        body: {
+          title: data.title,
+          body: data.body,
+          labels: data.labels,
+          milestone: data.milestone,
+          ref: data.ref,
+        },
       }),
     );
     return { number: unwrap(result).number ?? 0 };

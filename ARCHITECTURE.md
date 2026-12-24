@@ -179,6 +179,18 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   Status mit anderer Meldung kommt bei gemergten Pull Requests. Mergen lehnt es mit 405 ohne Grund ab, deshalb nennt
   das Merge-Feld offene Blocker vorher und bei solchen ohne Leserecht, dass es scheitern kann.
 
+### Vorlagen für Issues
+
+- **Laden** (`src/server/issue-templates.ts`): `GET …/issue_templates` liest sie aus dem Standard-Branch und lässt
+  ungültige weg, `GET …/issue_config` nennt Links nach außen und ob es ohne Vorlage geht. Gibt es etwas auszuwählen,
+  zeigt `/issues/new` zuerst die Auswahl; `?template=` ist der Pfad wie in Forgejo, `blank` heißt ohne Vorlage.
+- **Formulare**: Die API kennt nur den fertigen Text. Das Markdown baut deshalb `toMarkdown`
+  (`src/lib/issue-templates.ts`) genau so, wie es Forgejos Web-UI macht. Pflichtfelder prüft Forgejo nur im Browser,
+  Verzweigt auch (`fieldProblem`).
+- **Labels** der Vorlage gehen immer mit, ohne Recht übergeht die API sie. Zeigen kann sie das Formular nur mit
+  Schreibrecht: Ein Recht nur auf Issues, etwa aus einem Team, nennt die API nicht.
+- Eine einzelne Standardvorlage (`.forgejo/issue_template.md` ohne Ordner) liefert die API nicht.
+
 ### Pull Requests
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert
