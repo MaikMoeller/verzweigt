@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
+import { useLocation } from "@tanstack/react-router";
 import { CircleAlert, CircleCheck, CircleDot, CircleX, Clock, ExternalLink, GitMerge } from "lucide-react";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { cn } from "~/lib/cn.ts";
 import { reviewVerdict } from "~/lib/reviews.ts";
 import type { Check, CheckState, MergeStyle, PullPage, Review } from "~/lib/types.ts";
@@ -12,6 +13,7 @@ import { OpenInForgejo } from "../OpenInForgejo.tsx";
 import { Button } from "../ui/button.tsx";
 import { AutoMergeRow } from "./AutoMergeRow.tsx";
 import { CHECK_ICON, CHECK_SUMMARY } from "./CheckBits.tsx";
+import { MERGE_ANCHOR } from "./MergeStatus.tsx";
 import { PanelRow as Row } from "./PanelRow.tsx";
 import { UpdateBranchRow } from "./UpdateBranchRow.tsx";
 import { usePullRefresh } from "./use-pull-refresh.ts";
@@ -96,11 +98,20 @@ function Reviews({ reviews }: { reviews: Review[] }) {
  */
 export function MergePanel({ owner, repo, page }: { owner: string; repo: string; page: PullPage }) {
   const { issue: pull, checks } = page;
+  const panel = useRef<HTMLElement>(null);
+  const targeted = useLocation({ select: (location) => location.hash === MERGE_ANCHOR });
+  // Vom Link im Kopf eines anderen Tabs: Der Router scrollt nur, Tastatur und Screenreader sollen mit
+  useEffect(() => {
+    if (targeted) panel.current?.focus();
+  }, [targeted]);
   if (pull.merged) return null;
   return (
     <section
+      ref={panel}
+      id={MERGE_ANCHOR}
+      tabIndex={-1}
       aria-label={m.merge_panel_label()}
-      className="divide-y divide-border-subtle overflow-hidden rounded-xl border border-border bg-surface"
+      className="scroll-mt-20 divide-y divide-border-subtle overflow-hidden rounded-xl border border-border bg-surface"
     >
       {checks.state ? <Checks state={checks.state} items={checks.items} /> : null}
       {pull.state === "open" ? <Reviews reviews={page.reviews} /> : null}

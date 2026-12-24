@@ -62,8 +62,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   help); open a pull request from a comparison of two branches (its commits and changed files) and edit its title
   and description; conversation with reviews and checks, commits, files with comments on lines and replies;
   submit a review that comments, approves or requests changes, or approve with one click from the header; request
-  reviews and withdraw requests; merge in the styles the repository allows, right away or automatically once the
-  checks pass (auto-merge, which you can cancel), and delete the branch afterwards; update a branch that is behind its target by merge or, where the repository allows it, rebase.
+  reviews and withdraw requests; see checks, reviews and conflicts at the top of every tab; merge in the styles the
+  repository allows, right away or automatically once the checks pass (auto-merge, which you can cancel), and delete the branch afterwards; update a branch that is behind its target by merge or, where the repository allows it, rebase.
 - **Watch Forgejo Actions**: workflow runs filtered by workflow and status, jobs with their steps and logs that update
   while a run is in progress; re-run a run or a single job, or cancel it. Run a workflow that has `workflow_dispatch`
   by hand, on a branch you pick and with its inputs (text, number, switch, choice). Download a run's artifacts as ZIP

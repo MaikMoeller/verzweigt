@@ -47,6 +47,38 @@ test.describe("ohne Anmeldung", () => {
     await expect(page.getByRole("button", { name: /Waiting for me/ })).toHaveCount(0);
   });
 
+  test("der Kopf nennt den Stand auf jedem Tab und führt zum Merge-Panel", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    const status = page.getByRole("list", { name: "Status", exact: true });
+    const panel = page.getByRole("region", { name: "Merge" });
+    await page.goto(QUEUE_PULLS);
+    await page.getByRole("link", { name: QUEUE.failing, exact: true }).click();
+    await expect(status.getByText("Checks failed")).toBeVisible();
+    const jump = page.getByRole("link", { name: "Go to merge" });
+    await expect(jump).not.toHaveAttribute("aria-current");
+    // Auch beim zweiten Klick, wenn die Adresse schon auf das Panel zeigt
+    for (const _ of [1, 2]) {
+      await jump.click();
+      await expect(panel).toBeFocused();
+      await expect(panel).toBeInViewport();
+      await jump.focus();
+    }
+    await page.getByRole("link", { name: /^Files changed/ }).click();
+    await expect(jump).not.toHaveAttribute("aria-current");
+    await expect(page.locator("nav a[aria-current=page]")).toHaveText([/^Pull requests/, /^Files changed/]);
+    await expect(status.getByText("Checks failed")).toBeVisible();
+    await page.getByRole("link", { name: "Go to merge" }).click();
+    await expect(page).toHaveURL(/\/pulls\/\d+#merge$/);
+    await expect(panel).toBeFocused();
+    await expect(panel).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+    await page.goto(`/${SEED.org}/${SEED.repo}/pulls?state=closed&q=${encodeURIComponent(PULLS.merged.title)}`);
+    await page.getByRole("link", { name: PULLS.merged.title, exact: true }).click();
+    await expect(page.getByRole("heading", { name: PULLS.merged.title })).toBeVisible();
+    await expect(status).toHaveCount(0);
+  });
+
   test("„bereit“ und „kaputt“ filtern die Seite und stehen in der Adresse", async ({ page }) => {
     await page.goto(QUEUE_PULLS);
     await expect(page.getByText("Quick filters only look at the pull requests on this page.")).toBeVisible();

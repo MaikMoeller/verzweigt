@@ -42,6 +42,8 @@ export function PullTabs({ owner, repo, pull }: { owner: string; repo: string; p
             key={tab.key}
             to={tab.to}
             params={params}
+            // Sonst markiert der Router „Unterhaltung“ auch auf den anderen Tabs als aktuell
+            activeOptions={{ exact: true }}
             aria-current={active ? "page" : undefined}
             className={cn(
               TAB,

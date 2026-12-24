@@ -76,6 +76,8 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   geplanter Auto-Merge im Akzent, Branch hinter dem Ziel, ob und wie sich mergen lässt), Symbol in der Farbe des
   Zustands. Mergen fragt mit einem zweiten Klick nach; was sich zurücknehmen lässt (Auto-Merge planen, Branch
   aktualisieren), geht ohne Nachfrage.
+- Kopf eines offenen Pull Requests: Prüfungen, Konflikt und Reviews wie in der Liste (`StatusBits.tsx`) und ob ein
+  Issue blockiert, auf jedem Tab, mit einem Link zum Merge-Panel.
 - Zustände von Actions als Symbol mit Text für Screenreader (`RunStatusIcon`): Erfolg `added`, Fehler `deleted`,
   laufend und blockiert `warning`, wartend, abgebrochen und übersprungen `muted`; nichts dreht sich oder pulsiert,
   auch nicht beim Laufen. Logs in Geist Mono mit Zeilennummern; ANSI-Farben werden zu denselben Tokens, alles andere
