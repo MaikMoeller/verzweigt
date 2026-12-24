@@ -1,5 +1,5 @@
 import type { ForkFailure, ForkSync, SyncFailure } from "../lib/fork-types.ts";
-import { call, forgejo } from "./forgejo/client.ts";
+import { call, forgejo, TIMEOUT_MS } from "./forgejo/client.ts";
 import type { Result } from "./forgejo/errors.ts";
 import { messageOf } from "./merge.ts";
 
@@ -8,10 +8,22 @@ import { messageOf } from "./merge.ts";
 type RepoPath = { owner: string; repo: string };
 
 /**
+ * Für POST-Aufrufe: folgt keiner Weiterleitung. Unter dem alten Namen eines umbenannten Repos antwortet Forgejo mit
+ * einer (RedirectToRepo in services/context/repo.go); fetch macht daraus ein GET, das gelingt, ohne etwas zu ändern.
+ */
+export const postOnce =
+  (timeoutMs = TIMEOUT_MS) =>
+  (request: Request) =>
+    fetch(request, { redirect: "manual", signal: AbortSignal.timeout(timeoutMs) });
+
+const isRedirect = (status: number) => status >= 300 && status < 400;
+
+/**
  * Grund eines abgelehnten Forks, nach CreateFork in routers/api/v1/repo/fork.go: 409 mit drei verschiedenen Texten
  * (ErrForkAlreadyExist in services/repository/fork.go, ErrReachLimitOfRepo und ErrRepoAlreadyExist in
  * models/repo/update.go), 403 ohne Recht, in der Organisation Repos anzulegen (CheckForkDestination in
- * routers/api/v1/permissions), 413 bei erschöpfter Quota, 404 und 422, wenn es Quelle oder Organisation nicht gibt.
+ * routers/api/v1/permissions), 413 bei erschöpfter Quota, 404 und 422, wenn es Quelle oder Organisation nicht gibt,
+ * Weiterleitung nach dem Umbenennen (postOnce).
  */
 export function forkFailure(status: number, body: string): ForkFailure {
   const text = messageOf(body).toLowerCase();
@@ -21,7 +33,7 @@ export function forkFailure(status: number, body: string): ForkFailure {
   }
   if (status === 413) return "quota";
   if (status === 401 || status === 403) return "forbidden";
-  if (status === 404 || status === 422) return "not_found";
+  if (status === 404 || status === 422 || isRedirect(status)) return "not_found";
   return "unknown";
 }
 
@@ -34,7 +46,7 @@ export function syncFailure(status: number): SyncFailure {
   if (status === 400) return "not_possible";
   if (status === 423) return "archived";
   if (status === 401 || status === 403) return "forbidden";
-  return status === 404 ? "not_found" : "unknown";
+  return status === 404 || isRedirect(status) ? "not_found" : "unknown";
 }
 
 /** Ob der Branch Regeln hat, nach denen die Person nicht pushen darf; Forgejo gliche ihn dann nicht ab */

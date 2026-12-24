@@ -6,7 +6,7 @@ import { currentSession } from "../auth/session.ts";
 import { refusable } from "../branches.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { toRepoSummary } from "../forgejo/map.ts";
-import { forkFailure, loadForkSync, loadForkTargets, syncFailure } from "../forks.ts";
+import { forkFailure, loadForkSync, loadForkTargets, postOnce, syncFailure } from "../forks.ts";
 import { slugSchema } from "./settings-actions.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
@@ -62,7 +62,7 @@ export const createFork = createServerFn({ method: "POST" })
         forgejo().POST("/repos/{owner}/{repo}/forks", {
           params: { path: { owner: data.owner, repo: data.repo } },
           body: { name: data.name, ...(own ? {} : { organization: data.target }) },
-          fetch: (request) => fetch(request, { signal: AbortSignal.timeout(FORK_TIMEOUT_MS) }),
+          fetch: postOnce(FORK_TIMEOUT_MS),
         }),
       forkFailure,
     );
@@ -81,5 +81,8 @@ export const syncFork = createServerFn({ method: "POST" })
   .validator(repoSchema)
   .handler(async ({ data }): Promise<SyncResult> => {
     if (!(await currentSession())) return unwrap({ ok: false, error: "forbidden" });
-    return refusable(() => forgejo().POST("/repos/{owner}/{repo}/sync_fork", { params: { path: data } }), syncFailure);
+    return refusable(
+      () => forgejo().POST("/repos/{owner}/{repo}/sync_fork", { params: { path: data }, fetch: postOnce() }),
+      syncFailure,
+    );
   });
