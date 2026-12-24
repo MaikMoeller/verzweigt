@@ -6,6 +6,7 @@ import { allPages, signedInPages } from "./pages.ts";
 import { SEED } from "./seed.ts";
 import { ACTIONS, firstArtifactRun } from "./seed-actions.ts";
 import { FILES } from "./seed-files.ts";
+import { FORKS } from "./seed-forks.ts";
 
 /**
  * Jede Seite läuft durch axe (WCAG 2.1 A und AA), hell und dunkel. checks pages (checks.json) prüft, dass jede Route
@@ -25,7 +26,7 @@ import { FILES } from "./seed-files.ts";
  * "/org/workshop/settings" "/org/workshop/settings/members" "/org/workshop/settings/teams"
  * "/org/workshop/settings/teams/reviewers" "/org/workshop/settings/labels" "/org/workshop/settings/hooks" "/org/workshop/settings/actions"
  * "/user/settings" "/user/settings/emails" "/user/settings/keys" "/user/settings/applications" "/user/settings/blocked"
- * "/user/settings/actions" "/user/settings/agents"
+ * "/user/settings/actions" "/user/settings/agents" "/acme/upstream/forks" "/user/stars"
  */
 
 type AxePage = { name: string; path: string };
@@ -89,6 +90,24 @@ test.describe("Release bearbeiten", () => {
       await page.goto(`/${SEED.org}/${SEED.repo}/releases/${release.id}/edit`);
       await expect(page.getByRole("region", { name: "Assets" })).toBeVisible();
       await page.waitForLoadState("networkidle");
+      expect(await violations(page)).toEqual([]);
+    });
+  }
+});
+
+/** Formular „Neuer Fork“ mit einem ungültigen Namen; angelegt wird nichts */
+test.describe("Fork anlegen", () => {
+  test.use({ storageState: ALICE_STATE });
+  for (const scheme of ["light", "dark"] as const) {
+    test(`axe ${scheme}: Fork anlegen`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.goto(`/${SEED.org}/${FORKS.repo}/forks`);
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("button", { name: "New fork" }).click();
+      const form = page.getByRole("form", { name: "New fork" });
+      await expect(form.getByLabel("Owner")).toBeEnabled();
+      await form.getByLabel("Repository name").fill("not valid");
+      await expect(form.getByLabel("Repository name")).toHaveAttribute("aria-invalid", "true");
       expect(await violations(page)).toEqual([]);
     });
   }

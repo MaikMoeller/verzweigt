@@ -4,11 +4,13 @@
  * (Paginierung), einem großen Diff, einem Mirror, einem leeren und einem privaten Repo; Issues in e2e/seed-issues.ts,
  * Pull Requests in e2e/seed-pulls.ts, Pull Requests in allen Zuständen in e2e/seed-queue.ts, Workflows für Actions in
  * e2e/seed-actions.ts, ein Repo für die Einstellungen in e2e/seed-settings.ts, Webhooks, Mirrors und
- * Actions-Einstellungen in e2e/seed-operations.ts, ein Team der Organisation workshop in e2e/seed-orgs.ts.
+ * Actions-Einstellungen in e2e/seed-operations.ts, ein Team der Organisation workshop in e2e/seed-orgs.ts, zwei Forks
+ * und ein Stern in e2e/seed-forks.ts.
  */
 import type { Forgejo } from "./forgejo.ts";
 import { seedActions } from "./seed-actions.ts";
 import { seedFiles } from "./seed-files.ts";
+import { seedForks } from "./seed-forks.ts";
 import { seedIssues } from "./seed-issues.ts";
 import { seedLarge } from "./seed-large.ts";
 import { seedOperations } from "./seed-operations.ts";
@@ -325,6 +327,24 @@ async function otherRepos(api: Api, forgejo: Forgejo) {
   throw new Error(`Mirror ${forgejo.url}/${SEED.org}/${SEED.mirror} stayed empty`);
 }
 
+/** Die Teile in eigenen Dateien; jeder legt nur an, was fehlt, auch in einem schon geseedeten Forgejo */
+async function seedParts(forgejo: Forgejo, api: Api) {
+  const parts = [
+    seedIssues,
+    seedPulls,
+    seedQueue,
+    seedLarge,
+    seedFiles,
+    seedActions,
+    seedSettings,
+    seedOperations,
+    seedOrgs,
+    seedForks,
+  ];
+  for (const part of parts) await part(forgejo);
+  await longCommit(api);
+}
+
 /** Legt alle Testdaten an; ist die Organisation schon da, nichts (der Container wird wiederverwendet) */
 export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   const api = client(forgejo);
@@ -332,16 +352,7 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
     headers: { Authorization: `token ${forgejo.token}` },
   });
   if (existing.ok) {
-    await seedIssues(forgejo);
-    await seedPulls(forgejo);
-    await seedQueue(forgejo);
-    await seedLarge(forgejo);
-    await seedFiles(forgejo);
-    await seedActions(forgejo);
-    await seedSettings(forgejo);
-    await seedOperations(forgejo);
-    await seedOrgs(forgejo);
-    await longCommit(api);
+    await seedParts(forgejo, api);
     const commits = await api<{ sha: string; commit: { message: string } }[]>(
       "GET",
       `/repos/${SEED.org}/${SEED.repo}/commits?limit=100&stat=false&files=false&verification=false&path=fixtures`,
@@ -354,15 +365,6 @@ export async function seed(forgejo: Forgejo): Promise<{ bigDiffSha: string }> {
   const releaseId = await refsAndReleases(api);
   await attach(forgejo, releaseId);
   await otherRepos(api, forgejo);
-  await seedIssues(forgejo);
-  await seedPulls(forgejo);
-  await seedQueue(forgejo);
-  await seedLarge(forgejo);
-  await seedFiles(forgejo);
-  await seedActions(forgejo);
-  await seedSettings(forgejo);
-  await seedOperations(forgejo);
-  await seedOrgs(forgejo);
-  await longCommit(api);
+  await seedParts(forgejo, api);
   return { bigDiffSha };
 }
