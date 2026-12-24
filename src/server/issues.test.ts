@@ -24,6 +24,11 @@ describe("toIssue", () => {
     expect(toIssue({ number: 1, due_date: "2027-01-05T23:59:59Z" }).dueOn).toBe("2027-01-05T23:59:59Z");
     expect(toIssue({ number: 1 }).dueOn).toBe("");
   });
+
+  it("ist angepinnt ab der ersten Stelle", () => {
+    expect(toIssue({ number: 1, pin_order: 1 }).pinned).toBe(true);
+    expect(toIssue({ number: 1, pin_order: 0 }).pinned).toBe(false);
+  });
 });
 
 describe("sortedPersons", () => {
@@ -90,6 +95,13 @@ describe("toTimelineItem", () => {
     expect(toTimelineItem({ type: "removed_deadline" })).toMatchObject({ kind: "due_date", added: false });
   });
 
+  it("übersetzt Sperren mit Grund und Pins", () => {
+    expect(toTimelineItem({ type: "lock", body: "Spam" })).toMatchObject({ kind: "lock", added: true, body: "Spam" });
+    expect(toTimelineItem({ type: "unlock" })).toMatchObject({ kind: "lock", added: false });
+    expect(toTimelineItem({ type: "pin" })).toMatchObject({ kind: "pin", added: true });
+    expect(toTimelineItem({ type: "unpin" })).toMatchObject({ kind: "pin", added: false });
+  });
+
   it("lässt Arten weg, die Verzweigt nicht zeigt", () => {
     expect(toTimelineItem({ type: "add_time_manual" })).toBeNull();
     expect(toTimelineItem({ type: "label" })).toBeNull();
@@ -105,7 +117,7 @@ describe("toTimeline", () => {
     expect(
       toTimeline([
         { id: 1, type: "comment", body: "Hi" },
-        { id: 2, type: "pin" },
+        { id: 2, type: "add_time_manual" },
       ]).map((item) => item.id),
     ).toEqual([1]);
   });

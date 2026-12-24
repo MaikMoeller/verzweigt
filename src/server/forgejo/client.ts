@@ -61,10 +61,17 @@ export async function call<T>(request: () => Promise<Fetched<T>>): Promise<Resul
   }
 }
 
-/** Wie `call` für Aufrufe, die mit 204 ohne Text antworten (Stern setzen, Beobachten beenden): Erfolg ist der Status */
-export function callNoContent(request: () => Promise<{ response: Response }>): Promise<Result<true>> {
+/**
+ * Wie `call` für Aufrufe, die mit 204 ohne Text antworten (Stern setzen, Beobachten beenden): Erfolg ist der Status.
+ * `reached`: Status, mit denen Forgejo sagt, dass das Ziel schon erreicht ist.
+ */
+export function callNoContent(
+  request: () => Promise<{ response: Response }>,
+  reached: number[] = [],
+): Promise<Result<true>> {
   return call(async () => {
-    const { response } = await request();
+    const answer = (await request()).response;
+    const response = reached.includes(answer.status) ? new Response(null, { status: 204 }) : answer;
     return { data: response.ok ? (true as const) : undefined, response };
   });
 }

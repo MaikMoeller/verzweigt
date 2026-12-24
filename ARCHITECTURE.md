@@ -159,6 +159,13 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   Servers, in Berlin also den nächsten; die Timeline von Verzweigt zeigt ihn deshalb nicht. Entfernen geht nur mit
   `unset_due_date`.
 
+### Sperren und Anpinnen
+
+- **Sperren** (`setIssueLock` in `src/server/fns/issue-state.ts`, Schreibrecht, auch an Pull Requests): Die API
+  verlangt einen Grund. Verzweigt bietet die vier aus Forgejo an und übersetzt sie nur in der Anzeige.
+- **Anpinnen** (`setIssuePin`, Adminrecht am Repo, nur Issues): Über der Grenze antwortet Forgejo mit 500; Verzweigt
+  fragt deshalb vorher `GET …/new_pin_allowed`. Die Liste zeigt angepinnte Issues oben, solange niemand filtert.
+
 ### Pull Requests
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert

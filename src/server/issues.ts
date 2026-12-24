@@ -78,6 +78,7 @@ export const toIssue = (issue: S["Issue"]): Issue => ({
   body: issue.body ?? "",
   bodyHtml: "",
   locked: issue.is_locked ?? false,
+  pinned: (issue.pin_order ?? 0) > 0,
   dueOn: issue.due_date ?? "",
 });
 
@@ -92,6 +93,10 @@ const KINDS: Record<string, TimelineKind> = {
   added_deadline: "due_date",
   modified_deadline: "due_date",
   removed_deadline: "due_date",
+  lock: "lock",
+  unlock: "lock",
+  pin: "pin",
+  unpin: "pin",
   commit_ref: "commit_ref",
   issue_ref: "issue_ref",
   pull_ref: "issue_ref",
@@ -116,11 +121,12 @@ export function pushContent(body: string | undefined): { commits: string[]; forc
   }
 }
 
-/** Ob ein Label, eine Zuständige oder eine Frist dazukam oder ein Auto-Merge geplant (statt abgebrochen) wurde */
+/** Ob ein Label, eine Zuständige, eine Frist, eine Sperre oder ein Pin dazukam oder ein Auto-Merge geplant (statt abgebrochen) wurde */
 function addedOf(kind: TimelineKind, item: S["TimelineComment"]): boolean {
   if (kind === "label") return item.body === "1";
   if (kind === "auto_merge") return item.type === "pull_scheduled_merge";
   if (kind === "due_date") return item.type !== "removed_deadline";
+  if (kind === "lock" || kind === "pin") return item.type === kind;
   return !item.removed_assignee;
 }
 
@@ -142,7 +148,7 @@ export function toTimelineItem(item: S["TimelineComment"]): TimelineItem | null 
     actor: toPerson(item.user),
     createdAt: item.created_at ?? "",
     updatedAt: item.updated_at ?? "",
-    body: kind === "comment" || kind === "review" ? (item.body ?? "") : "",
+    body: kind === "comment" || kind === "review" || kind === "lock" ? (item.body ?? "") : "",
     bodyHtml: "",
     label: item.label ? toLabel(item.label) : null,
     added: addedOf(kind, item),

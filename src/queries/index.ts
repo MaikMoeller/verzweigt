@@ -20,6 +20,7 @@ import { getFilePatch } from "~/server/fns/diff.ts";
 import { getBlob, getFileIndex, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
 import { listInbox } from "~/server/fns/inbox.ts";
 import { listAssignees } from "~/server/fns/issue-actions.ts";
+import { listPinnedIssues } from "~/server/fns/issue-state.ts";
 import { getIssuePage, listIssues, listMilestones, listMyIssues } from "~/server/fns/issues.ts";
 import { getLabelCounts, listLabels } from "~/server/fns/labels.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
@@ -163,6 +164,13 @@ export const issuesQuery = ({ owner, repo, ...filters }: RepoKey & IssueFilters)
   queryOptions({
     queryKey: ["issues", owner, repo, filters],
     queryFn: () => listIssues({ data: { owner, repo, ...filters } }),
+  });
+
+/** Angepinnte Issues, über der ungefilterten Liste */
+export const pinnedIssuesQuery = ({ owner, repo }: RepoKey) =>
+  queryOptions({
+    queryKey: ["issues", owner, repo, "pinned"],
+    queryFn: () => listPinnedIssues({ data: { owner, repo } }),
   });
 
 /** Pull Requests mit Prüfungen und Reviews; die Schnellfilter wirken im Browser auf die Seite und fehlen im Schlüssel */

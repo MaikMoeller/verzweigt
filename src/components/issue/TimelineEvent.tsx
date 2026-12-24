@@ -7,8 +7,12 @@ import {
   GitCommitHorizontal,
   GitMerge,
   Link2,
+  Lock,
+  LockOpen,
   Milestone,
   Pencil,
+  Pin,
+  PinOff,
   Tag,
   UserRound,
 } from "lucide-react";
@@ -18,6 +22,7 @@ import { m } from "~/paraglide/messages.js";
 import { Avatar } from "../Avatar.tsx";
 import { LabelBadge } from "../IssueBits.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
+import { lockReasonText } from "./lock-reasons.ts";
 
 /** Ereignis in der Timeline (alles außer Kommentaren): Symbol, Person, Satz, Zeit */
 export function TimelineEvent({
@@ -94,6 +99,16 @@ function describeEvent(
         icon: <CalendarClock aria-hidden="true" />,
         text: item.added ? m.timeline_due_date_set() : m.timeline_due_date_removed(),
       };
+    case "lock":
+      return {
+        icon: item.added ? <Lock aria-hidden="true" /> : <LockOpen aria-hidden="true" />,
+        text: item.added ? lockText(item) : m.timeline_unlocked(),
+      };
+    case "pin":
+      return {
+        icon: item.added ? <Pin aria-hidden="true" /> : <PinOff aria-hidden="true" />,
+        text: item.added ? m.timeline_pinned() : m.timeline_unpinned(),
+      };
     case "commit_ref":
       return {
         icon: <GitCommitHorizontal aria-hidden="true" />,
@@ -140,6 +155,9 @@ function describeEvent(
       return { icon: <Link2 aria-hidden="true" />, text: refText(item, isPull) };
   }
 }
+
+const lockText = (item: TimelineItem) =>
+  item.body.trim() ? m.timeline_locked_reason({ reason: lockReasonText(item.body) }) : m.timeline_locked();
 
 function milestoneText(item: TimelineItem): string {
   if (!item.milestone) return m.timeline_milestone_removed({ milestone: item.oldMilestone });

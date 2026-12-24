@@ -225,6 +225,8 @@ export type Issue = IssueSummary & {
   body: string;
   bodyHtml: string;
   locked: boolean;
+  /** In der Liste der Issues oben angepinnt */
+  pinned: boolean;
   /** Frist als Zeitpunkt, leer ohne */
   dueOn: string;
 };
@@ -238,6 +240,8 @@ export type TimelineKind =
   | "assignee"
   | "title"
   | "due_date"
+  | "lock"
+  | "pin"
   | "commit_ref"
   | "issue_ref"
   | "review"
@@ -251,10 +255,11 @@ export type TimelineItem = {
   actor: Person;
   createdAt: string;
   updatedAt: string;
+  /** Rohtext von Kommentar und Review, bei einer Sperre der Grund */
   body: string;
   bodyHtml: string;
   label: Label | null;
-  /** Label, Zuständige(r) oder Frist hinzugefügt (true) oder entfernt (false); Auto-Merge geplant (true) oder abgebrochen */
+  /** Label, Zuständige(r), Frist, Sperre oder Pin hinzugefügt (true) oder entfernt (false); Auto-Merge geplant (true) oder abgebrochen */
   added: boolean;
   milestone: string;
   oldMilestone: string;
@@ -280,6 +285,8 @@ export type IssuePage = {
   archived: boolean;
   /** Schreibrecht am nicht archivierten Repo: Labels, Meilenstein, Schließen fremder Issues */
   canTriage: boolean;
+  /** Adminrecht am nicht archivierten Repo: anpinnen (reqAdmin in routers/api/v1/api.go) */
+  canPin: boolean;
   /** Angemeldet, Repo nicht archiviert und Issue nicht gesperrt (oder mit Schreibrecht) */
   canComment: boolean;
 };

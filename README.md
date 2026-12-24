@@ -69,7 +69,7 @@ everything else.
 | 📂 Code | File browser with syntax highlighting (Shiki, on the server), linkable line ranges, raw view and download; branch and tag picker, create and delete branches; jump to any file with `t` |
 | 📝 Markdown | READMEs, release notes and comments rendered like in Forgejo, with relative links, images and alerts; optionally [rendered by Forgejo itself](https://speicherstadt.org/verzweigt/configuration.html#markdown-rendering) |
 | 🔀 Pull requests | Checks, conflicts, review state and size per row; an inbox across all repositories worked through with the keyboard; line comments and reviews, one-click approve; merge, rebase, squash or fast-forward, now or automatically when checks pass |
-| 🐞 Issues | Filters by label and milestone, your issues across repositories, comments with Markdown preview, reactions; assignees and due dates; create and edit labels (also of an organisation) and milestones |
+| 🐞 Issues | Filters by label and milestone, your issues across repositories, comments with Markdown preview, reactions; assignees and due dates, locking and pinning; create and edit labels (also of an organisation) and milestones |
 | 🕓 History | Commits grouped by day, for a folder or a file too; split and unified diffs that stay fast for huge changes; releases with notes and assets, created and edited in place |
 | ⚙️ Forgejo Actions | Workflow runs, jobs and live logs; re-run, cancel and run by hand with inputs; artifacts, secrets, variables and runners |
 | 🛠️ Settings | Repository settings, collaborators and teams, branch and tag protection, deploy keys, webhooks and mirrors; organisations with members and teams; your account with SSH and GPG keys and OAuth2 apps |

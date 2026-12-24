@@ -1,3 +1,4 @@
+import { Lock, Pin } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { mutationErrorText } from "~/components/mutation-error.ts";
 import type { Issue } from "~/lib/types.ts";
@@ -5,6 +6,7 @@ import { m } from "~/paraglide/messages.js";
 import { editIssue } from "~/server/fns/issue-actions.ts";
 import { IssueStateBadge } from "../IssueBits.tsx";
 import { RelativeTime } from "../RelativeTime.tsx";
+import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { useIssueAction } from "./use-issue-action.ts";
@@ -80,6 +82,18 @@ export function IssueHeader({
       )}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted-foreground">
         <IssueStateBadge item={issue} />
+        {issue.pinned ? (
+          <Badge>
+            <Pin aria-hidden="true" className="size-3" />
+            {m.issue_pinned()}
+          </Badge>
+        ) : null}
+        {issue.locked ? (
+          <Badge variant="warning">
+            <Lock aria-hidden="true" className="size-3" />
+            {m.issue_locked_short()}
+          </Badge>
+        ) : null}
         {summary ?? (
           <>
             <span>

@@ -47,6 +47,7 @@ export async function loadIssuePage(
   // Archivierte Repos sind schreibgeschützt (mustNotBeArchived in routers/api/v1/api.go), auch mit push-Recht
   const archived = apiRepo.archived ?? false;
   const canTriage = (apiRepo.permissions?.push ?? false) && !archived;
+  const canPin = (apiRepo.permissions?.admin ?? false) && !archived;
   const [labels, milestones, body, timeline] = await Promise.all([
     canTriage ? loadRepoAndOrgLabels(owner, repo) : [],
     canTriage
@@ -70,6 +71,7 @@ export async function loadIssuePage(
     milestones: milestones?.ok ? milestones.data.map(toMilestone) : [],
     archived,
     canTriage,
+    canPin,
     canComment: session !== null && !archived && (!issue.locked || canTriage),
   };
   return { page, repo: apiRepo, signedIn: session !== null };
