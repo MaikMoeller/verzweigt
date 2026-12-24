@@ -1,5 +1,6 @@
 import { encodePath } from "../lib/paths.ts";
 import { config } from "./config.ts";
+import { copyLength } from "./content-length.ts";
 import { fetchRaw, isSignedIn } from "./forgejo/client.ts";
 import { resolveSplat } from "./refs.ts";
 import { RAW_CSP } from "./security.ts";
@@ -73,8 +74,7 @@ export async function serveRaw(request: Request, owner: string, repo: string, sp
     "cache-control": rawCacheControl(resolved.data.kind === "commit", await isSignedIn()),
     vary: "Cookie",
   });
-  const length = upstream.data.headers.get("content-length");
-  if (length) headers.set("content-length", length);
+  copyLength(upstream.data.headers, headers);
   return new Response(upstream.data.body, { status: 200, headers });
 }
 

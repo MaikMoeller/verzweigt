@@ -2,6 +2,7 @@ import { hasDotSegment } from "../lib/paths.ts";
 import type { AssetFailure, AssetResult, ReleaseDetail } from "../lib/release-types.ts";
 import { currentSession } from "./auth/session.ts";
 import { config } from "./config.ts";
+import { copyLength } from "./content-length.ts";
 import { authHeaders, call, forgejo, isSignedIn } from "./forgejo/client.ts";
 import { contentDisposition, rawCacheControl } from "./raw.ts";
 import {
@@ -69,7 +70,7 @@ async function fetchAttachment(owner: string, repo: string, uuid: string): Promi
   try {
     const response = await fetchHeaders(
       `${base}/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/attachments/${uuid}`,
-      { headers: await authHeaders(), redirect: "manual" },
+      { headers: { ...(await authHeaders()), "accept-encoding": "identity" }, redirect: "manual" },
     );
     const location = response.headers.get("location");
     if (response.status < 300 || response.status >= 400 || !location) return response;
@@ -118,8 +119,7 @@ export async function serveReleaseAsset(
     "cache-control": rawCacheControl(false, await isSignedIn()),
     vary: "Cookie",
   });
-  const length = upstream.headers.get("content-length");
-  if (length) headers.set("content-length", length);
+  copyLength(upstream.headers, headers);
   return new Response(upstream.body, { status: 200, headers });
 }
 

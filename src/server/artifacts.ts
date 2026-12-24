@@ -1,4 +1,5 @@
 import { hasDotSegment } from "../lib/paths.ts";
+import { copyLength } from "./content-length.ts";
 import { call, fetchRaw, forgejo, isSignedIn } from "./forgejo/client.ts";
 import { contentDisposition, rawCacheControl } from "./raw.ts";
 import { RAW_CSP } from "./security.ts";
@@ -58,7 +59,6 @@ export async function serveArtifact(owner: string, repo: string, value: string):
     "cache-control": rawCacheControl(false, await isSignedIn()),
     vary: "Cookie",
   });
-  const length = upstream.data.headers.get("content-length");
-  if (length) headers.set("content-length", length);
+  copyLength(upstream.data.headers, headers);
   return new Response(upstream.data.body, { status: 200, headers });
 }
