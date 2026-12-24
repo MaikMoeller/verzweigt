@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, notFound, Outlet } from "@tanstack/react-router";
+import { createFileRoute, isNotFound, notFound, Outlet, redirect } from "@tanstack/react-router";
 import { IssueHeader } from "~/components/issue/IssueHeader.tsx";
 import { issuePermissions } from "~/components/issue/permissions.ts";
 import { ApproveButton } from "~/components/pull/ApproveButton.tsx";
@@ -8,14 +8,20 @@ import { PullTabs } from "~/components/pull/PullTabs.tsx";
 import { toIssueNumber } from "~/lib/issue-search.ts";
 import { quickApproval } from "~/lib/reviews.ts";
 import { pageTitle } from "~/lib/title.ts";
-import { pullQuery, viewerQuery } from "~/queries/index.ts";
+import { issueQuery, pullQuery, viewerQuery } from "~/queries/index.ts";
 
 /** Rahmen eines Pull Requests: Titel mit „Zustimmen“, Branches und Tabs; darunter Unterhaltung, Commits oder Dateien */
 export const Route = createFileRoute("/$owner/$repo/pulls/$number")({
   loader: async ({ context, params }) => {
     const number = toIssueNumber(params.number);
     if (number === null) throw notFound();
-    const page = await context.queryClient.ensureQueryData(pullQuery({ ...params, number }));
+    const page = await context.queryClient.ensureQueryData(pullQuery({ ...params, number })).catch(async (error) => {
+      if (!isNotFound(error)) throw error;
+      // Wie Forgejo: Ist die Nummer ein Issue, dorthin; `!3` im Text verlinkt immer auf /pulls
+      const { issue } = await context.queryClient.ensureQueryData(issueQuery({ ...params, number }));
+      if (issue.isPull) throw error;
+      throw redirect({ to: "/$owner/$repo/issues/$number", params });
+    });
     return { title: `${page.issue.title} #${number}` };
   },
   head: ({ params, loaderData }) => pageTitle(loaderData?.title, `${params.owner}/${params.repo}`),

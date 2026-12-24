@@ -62,6 +62,12 @@ export const getReadme = createServerFn({ method: "GET" })
     if (!raw.ok || raw.data.length > HIGHLIGHT_MAX_BYTES) return null;
     const text = new TextDecoder().decode(raw.data);
     if (!MARKDOWN.test(data.name)) return { name: data.name, html: `<pre>${plainLines(text).join("\n")}</pre>` };
-    const html = await renderMarkdown(text, { owner: data.owner, repo: data.repo, ref: data.ref, path: data.name });
+    const html = await renderMarkdown(text, {
+      owner: data.owner,
+      repo: data.repo,
+      ref: data.ref,
+      path: data.name,
+      kind: "document",
+    });
     return html.ok ? { name: data.name, html: html.data } : null;
   });

@@ -5,7 +5,7 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: "Thanks for **reporting**!"
+      value: "Thanks for\n**reporting**! See #1"
   - type: input
     id: version
     attributes:

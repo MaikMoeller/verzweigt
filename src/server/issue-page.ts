@@ -53,7 +53,9 @@ export async function loadIssuePage(
           }),
         )
       : Promise.resolve(null),
-    apiIssue.body ? renderMarkdown(apiIssue.body, path) : Promise.resolve(null),
+    apiIssue.body
+      ? renderMarkdown(apiIssue.body, { owner: path.owner, repo: path.repo, kind: "comment" })
+      : Promise.resolve(null),
     renderItems(toTimeline(unwrap(timelineResult)), owner, repo),
     session ? loadUploadSettings() : null,
   ]);

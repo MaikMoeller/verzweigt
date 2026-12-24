@@ -39,6 +39,9 @@ export type Rewritten = { href: string; internal: boolean };
 /** Anhang eines Issues oder Kommentars, mit oder ohne Repo davor: für beide dieselbe Adresse in Verzweigt */
 const ATTACHMENT_LINK = /^(?:\/[^/]+\/[^/]+)?\/attachments\/([0-9a-f-]{36})$/;
 
+/** Issue oder Pull Request; `#3` zeigt auf /issues, `!3` auf /pulls, beide Seiten leiten passend um */
+const ISSUE_LINK = /^\/[^/]+\/[^/]+\/(?:issues|pulls)\/[1-9]\d*$/;
+
 const FORGEJO_REPO_LINK = /^\/([^/]+)\/([^/]+)\/(src|raw|media|commit|commits|releases)(?:\/(.*))?$/;
 
 /**
@@ -58,6 +61,8 @@ export function rewriteForgejoLink(href: string, forgejo: string, target: "link"
   const suffix = hash ? `#${hash}` : "";
   const attachment = ATTACHMENT_LINK.exec(path.split("?")[0] ?? "");
   if (attachment) return { href: `/attachments/${attachment[1]}`, internal: true };
+  // Mit Anker geht es zu einem Kommentar; die Stelle kennt nur Forgejo
+  if (!hash && ISSUE_LINK.test(path)) return { href: path, internal: true };
   const match = FORGEJO_REPO_LINK.exec(path.split("?")[0] ?? "");
   if (!match) return { href: `${forgejo}${pathAndQuery}`, internal: false };
   const [, owner, repo, section, rest = ""] = match;

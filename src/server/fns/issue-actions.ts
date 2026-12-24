@@ -187,6 +187,12 @@ export const previewMarkdown = createServerFn({ method: "POST" })
     await requireSession();
     if (!data.text.trim()) return "";
     return unwrap(
-      await renderMarkdown(data.text, { owner: data.owner, repo: data.repo, ref: data.ref, path: data.path }),
+      await renderMarkdown(data.text, {
+        owner: data.owner,
+        repo: data.repo,
+        ref: data.ref,
+        path: data.path,
+        kind: data.path === undefined ? "comment" : "document",
+      }),
     );
   });

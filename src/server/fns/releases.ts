@@ -61,7 +61,7 @@ export const getReleases = createServerFn({ method: "GET" })
         const ref = release.tag_name ?? "";
         // Nur Leerraum: so speichert editRelease leere Notizen, es gibt nichts zu rendern
         const html = release.body?.trim()
-          ? unwrap(await renderMarkdown(release.body, { owner: data.owner, repo: data.repo, ref }))
+          ? unwrap(await renderMarkdown(release.body, { owner: data.owner, repo: data.repo, ref, kind: "comment" }))
           : "";
         return toRelease(release, data.owner, data.repo, html, forgejoUrl);
       }),

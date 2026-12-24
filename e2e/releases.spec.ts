@@ -109,8 +109,10 @@ test.describe("als alice", () => {
       // Notizen leeren: Forgejo übergeht leere Felder, Verzweigt schickt ein Leerzeichen
       await edit.getByRole("textbox", { name: "Release notes" }).fill("");
       await edit.getByRole("button", { name: "Save", exact: true }).click();
-      await expect(edit.getByRole("status")).toHaveText("Release saved.");
-      expect((await admin<ApiRelease>("GET", `${repo}/releases/${created?.id}`)).body.trim()).toBe("");
+      // „Release saved.“ steht noch vom Veröffentlichen da und sagt nichts über dieses Speichern
+      await expect
+        .poll(async () => (await admin<ApiRelease>("GET", `${repo}/releases/${created?.id}`)).body.trim())
+        .toBe("");
 
       await page.getByRole("link", { name: /^Releases/ }).click();
       await expect(card(page, "First stable")).toBeVisible();

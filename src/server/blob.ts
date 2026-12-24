@@ -63,7 +63,7 @@ export async function describeBlob(file: {
   const language = languageFor(file.path);
   const lines = await highlightLines(text, language);
   if (MARKDOWN.test(file.path)) {
-    const html = await renderMarkdown(text, file);
+    const html = await renderMarkdown(text, { ...file, kind: "document" });
     if (html.ok) return { ok: true, data: { kind: "markdown", html: html.data, lines, size: file.size, lineCount } };
   }
   return { ok: true, data: { kind: "code", lines, size: file.size, language, lineCount } };

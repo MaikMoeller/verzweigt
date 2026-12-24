@@ -36,7 +36,7 @@ type Path = { owner: string; repo: string; index: number };
 async function renderAll<T extends { body: string; bodyHtml: string }>(items: T[], owner: string, repo: string) {
   return Promise.all(
     items.map(async (item) => {
-      const html = item.body ? await renderMarkdown(item.body, { owner, repo }) : null;
+      const html = item.body ? await renderMarkdown(item.body, { owner, repo, kind: "comment" }) : null;
       return { ...item, bodyHtml: html?.ok ? html.data : "" };
     }),
   );

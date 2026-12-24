@@ -85,7 +85,7 @@ export function toField(field: S["IssueFormField"]): TemplateField | null {
 /** Texte und Beschreibungen des Formulars als gesäubertes HTML */
 async function withHtml(field: TemplateField, owner: string, repo: string): Promise<TemplateField> {
   const toHtml = async (source: string) => {
-    const rendered = source ? await renderMarkdown(source, { owner, repo }) : null;
+    const rendered = source ? await renderMarkdown(source, { owner, repo, kind: "document" }) : null;
     return rendered?.ok ? rendered.data : "";
   };
   if (field.type === "markdown") return { ...field, html: field.inForm ? await toHtml(field.text) : "" };

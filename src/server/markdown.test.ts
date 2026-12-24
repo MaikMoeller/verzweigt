@@ -71,7 +71,28 @@ describe("sanitizeMarkdown", () => {
   });
 });
 
+describe("issue references", () => {
+  const forgejo = "https://git.example.org";
+  const link = (href: string) => `<a href="${forgejo}${href}" class="ref-issue">x</a>`;
+  const at = (html: string) => sanitizeMarkdown(html, forgejo, `${forgejo}/alice/repo/src/branch/v1`);
+
+  it("points #3 and !3 without a repository at the one the text is in", () => {
+    expect(at(link("/issues/3"))).toContain('href="/alice/repo/issues/3"');
+    expect(at(link("/pulls/3"))).toContain('href="/alice/repo/pulls/3"');
+  });
+
+  it("keeps the repository Forgejo names, and ordinary links", () => {
+    expect(at(link("/bob/other/issues/3"))).toContain('href="/bob/other/issues/3"');
+    expect(at(`<a href="${forgejo}/issues/3">x</a>`)).toContain(`href="${forgejo}/issues/3"`);
+  });
+});
+
 describe("local rendering", () => {
+  it("breaks single lines in comments, not in files", () => {
+    expect(renderLocally("a\nb", "https://git.example.org/a/b", true)).toContain("a<br>b");
+    expect(renderLocally("a\nb", "https://git.example.org/a/b")).toBe("<p>a\nb</p>\n");
+  });
+
   const base = contextUrl(F, { owner: "acme", repo: "app", ref: "main", path: "docs/index.md" });
 
   it("builds the same context URL as Forgejo", () => {

@@ -94,18 +94,32 @@ test("Ein Repo mit mehr Dateien, als die Suche lädt, bleibt bedienbar", async (
   await expect(page.getByText("file 4242")).toBeVisible();
 });
 
+/** Eingabe und Enter ohne Pause dazwischen: Die Liste zeigt da noch die Treffer von vorher */
+const typeAndEnter = (page: Page, text: string, keyCode = 13) =>
+  finder(page)
+    .getByRole("combobox")
+    .evaluate(
+      (input: HTMLInputElement, [value, code]) => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, value);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        input.dispatchEvent(
+          new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, keyCode: code }),
+        );
+      },
+      [text, keyCode] as const,
+    );
+
 test("Enter gleich nach dem Tippen öffnet den Treffer der Eingabe, nicht den der alten Liste", async ({ page }) => {
   await open(page, `/${SEED.org}/${FILES.repo}`);
   await page.keyboard.press("t");
   await expect(finder(page).getByText(/^Showing 50 of [\d,]+ matches/)).toBeVisible();
   const path = manyFilePath(4242);
-  // Eingabe und Enter ohne Pause dazwischen: Die Liste zeigt da noch die Treffer von vorher
-  await finder(page)
-    .getByRole("combobox")
-    .evaluate((input: HTMLInputElement, text) => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(input, text);
-      input.dispatchEvent(new Event("input", { bubbles: true }));
-      input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
-    }, path.split("/")[1] ?? "");
+  const name = path.split("/")[1] ?? "";
+  // Enter, das nur eine IME-Eingabe bestätigt, öffnet nichts (Safari: keyCode 229)
+  await typeAndEnter(page, name, 229);
+  await expect(finder(page).getByRole("option")).toHaveCount(1);
+  await finder(page).getByRole("combobox").fill("");
+  await expect(finder(page).getByText(/^Showing 50 of [\d,]+ matches/)).toBeVisible();
+  await typeAndEnter(page, name);
   await expect(page).toHaveURL(`/${SEED.org}/${FILES.repo}/blob/main/${path}`);
 });

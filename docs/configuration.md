@@ -48,9 +48,10 @@ protected is in [Security](security.md#sign-in).
 ## Markdown rendering
 
 Forgejo renders Markdown only for signed-in clients. With a token Forgejo renders READMEs, release notes, issues and
-comments, so mentions, issue references, emoji and alert boxes look exactly like in Forgejo. Without a token Forgejo
-renders them for signed-in people with their own token, and for visitors Verzweigt renders them itself
-(GitHub-flavoured Markdown), resolving links and images and showing alerts (`> [!NOTE]`) the way Forgejo does.
+comments, so mentions, issue references, emoji and alert boxes look like in Forgejo (except references to an external
+issue tracker and bare commit hashes). Without a token Forgejo renders them for signed-in people with their own token,
+and for visitors Verzweigt renders them itself (GitHub-flavoured Markdown), resolving links and images and showing
+alerts (`> [!NOTE]`) the way Forgejo does.
 
 To create the token, sign in to Forgejo with any account (a dedicated one without repositories is best), open
 **Settings → Applications → New access token**, choose the permission **misc: Read** and nothing else. The token is

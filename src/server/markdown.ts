@@ -12,7 +12,18 @@ import type { Result } from "./forgejo/errors.ts";
  * In beiden Fällen wird das HTML gesäubert und seine Links auf Verzweigt umgeschrieben (ARCHITECTURE.md, Rendering).
  */
 
-export type MarkdownContext = { owner: string; repo: string; ref?: string; path?: string };
+/**
+ * Forgejos UI rendert auf zwei Arten (gemessen mit 17.0.5): `comment` für Issues, Pull Requests, Kommentare und
+ * Releases, mit <br> für einfache Zeilenumbrüche und `#3` als Link; `document` für Dateien und die Texte in
+ * Issue-Formularen, ohne beides.
+ */
+export type MarkdownContext = {
+  owner: string;
+  repo: string;
+  kind: "comment" | "document";
+  ref?: string;
+  path?: string;
+};
 
 const ALLOWED_TAGS = [
   ...sanitizeHtml.defaults.allowedTags,
@@ -76,7 +87,10 @@ export function sanitizeMarkdown(html: string, forgejoBase: string, base = forge
       pre: (tagName, attribs) => ({ tagName, attribs: { ...attribs, tabindex: "0" } }),
       a: (tagName, attribs) => {
         if (!attribs.href) return { tagName, attribs };
-        const { href, internal } = rewriteForgejoLink(resolveRelative(attribs.href, base), forgejoBase);
+        const { href, internal } = rewriteForgejoLink(
+          resolveRelative(issueRefHref(attribs, forgejoBase, base), base),
+          forgejoBase,
+        );
         return {
           tagName,
           attribs: internal ? { ...attribs, href, rel: "" } : { ...attribs, href, rel: "noopener noreferrer nofollow" },
@@ -123,11 +137,27 @@ export function sanitizeMarkdown(html: string, forgejoBase: string, base = forge
 }
 
 /** URL des Ordners im Forgejo-UI, gegen den relative Links aufgelöst werden (wie Forgejos eigener Kontext) */
-export function contextUrl(forgejoBase: string, context: MarkdownContext): string {
+export function contextUrl(forgejoBase: string, context: Omit<MarkdownContext, "kind">): string {
   const repo = `${forgejoBase}/${encodeURIComponent(context.owner)}/${encodeURIComponent(context.repo)}`;
   if (!context.ref) return repo;
   const folder = parentPath(context.path ?? "");
   return `${repo}/src/branch/${encodePath(context.ref)}${folder ? `/${encodePath(folder)}` : ""}`;
+}
+
+/**
+ * `#3` ohne Repo davor: POST /markdown kennt nur den Kontext, nicht das Repo, und verlinkt auf {instanz}/issues/3
+ * (gemessen mit Forgejo 17.0.5). Gemeint ist das Repo, in dem der Text steht.
+ */
+function issueRefHref(
+  { href = "", class: className }: Record<string, string>,
+  forgejoBase: string,
+  base: string,
+): string {
+  const match = className === "ref-issue" && href.startsWith(`${forgejoBase}/`) && base.startsWith(`${forgejoBase}/`);
+  const path = match ? href.slice(forgejoBase.length) : "";
+  if (!/^\/(issues|pulls)\/\d+$/.test(path)) return href;
+  const [owner, repo] = base.slice(forgejoBase.length + 1).split("/");
+  return `${forgejoBase}/${owner}/${repo}${path}`;
 }
 
 /** Relativer Link → absolute Forgejo-URL im Kontext; alles mit Schema, Anker oder Wurzelpfad bleibt */
@@ -159,8 +189,8 @@ function markAttention(quote: Attention): void {
 }
 
 /** Rendert ohne Forgejo: GFM mit marked, relative Links und Hinweise (`attention-*`) wie Forgejo */
-export function renderLocally(text: string, base: string): string {
-  const marked = new Marked({ gfm: true, async: false });
+export function renderLocally(text: string, base: string, breaks = false): string {
+  const marked = new Marked({ gfm: true, breaks, async: false });
   marked.use({
     walkTokens: (token) => {
       if (token.type === "link" || token.type === "image") token.href = resolveRelative(token.href, base);
@@ -184,10 +214,13 @@ export async function renderMarkdown(text: string, context: MarkdownContext): Pr
   const base = contextUrl(FORGEJO_URL, context);
   // Angemeldet rendert Forgejo auch ohne Render-Token, mit dem Token der Person (src/server/forgejo/client.ts)
   if (!FORGEJO_RENDER_TOKEN && !(await isSignedIn()))
-    return { ok: true, data: sanitizeMarkdown(renderLocally(text, base), FORGEJO_URL, base) };
+    return {
+      ok: true,
+      data: sanitizeMarkdown(renderLocally(text, base, context.kind === "comment"), FORGEJO_URL, base),
+    };
   const result = await call(() =>
     forgejo().POST("/markdown", {
-      body: { Text: text, Mode: "gfm", Context: base, Wiki: false },
+      body: { Text: text, Mode: context.kind === "comment" ? "comment" : "gfm", Context: base, Wiki: false },
       headers: FORGEJO_RENDER_TOKEN ? { Authorization: `token ${FORGEJO_RENDER_TOKEN}` } : {},
       parseAs: "text",
     }),

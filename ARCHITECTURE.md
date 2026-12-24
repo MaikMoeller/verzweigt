@@ -57,8 +57,11 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
 ### Rendering
 
 - **Markdown** (READMEs, Release-Notizen, Issues und Kommentare) rendert Forgejo selbst über `POST /markdown` mit
-  Repo-Kontext (`mode: gfm`, `context: owner/repo`), damit es aussieht wie in Forgejo, mit denselben Links,
-  Erwähnungen und Emojis. Verzweigt säubert das HTML mit `sanitize-html` und einer festen Liste von Tags und
+  Repo-Kontext (`context: owner/repo`), damit es aussieht wie in Forgejo. Dateien und die Texte in
+  Issue-Formularen gehen mit `mode: gfm`, alles andere mit `mode: comment`: Einfache Zeilenumbrüche bleiben dann
+  stehen, und `#3` und `!3` werden Links. Das Repo dazu ergänzt Verzweigt, weil die API es nicht kennt. Aus demselben
+  Grund verlinkt sie Commits im Text nicht, und `#3` zeigt auch bei einem externen Issue-Tracker auf Verzweigt.
+  Links auf Issues und Pull Requests bleiben in Verzweigt, auf einzelne Kommentare gehen sie zu Forgejo. Verzweigt säubert das HTML mit `sanitize-html` und einer festen Liste von Tags und
   Attributen, bevor es ausgeliefert wird, und schreibt relative Links und Bilder auf die Rohdateien um, auch in rohem
   HTML. Forgejo (Version in `e2e/forgejo-version.ts`) verlangt für `/markdown` ein Token (`read:misc`); ohne
   `FORGEJO_RENDER_TOKEN` rendert Forgejo mit dem Token der angemeldeten Person, für anonyme Besucher dann `marked`

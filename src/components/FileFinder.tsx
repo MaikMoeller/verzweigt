@@ -46,7 +46,9 @@ export function FileFinder({
   };
   /** Die Liste hinkt der Eingabe nach; Enter öffnet dann den ersten Treffer des Getippten, nicht den der alten Liste */
   const openTyped = (event: KeyboardEvent) => {
-    if (event.key !== "Enter" || event.nativeEvent.isComposing || deferred === query) return;
+    // Enter bestätigt auch eine IME-Eingabe (Japanisch, Chinesisch); Safari meldet das nur mit keyCode 229, wie in cmdk
+    const composing = event.nativeEvent.isComposing || event.keyCode === 229;
+    if (event.key !== "Enter" || composing || deferred === query) return;
     event.preventDefault();
     const [first] = matchFiles(files, query, 1).items;
     if (first) go(first);

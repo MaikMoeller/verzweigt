@@ -28,7 +28,11 @@ test.describe("als alice", () => {
 
       const title = page.getByRole("textbox", { name: "Title" });
       await expect(title).toHaveValue("[Bug] ");
-      await expect(page.getByText("Thanks for reporting!")).toBeVisible();
+      const intro = page.getByRole("paragraph").filter({ hasText: "Thanks for reporting!" });
+      await expect(intro).toBeVisible();
+      // Formulare rendert Forgejo wie Dateien: ohne <br> und ohne Verweise
+      await expect(intro.getByRole("link")).toHaveCount(0);
+      await expect(intro.locator("br")).toHaveCount(0);
       await title.fill("[Bug] Crash");
       const version = page.getByRole("textbox", { name: "Version" });
       await version.fill("1");
