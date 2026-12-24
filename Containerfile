@@ -1,7 +1,7 @@
 # Verzweigt: Build mit Bun, Laufzeit nur Bun und der gebaute Server (.output), ohne Build-Werkzeuge und ohne Shell.
 # Gebaut für amd64 und arm64 vom Docker-Release aus firsttris/workflows (.github/workflows/release.yml).
 
-FROM docker.io/oven/bun:1.4.5 AS build
+FROM docker.io/oven/bun:1.5.0 AS build
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
@@ -9,7 +9,7 @@ COPY . .
 RUN bun run build
 
 # distroless: kein Paketmanager, keine Shell; läuft als Benutzer nonroot
-FROM docker.io/oven/bun:1.4.5-distroless
+FROM docker.io/oven/bun:1.5.0-distroless
 WORKDIR /app
 COPY --from=build /app/.output ./.output
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0
