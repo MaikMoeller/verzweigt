@@ -89,10 +89,6 @@ export async function loadKeys(): Promise<Result<KeysPage>> {
   };
 }
 
-/** Forgejo prüft den Schlüssel selbst (CreateUserPublicKey in routers/api/v1/user/key.go) */
-export const addSshKey = (input: { title: string; key: string }): Promise<SettingsResult> =>
-  settingsCall(() => forgejo().POST("/user/keys", { body: { title: input.title, key: input.key } }));
-
 export const deleteSshKey = (id: number): Promise<SettingsResult> =>
   settingsCall(() => forgejo().DELETE("/user/keys/{id}", { params: { path: { id } }, ...NO_CONTENT }));
 

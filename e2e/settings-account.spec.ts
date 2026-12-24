@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { api } from "./api.ts";
 import { signIn } from "./auth.ts";
+import { FORGEJO_URL } from "./ports.ts";
 import { createUser, OTHER_PASSWORD, sshPublicKey } from "./seed-settings.ts";
 
 /**
@@ -99,7 +100,7 @@ test("Profil speichern, Avatar hochladen und entfernen", async ({ page }) => {
   await deleteUser(login);
 });
 
-test("E-Mails, SSH- und GPG-Schlüssel hinzufügen und löschen", async ({ page }) => {
+test("E-Mails und GPG-Schlüssel hinzufügen, SSH-Schlüssel auflisten, alles löschen", async ({ page }) => {
   // Marker: Wer die Adresse des GPG-Schlüssels aus einem früheren Lauf noch hat, wird gelöscht, samt Schlüssel
   const owners = (await admin("GET", `/admin/emails/search?q=${GPG_EMAIL}`)) as { username: string }[];
   await Promise.all(owners.map((owner) => deleteUser(owner.username)));
@@ -107,12 +108,13 @@ test("E-Mails, SSH- und GPG-Schlüssel hinzufügen und löschen", async ({ page 
 
   const ssh = region(page, "SSH keys");
   await expect(ssh.getByText("No SSH keys")).toBeVisible();
-  await ssh.getByLabel("Title").fill("Laptop");
-  await ssh.getByLabel("Key").fill("ssh-ed25519 not-a-key");
-  await ssh.getByRole("button", { name: "Add key" }).click();
-  await expect(ssh.getByRole("alert")).toHaveText("This isn't a valid public SSH key.");
-  await ssh.getByLabel("Key").fill(sshPublicKey());
-  await ssh.getByRole("button", { name: "Add key" }).click();
+  // Neue Schlüssel gehen nur in Forgejo (ab 17.0.5 lehnt POST /user/keys Tokens ab); die Tests melden sich mit Passwort an
+  await expect(ssh.getByRole("link", { name: "Add in Forgejo" })).toHaveAttribute(
+    "href",
+    `${FORGEJO_URL}/user/settings/keys`,
+  );
+  await api(login)("POST", "/user/keys", { title: "Laptop", key: sshPublicKey() });
+  await page.reload();
   const sshRow = ssh.getByRole("list", { name: "SSH keys" }).getByRole("listitem");
   await expect(sshRow).toContainText("Laptop");
   await expect(sshRow).toContainText("SHA256:");

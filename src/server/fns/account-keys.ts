@@ -4,7 +4,6 @@ import type { CreatedOAuthApp, KeysPage, OAuthApp } from "../../lib/account.ts";
 import type { SettingsResult } from "../../lib/settings-types.ts";
 import {
   addGpgKey,
-  addSshKey,
   createOAuthApp,
   deleteGpgKey,
   deleteOAuthApp,
@@ -26,11 +25,6 @@ async function requireSession() {
 }
 
 const idSchema = z.object({ id: z.number().int().min(1) });
-
-export const sshKeySchema = z.object({
-  title: z.string().trim().min(1).max(255),
-  key: z.string().trim().min(1).max(16_384),
-});
 
 export const gpgKeySchema = z.object({
   key: z.string().trim().min(1).max(65_536),
@@ -54,13 +48,6 @@ export const getKeys = createServerFn({ method: "GET" }).handler(async (): Promi
   await requireSession();
   return unwrap(await loadKeys());
 });
-
-export const saveSshKey = createServerFn({ method: "POST" })
-  .validator(sshKeySchema)
-  .handler(async ({ data }): Promise<SettingsResult> => {
-    await requireSession();
-    return addSshKey(data);
-  });
 
 export const removeSshKey = createServerFn({ method: "POST" })
   .validator(idSchema)

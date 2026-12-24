@@ -88,7 +88,8 @@ Erst wenn es im Alltag fehlt:
 ## Phase 6: Konten und Organisationen
 
 - Eigenes Profil und Einstellungen, SSH- und GPG-Schlüssel, E-Mails, OAuth-Apps, Blockieren, umgesetzt unter
-  `/user/settings`: Profil, Privatsphäre und Avatar; Schlüssel hinzufügen und löschen, GPG auch mit Signatur, nachträglich bestätigen; Adressen
+  `/user/settings`: Profil, Privatsphäre und Avatar; SSH-Schlüssel auflisten und löschen; GPG-Schlüssel hinzufügen,
+  auch mit Signatur, nachträglich bestätigen und löschen; Adressen
   hinzufügen und löschen; OAuth2-Anwendungen anlegen (Secret einmal) und löschen; blockieren und freigeben
 - Organisationen: Teams, Mitglieder, Avatar, Webhooks; umgesetzt unter `/org/{org}/settings`: Profil mit
   Sichtbarkeit und Avatar; Mitglieder (sich selbst sichtbar schalten, entfernen); Teams anlegen, bearbeiten (Admin oder
@@ -169,6 +170,9 @@ geht über die API, außer:
   `[attachment] MAX_SIZE` prüft die API bei Anhängen nicht; Verzweigt setzt sie selbst. Tag und Ziel bleiben beim
   Bearbeiten, wie im UI von Forgejo; Anhänge als externe Links zeigt Verzweigt, legt sie aber nicht an.
 - **Dateien eines Pull Requests** ohne Patch; den Diff liefert `…/pulls/{index}.diff` wie bei Commits.
+- **SSH-Schlüssel hinzufügen** lehnt die API ab Forgejo 17.0.5 mit jedem Token ab (`POST /user/keys`: 401 „auth method
+  not allowed“, gemessen gegen 17.0.3 und 17.0.5); Verzweigt verlinkt auf `/user/settings/keys` in Forgejo. Deploy Keys
+  und GPG-Schlüssel gehen weiter.
 - **Eigenes Konto:** Passwort, Benutzername, Zwei-Faktor, WebAuthn, OpenID, Konto löschen, Hauptadresse wechseln und
   Bestätigungsmails gibt es nur im Web-UI (`/user/settings/account` und `/security` in `routers/web/web.go`), Tokens
   legt die API nur mit Basic Auth an (`reqBasicOrRevProxyAuth`). OAuth2-Anwendungen bearbeiten erzeugt über die API
