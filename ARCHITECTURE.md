@@ -118,6 +118,12 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 (`isForeignWrite`: `Sec-Fetch-Site`, sonst `Origin` gegen `PUBLIC_URL`). Rohdateien gehen angemeldet mit
 `Cache-Control: private` und `Vary: Cookie` hinaus.
 
+### Adressen aus Forgejo
+
+Wer in einer Adresse nur den Host tauscht, soll ankommen: `/src/branch/main/…` leitet auf `/blob` um
+(`src/routes/$owner/$repo/src.$.tsx`), das für Ordner auf `/tree` weiterleitet. In `/commits/branch/…` und
+`/raw/branch/…` überspringt `resolveSplat` die Art des Refs, wenn es keinen Ref dieses Namens gibt.
+
 ### Listen von Issues und Pull Requests
 
 Filter und Sortierung stehen in der URL (`src/lib/issue-search.ts`) und gehen an `GET …/issues`

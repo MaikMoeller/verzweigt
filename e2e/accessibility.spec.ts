@@ -13,6 +13,7 @@ import { FILES } from "./seed-files.ts";
  * "/" "/acme" "/acme/showcase" "/acme/showcase/tree/main/src" "/acme/showcase/blob/main/src/main.ts"
  * "/acme/showcase/commits/main" "/acme/showcase/commit/0000000" "/acme/showcase/releases" "/acme/showcase/branches"
  * "/acme/showcase/tree/${splat}" "/acme/showcase/blob/${splat}" (Ref und Pfad im Splat)
+ * "/acme/showcase/src/${splat}" (zeigt nichts, leitet auf /blob um; e2e/permalinks.spec.ts)
  * "/acme/showcase/issues" "/acme/showcase/issues/1" "/acme/showcase/milestones" "/acme/showcase/labels" "/acme/showcase/pulls"
  * "/acme/showcase/pulls/4" "/acme/showcase/pulls/4/commits" "/acme/showcase/pulls/4/files"
  * "/acme/showcase/compare/${splat}" (Basis...Kopf im Splat, "/acme/showcase/compare/main...develop")

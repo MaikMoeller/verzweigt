@@ -1,10 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { FolderTree } from "lucide-react";
 import { z } from "zod";
 import { Avatar } from "~/components/Avatar.tsx";
+import { CopyButton } from "~/components/CloneButton.tsx";
 import { DiffSummary, DiffTruncated, DiffViewSwitch } from "~/components/DiffNotices.tsx";
 import { DiffViewer } from "~/components/DiffViewer.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
+import { buttonVariants } from "~/components/ui/button.tsx";
 import { commitBody, commitTitle, shortSha } from "~/lib/format.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
@@ -63,9 +66,18 @@ function CommitPage() {
                 ))}
               </span>
             ) : null}
-            <span>
+            <span className="flex items-center gap-1.5">
               {m.commit_label()} <span className="font-mono text-foreground">{shortSha(commit.sha)}</span>
+              <CopyButton text={() => commit.sha} label={m.commit_copy_sha()} />
             </span>
+            <Link
+              to="/$owner/$repo/tree/$"
+              params={{ owner: params.owner, repo: params.repo, _splat: commit.sha }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <FolderTree aria-hidden="true" />
+              {m.commit_browse_files()}
+            </Link>
           </span>
         </div>
       </section>

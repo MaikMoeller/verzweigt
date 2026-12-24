@@ -30,7 +30,8 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 [roadmap](https://github.com/Speicherstadt/verzweigt/blob/main/ROADMAP.md)):
 
 - **Explore** the repositories of the instance, with search and sorting; pages for organisations and users.
-- **Browse code** with server-side syntax highlighting, linkable line ranges, raw view, download and copy; branches
+- **Browse code** with server-side syntax highlighting, linkable line ranges, permalinks to the version you see, raw
+  view, download and copy; file and folder addresses copied from Forgejo work too; branches
   and tags in a searchable picker; a list of branches to create a branch from a branch, tag or commit and to
   delete one (not the default or a protected branch); READMEs rendered like in Forgejo. Press `t` on any page of a repository to find
   a file, `w` to switch branch or tag and `?` for the list of shortcuts; single-key shortcuts can be turned off under

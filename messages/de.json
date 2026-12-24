@@ -8,6 +8,9 @@
   "breadcrumbs_label": "Pfad",
   "clone": "Klonen",
   "commit_label": "Commit",
+  "commit_copy_sha": "Commit-Hash kopieren",
+  "commit_browse_files": "Dateien ansehen",
+  "permalink": "Dauerhafter Link auf diese Fassung",
   "commit_parents": [
     {
       "declarations": ["input count", "local n = count: plural"],

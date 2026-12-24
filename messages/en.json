@@ -8,6 +8,9 @@
   "breadcrumbs_label": "Path",
   "clone": "Clone",
   "commit_label": "Commit",
+  "commit_copy_sha": "Copy commit hash",
+  "commit_browse_files": "Browse files",
+  "permalink": "Permalink: this version of the file",
   "commit_parents": [
     {
       "declarations": ["input count", "local n = count: plural"],

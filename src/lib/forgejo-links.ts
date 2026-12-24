@@ -88,6 +88,6 @@ export function rewriteForgejoLink(href: string, forgejo: string, target: "link"
 }
 
 /** „branch/main/docs“ → „main/docs“: Verzweigt löst die Art des Refs selbst auf */
-function stripRefKind(rest: string): string {
+export function stripRefKind(rest: string): string {
   return rest.replace(/^(branch|tag|commit)\//, "");
 }

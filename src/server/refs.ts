@@ -1,4 +1,5 @@
-import { looksLikeSha, refCandidates } from "../lib/paths.ts";
+import { stripRefKind } from "../lib/forgejo-links.ts";
+import { hasDotSegment, looksLikeSha, refCandidates } from "../lib/paths.ts";
 import type { RefInfo } from "../lib/types.ts";
 import { call, forgejo } from "./forgejo/client.ts";
 import type { Result } from "./forgejo/errors.ts";
@@ -46,15 +47,26 @@ export async function findRef(owner: string, repo: string, name: string): Promis
   return { ok: false, error: "not_found" };
 }
 
-export async function resolveSplat(
-  owner: string,
-  repo: string,
-  splat: string,
-): Promise<Result<RefInfo & { path: string }>> {
+type ResolvedSplat = Result<RefInfo & { path: string }>;
+
+async function firstRef(owner: string, repo: string, splat: string): Promise<ResolvedSplat> {
   for (const candidate of refCandidates(splat)) {
     const result = await findRef(owner, repo, candidate.ref);
     if (result.ok) return { ok: true, data: { ...result.data, path: candidate.path } };
     if (result.error !== "not_found") return result;
   }
   return { ok: false, error: "not_found" };
+}
+
+/**
+ * Adressen aus Forgejo nennen die Art des Refs davor (/commits/branch/main). Sie fällt erst weg, wenn es keinen Ref
+ * dieses Namens gibt, und nur einmal: Jede Runde fragt Forgejo nach allen Aufteilungen.
+ */
+export async function resolveSplat(owner: string, repo: string, splat: string): Promise<ResolvedSplat> {
+  // Git kennt keine Refs und Pfade mit „..“; fetch löste sie in der Adresse der API auf
+  if (hasDotSegment(splat)) return { ok: false, error: "not_found" };
+  const result = await firstRef(owner, repo, splat);
+  const stripped = stripRefKind(splat);
+  if (result.ok || result.error !== "not_found" || stripped === splat) return result;
+  return firstRef(owner, repo, stripped);
 }
