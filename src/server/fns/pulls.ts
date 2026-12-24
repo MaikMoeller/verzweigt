@@ -1,15 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type {
-  CommitSummary,
-  Page,
-  Pull,
-  PullFiles,
-  PullList,
-  PullPage,
-  Review,
-  ReviewThread,
-} from "../../lib/types.ts";
+import { hasDotSegment } from "../../lib/paths.ts";
+import type { PullList, PullSignals } from "../../lib/pull-list-types.ts";
+import type { CommitSummary, Page, Pull, PullFiles, PullPage, Review, ReviewThread } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { loadDiff } from "../diff.ts";
 import { call, forgejo } from "../forgejo/client.ts";
@@ -19,7 +12,7 @@ import { loadIssuePage } from "../issue-page.ts";
 import { renderMarkdown } from "../markdown.ts";
 import { isBehind, mergeStyles, scheduledAutoMerge, updateStyles } from "../merge.ts";
 import { loadPullDetails, loadPulls, loadRequiredApprovals, loadViewer } from "../pull-list.ts";
-import { toChecks, toPullParts, toPullSummary, toReview, toThreads } from "../pulls.ts";
+import { toChecks, toPullParts, toPullRef, toPullSignals, toPullSummary, toReview, toThreads } from "../pulls.ts";
 import { issueListSchema } from "./issues.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
@@ -75,31 +68,57 @@ async function loadReviews(path: Path): Promise<{ reviews: Review[]; threads: Re
 }
 
 /**
- * Pull Requests eines Repos mit Prüfungen, Konflikt, Entwurf, Review-Stand und Größe je Zeile. Status und Reviews
- * kommen nur für offene Pull Requests, je Zeile zwei Abfragen parallel, höchstens ISSUE_LIMIT Zeilen, dazu je
- * Ziel-Branch die Pflicht-Zustimmungen; nichts wird gespeichert. Die Zahlen für die Umschalter zählt die Issue-Liste mit denselben Filtern.
+ * Pull Requests eines Repos mit Konflikt, Entwurf und Größe je Zeile. Prüfungen und Reviews brauchen je offener Zeile
+ * eigene Abfragen; die Seite holt sie danach mit listPullSignals, damit die Liste nicht darauf wartet. Die Zahlen für
+ * die Umschalter zählt die Issue-Liste mit denselben Filtern.
  */
 export const listPulls = createServerFn({ method: "GET" })
   .validator(issueListSchema.omit({ type: true }))
   .handler(async ({ data }): Promise<PullList> => {
     const path = { owner: data.owner, repo: data.repo };
+    const page = { page: data.page, limit: ISSUE_LIMIT };
     const query = await resolveIssueQuery(path, { ...data, type: "pulls" });
-    if (!query) return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
+    if (!query) return { items: [], total: 0, ...page, counts: { open: 0, closed: 0 }, open: [] };
     const [{ pulls, total }, counts] = await Promise.all([
-      loadPulls(path, query, { state: data.state, page: data.page, limit: ISSUE_LIMIT }),
+      loadPulls(path, query, { state: data.state, ...page }),
       countIssues(path, query),
     ]);
+    const items = pulls.map((pull) => toPullSummary(path, pull, null, null));
+    return { items, total, ...page, counts, open: pulls.filter((pull) => pull.state === "open").map(toPullRef) };
+  });
+
+const refSchema = z.object({
+  number: z.number().int().min(1),
+  sha: z.string().regex(/^[0-9a-f]{40,64}$|^$/),
+  base: z
+    .string()
+    .max(255)
+    .refine((ref) => !hasDotSegment(ref)),
+  author: z.string().max(100),
+  teams: z.array(z.number().int()).max(100),
+});
+
+/**
+ * Prüfungen, Reviews und Pflicht-Zustimmungen zu den offenen Zeilen einer Liste, je Nummer: je Zeile zwei Abfragen
+ * parallel, höchstens ISSUE_LIMIT Zeilen, dazu eine je Ziel-Branch; nichts wird gespeichert. POST, weil 25 SHAs mit
+ * Branches in der Adresse die 8 KB sprengen können, die viele Proxys zulassen.
+ */
+export const listPullSignals = createServerFn({ method: "POST" })
+  .validator(z.object({ owner: name, repo: name, pulls: z.array(refSchema).max(ISSUE_LIMIT) }))
+  .handler(async ({ data }): Promise<Record<number, PullSignals>> => {
+    const path = { owner: data.owner, repo: data.repo };
     const [details, viewer, required] = await Promise.all([
-      Promise.all(pulls.map((pull) => (pull.state === "open" ? loadPullDetails(path, pull) : null))),
-      loadViewer(pulls),
-      loadRequiredApprovals(path, pulls),
+      Promise.all(data.pulls.map((pull) => loadPullDetails(path, pull))),
+      loadViewer(data.pulls),
+      loadRequiredApprovals(path, data.pulls),
     ]);
-    const items = pulls.map((pull, index) => {
-      const loaded = details[index];
-      const requiredApprovals = required.get(pull.base?.ref ?? "") ?? 1;
-      return toPullSummary(path, pull, loaded ? { ...loaded, requiredApprovals } : null, viewer);
-    });
-    return { items, total, page: data.page, limit: ISSUE_LIMIT, counts };
+    return Object.fromEntries(
+      data.pulls.map((pull, index) => {
+        const loaded = details[index] ?? { checks: "" as const, reviews: [] };
+        const requiredApprovals = required.get(pull.base) ?? 1;
+        return [pull.number, toPullSignals(pull, { ...loaded, requiredApprovals }, viewer)];
+      }),
+    );
   });
 
 /** Ein Pull Request mit Timeline, Reviews, Fäden, Prüfungen und dem, was der Merge braucht */

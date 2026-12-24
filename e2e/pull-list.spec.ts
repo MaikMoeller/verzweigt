@@ -47,6 +47,46 @@ test.describe("ohne Anmeldung", () => {
     await expect(page.getByRole("button", { name: /Waiting for me/ })).toHaveCount(0);
   });
 
+  test("die Zeilen stehen da, bevor Prüfungen und Reviews geladen sind", async ({ page }) => {
+    // Die Anfrage wird nur aufgehalten; die Antwort kommt von Forgejo
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/_serverFn/**", async (route) => {
+      if (route.request().method() === "POST") await gate.promise;
+      await route.continue();
+    });
+    await page.goto(`${QUEUE_PULLS}?filter=ready`);
+    await expect(page.getByRole("button", { name: /^All/ })).toContainText(String(ALL.length));
+    await expect(page.getByRole("button", { name: /^Ready/ })).toContainText("…");
+    await page.getByRole("button", { name: /^All/ }).click();
+    await expect(page.getByRole("link", { name: QUEUE.ready, exact: true })).toBeVisible();
+    await expect(page.getByText(/^(Approved|Not approved yet|Checks .+)$/)).toHaveCount(0);
+    await expect(page.getByRole("status").getByText("Loading checks and reviews…")).toBeAttached();
+    await page.setViewportSize({ width: 390, height: 800 });
+    const heights = () =>
+      page.locator("main li:has([data-row-link])").evaluateAll((rows) => rows.map((row) => row.clientHeight));
+    const before = await heights();
+    gate.resolve();
+    await expect(row(page, QUEUE.ready).getByText("Approved", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Ready/ })).toContainText("2");
+    await expect(page.getByText("Loading checks and reviews…")).toHaveCount(0);
+    // Auf dem Telefon bleibt jede Zeile so hoch, wie sie war
+    expect(before.length).toBe(ALL.length);
+    expect(await heights()).toEqual(before);
+  });
+
+  test("lassen sich Prüfungen und Reviews nicht laden, bleibt die Liste und lädt auf Wunsch neu", async ({ page }) => {
+    await page.route("**/_serverFn/**", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.continue(),
+    );
+    await page.goto(QUEUE_PULLS);
+    await expect(page.getByRole("alert")).toContainText("could not be loaded", { timeout: 20_000 });
+    await expect(page.getByRole("link", { name: QUEUE.ready, exact: true })).toBeVisible();
+    await expect(row(page, QUEUE.ready).getByText("Not approved yet")).toHaveCount(0);
+    await page.unroute("**/_serverFn/**");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(row(page, QUEUE.ready).getByText("Approved", { exact: true })).toBeVisible();
+  });
+
   test("der Kopf nennt den Stand auf jedem Tab und führt zum Merge-Panel", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     const status = page.getByRole("list", { name: "Status", exact: true });

@@ -361,32 +361,6 @@ export type Pull = Issue & {
   changedFiles: number;
 };
 
-/** Stand der Reviews in einer Zeile der Liste: angeforderte Änderungen gehen vor Zustimmung */
-export type ReviewStatus = "approved" | "changes_requested" | "none";
-
-/**
- * Eine Zeile der Liste der Pull Requests. Prüfungen, Reviews und „wartet auf mich“ gibt es nur für offene; bei
- * geschlossenen sind sie leer.
- */
-export type PullSummary = IssueSummary & {
-  mergeable: boolean;
-  checks: CheckState | "";
-  review: ReviewStatus;
-  /** Offizielle Zustimmungen, wie der Branch-Schutz sie zählt (GetGrantedApprovalsCount in models/issues/pull.go) */
-  approvals: number;
-  /** Pflicht-Zustimmungen des Ziel-Branches (`required_approvals` aus GET …/branches/{branch}), 0 ohne Schutz */
-  requiredApprovals: number;
-  waitingOnViewer: boolean;
-  additions: number;
-  deletions: number;
-  changedFiles: number;
-};
-
-export type PullList = Page<PullSummary> & { counts: { open: number; closed: number } };
-
-/** Die Inbox über alle Repos (/pulls), mit den Organisationen der Person für die Auswahl des Besitzers */
-export type Inbox = Page<PullSummary> & { orgs: string[] };
-
 /** Die Unterhaltung eines Pull Requests; was das Merge-Panel braucht, steht in MergeState */
 export type PullPage = Omit<IssuePage, "issue"> &
   MergeState & {

@@ -244,11 +244,12 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert
   `mergeable`, `draft`, `head.sha` und die Größe, kennt aber keine Textsuche und Labels und Meilensteine nur als ID.
-  Mit Suche, Label oder Meilenstein sucht deshalb die Issue-Liste, und je Treffer kommt `GET …/pulls/{index}`. Je
-  offener Zeile laden parallel der kombinierte Status des Kopf-Commits und die Reviews: zwei Abfragen je Zeile (mit
-  Suche, Label oder Meilenstein drei) bei 25 Zeilen je Seite, dazu je Ziel-Branch `GET …/branches/{branch}` für die Pflicht-Zustimmungen
-  (`required_approvals`, für alle mit Leserecht) und angemeldet einmal die Teams der Person, wenn eine Zeile ein Team
-  anfragt.
+  Mit Suche, Label oder Meilenstein sucht deshalb die Issue-Liste, und je Treffer kommt `GET …/pulls/{index}`. Die
+  Zeilen stehen damit sofort da. Prüfungen und Reviews holt die Seite danach in einer Anfrage (`listPullSignals`,
+  `usePullSignals`; bis dahin Platzhalter, bei einem Fehler ein Hinweis mit „Erneut versuchen“): je offener Zeile
+  parallel der kombinierte Status des Kopf-Commits und die Reviews, dazu je Ziel-Branch `GET …/branches/{branch}`
+  für die Pflicht-Zustimmungen (`required_approvals`, für alle mit Leserecht) und angemeldet einmal die Teams der
+  Person, wenn eine Zeile ein Team anfragt.
   Für „wartet auf mich“ zählt das letzte entscheidende Review der Person, nicht `requested_reviewers`
   ([Grenzen der API](ROADMAP.md#grenzen-der-api)). Die Schnellfilter „bereit“, „kaputt“ und „wartet auf mich“
   (Suchparameter `filter`) wirken im Browser auf die geladene Seite; die Entscheidung steht in

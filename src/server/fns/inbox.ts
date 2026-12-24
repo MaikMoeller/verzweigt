@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { INBOX_GROUPS } from "../../lib/inbox.ts";
-import type { Inbox } from "../../lib/types.ts";
+import type { Inbox } from "../../lib/pull-list-types.ts";
 import { currentSession } from "../auth/session.ts";
 import { loadInbox, loadOrgs } from "../inbox.ts";
 import { ISSUE_LIMIT } from "../issue-list.ts";

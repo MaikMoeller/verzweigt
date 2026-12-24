@@ -1,5 +1,5 @@
 import { matchesPullFilter, type PullFilter } from "~/lib/pull-filters.ts";
-import type { PullSummary } from "~/lib/types.ts";
+import type { PullSummary } from "~/lib/pull-list-types.ts";
 import { m } from "~/paraglide/messages.js";
 import { segmentClass } from "../ui/segmented.ts";
 
@@ -19,11 +19,14 @@ export function PullQuickFilters({
   pulls,
   active,
   signedIn,
+  loading = false,
   select,
 }: {
   pulls: PullSummary[];
   active: PullFilter | "";
   signedIn: boolean;
+  /** Prüfungen und Reviews laden noch: nur „alle“ hat schon eine Zahl */
+  loading?: boolean;
   select: (filter: PullFilter | "") => void;
 }) {
   const filters: (PullFilter | "")[] = signedIn ? ["", "ready", "broken", "waiting"] : ["", "ready", "broken"];
@@ -41,7 +44,7 @@ export function PullQuickFilters({
           >
             {LABEL[filter]()}
             <span className="text-muted-foreground">
-              {pulls.filter((pull) => matchesPullFilter(pull, filter)).length}
+              {loading && filter ? "…" : pulls.filter((pull) => matchesPullFilter(pull, filter)).length}
             </span>
           </button>
         ))}

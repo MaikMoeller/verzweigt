@@ -647,6 +647,7 @@
     }
   ],
   "review_comment_line": "Diese Zeile kommentieren",
+  "pulls_signals_failed": "Prüfungen und Reviews ließen sich nicht laden.",
   "pulls_search_placeholder": "Pull Requests durchsuchen…",
   "pulls_filters_label": "Schnellfilter",
   "pulls_filter_all": "Alle",
@@ -654,6 +655,7 @@
   "pulls_filter_broken": "Kaputt",
   "pulls_filter_waiting": "Wartet auf mich",
   "pulls_filter_page_note": "Die Schnellfilter betrachten nur die Pull Requests auf dieser Seite.",
+  "pulls_signals_loading": "Prüfungen und Reviews werden geladen…",
   "pulls_filter_empty": "Kein Pull Request auf dieser Seite passt",
   "pulls_filter_empty_text": "Versuche die nächste Seite oder zeige alle Pull Requests.",
   "pull_row_status": "Stand",

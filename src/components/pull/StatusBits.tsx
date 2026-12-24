@@ -1,7 +1,8 @@
 import { CircleAlert, CircleCheck, CircleDot, CircleX, GitPullRequestDraft } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "~/lib/cn.ts";
-import type { CheckState, ReviewStatus } from "~/lib/types.ts";
+import type { ReviewStatus } from "~/lib/pull-list-types.ts";
+import type { CheckState } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { CHECK_ICON, CHECK_SHORT } from "./CheckBits.tsx";
 
@@ -37,18 +38,8 @@ export function StatusItem({
   );
 }
 
-/** Prüfungen, Konflikt, Entwurf und Reviews eines offenen Pull Requests, in der Liste und in seinem Kopf */
-export function PullStateItems({
-  checks,
-  conflict,
-  draft,
-  review,
-}: {
-  checks: CheckState | "";
-  conflict: boolean;
-  draft: boolean;
-  review: ReviewStatus;
-}) {
+/** Prüfungen und Reviews eines offenen Pull Requests, in der Liste (nachgeladen) und in seinem Kopf */
+export function SignalItems({ checks, review }: { checks: CheckState | ""; review: ReviewStatus }) {
   const verdict = REVIEW[review];
   return (
     <>
@@ -57,6 +48,17 @@ export function PullStateItems({
           {CHECK_SHORT[checks]()}
         </StatusItem>
       ) : null}
+      <StatusItem icon={verdict.icon} className={verdict.className}>
+        {verdict.text()}
+      </StatusItem>
+    </>
+  );
+}
+
+/** Konflikt und Entwurf; beides kommt schon mit dem Pull Request selbst */
+export function PullStateItems({ conflict, draft }: { conflict: boolean; draft: boolean }) {
+  return (
+    <>
       {conflict ? (
         <StatusItem icon={<CircleAlert aria-hidden="true" />} className="text-warning-foreground">
           {m.pull_conflict()}
@@ -67,9 +69,6 @@ export function PullStateItems({
           {m.pull_state_draft()}
         </StatusItem>
       ) : null}
-      <StatusItem icon={verdict.icon} className={verdict.className}>
-        {verdict.text()}
-      </StatusItem>
     </>
   );
 }

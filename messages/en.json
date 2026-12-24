@@ -647,6 +647,7 @@
     }
   ],
   "review_comment_line": "Comment on this line",
+  "pulls_signals_failed": "Checks and reviews could not be loaded.",
   "pulls_search_placeholder": "Search pull requests…",
   "pulls_filters_label": "Quick filters",
   "pulls_filter_all": "All",
@@ -654,6 +655,7 @@
   "pulls_filter_broken": "Broken",
   "pulls_filter_waiting": "Waiting for me",
   "pulls_filter_page_note": "Quick filters only look at the pull requests on this page.",
+  "pulls_signals_loading": "Loading checks and reviews…",
   "pulls_filter_empty": "No pull request on this page matches",
   "pulls_filter_empty_text": "Try the next page or show all pull requests.",
   "pull_row_status": "Status",

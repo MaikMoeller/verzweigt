@@ -3,7 +3,7 @@ import { ArrowDown, CircleAlert } from "lucide-react";
 import { hasConflict, reviewStatus } from "~/lib/pull-filters.ts";
 import type { PullPage } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
-import { PullStateItems, StatusItem } from "./StatusBits.tsx";
+import { PullStateItems, SignalItems, StatusItem } from "./StatusBits.tsx";
 
 /** Anker des Merge-Panels unter der Unterhaltung */
 export const MERGE_ANCHOR = "merge";
@@ -21,13 +21,9 @@ export function MergeStatus({ owner, repo, page }: { owner: string; repo: string
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px]">
       <ul aria-label={m.pull_row_status()} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <PullStateItems
-          checks={checks.state}
-          conflict={hasConflict(pull)}
-          // „Entwurf“ steht schon im Zustand darüber
-          draft={false}
-          review={reviewStatus(reviews)}
-        />
+        <SignalItems checks={checks.state} review={reviewStatus(reviews)} />
+        {/* „Entwurf“ steht schon im Zustand darüber */}
+        <PullStateItems conflict={hasConflict(pull)} draft={false} />
         {dependencies?.blockedBy.some((issue) => issue.state === "open") ? (
           <StatusItem icon={<CircleAlert aria-hidden="true" />} className="text-warning-foreground">
             {m.pull_blocked()}

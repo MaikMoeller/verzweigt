@@ -26,7 +26,7 @@ import { getLabelCounts, listLabels } from "~/server/fns/labels.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
 import { getOrgMembers, getOrgProfile, getOrgRole, getOrgTeam, getOrgTeams } from "~/server/fns/org.ts";
-import { getPullCommits, getPullFiles, getPullPage, listPulls } from "~/server/fns/pulls.ts";
+import { getPullCommits, getPullFiles, getPullPage } from "~/server/fns/pulls.ts";
 import { getReactions } from "~/server/fns/reactions.ts";
 import { listRefs } from "~/server/fns/refs.ts";
 import { getRelease, getReleases } from "~/server/fns/releases.ts";
@@ -48,7 +48,7 @@ import { listWebhooks } from "~/server/fns/webhooks.ts";
  * useSuspenseQuery mit denselben Optionen. Die Schlüssel beginnen mit der Art, dann Owner und Repo.
  */
 
-type RepoKey = { owner: string; repo: string };
+export type RepoKey = { owner: string; repo: string };
 type SplatKey = RepoKey & { splat: string };
 
 export const appInfoQuery = () =>
@@ -151,7 +151,7 @@ export const releaseQuery = ({ owner, repo, id }: RepoKey & { id: number }) =>
 export const dashboardQuery = ({ page }: { page: number }) =>
   queryOptions({ queryKey: ["dashboard", page], queryFn: () => getDashboard({ data: { page } }) });
 
-type IssueFilters = {
+export type IssueFilters = {
   type?: "issues" | "pulls";
   state: "open" | "closed";
   q: string;
@@ -171,13 +171,6 @@ export const pinnedIssuesQuery = ({ owner, repo }: RepoKey) =>
   queryOptions({
     queryKey: ["issues", owner, repo, "pinned"],
     queryFn: () => listPinnedIssues({ data: { owner, repo } }),
-  });
-
-/** Pull Requests mit Prüfungen und Reviews; die Schnellfilter wirken im Browser auf die Seite und fehlen im Schlüssel */
-export const pullListQuery = ({ owner, repo, ...filters }: RepoKey & Omit<IssueFilters, "type">) =>
-  queryOptions({
-    queryKey: ["pull-list", owner, repo, filters],
-    queryFn: () => listPulls({ data: { owner, repo, ...filters } }),
   });
 
 export const issueQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>
