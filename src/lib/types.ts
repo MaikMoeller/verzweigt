@@ -287,6 +287,8 @@ export type IssuePage = {
   milestones: Milestone[];
   /** Was dieses Issue blockiert und was es blockiert; null, wenn das Repo Abhängigkeiten nicht nutzt */
   dependencies: Dependencies | null;
+  /** Größe, bis zu der sich Dateien anhängen lassen; null ohne Anmeldung oder wenn die Instanz keine annimmt */
+  uploadLimit: number | null;
   /** Repo archiviert: nichts lässt sich ändern */
   archived: boolean;
   /** Schreibrecht am nicht archivierten Repo: Labels, Meilenstein, Schließen fremder Issues */

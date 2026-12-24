@@ -75,6 +75,10 @@ describe("assetFailure", () => {
       "type_forbidden",
     );
     expect(assetFailure(400, json("Missing 'name' parameter"))).toBe("name_invalid");
+    expect(assetFailure(422, json("This file extension or type is not allowed to be uploaded."))).toBe(
+      "type_forbidden",
+    );
+    expect(assetFailure(423, json("<Repository 1:a/b> is archived"))).toBe("forbidden");
     expect(assetFailure(404, json("Attachment is not enabled"))).toBe("disabled");
     expect(assetFailure(404, "")).toBe("not_found");
     expect(assetFailure(413, "")).toBe("quota");

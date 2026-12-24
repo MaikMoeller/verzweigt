@@ -36,6 +36,9 @@ export function forgejoUrl(forgejo: string, page: Page): string {
 /** Was ein Link aus gerendertem Markdown in Verzweigt wird */
 export type Rewritten = { href: string; internal: boolean };
 
+/** Anhang eines Issues oder Kommentars, mit oder ohne Repo davor: für beide dieselbe Adresse in Verzweigt */
+const ATTACHMENT_LINK = /^(?:\/[^/]+\/[^/]+)?\/attachments\/([0-9a-f-]{36})$/;
+
 const FORGEJO_REPO_LINK = /^\/([^/]+)\/([^/]+)\/(src|raw|media|commit|commits|releases)(?:\/(.*))?$/;
 
 /**
@@ -53,6 +56,8 @@ export function rewriteForgejoLink(href: string, forgejo: string, target: "link"
 
   const [path = "", hash = ""] = pathAndQuery.split("#", 2);
   const suffix = hash ? `#${hash}` : "";
+  const attachment = ATTACHMENT_LINK.exec(path.split("?")[0] ?? "");
+  if (attachment) return { href: `/attachments/${attachment[1]}`, internal: true };
   const match = FORGEJO_REPO_LINK.exec(path.split("?")[0] ?? "");
   if (!match) return { href: `${forgejo}${pathAndQuery}`, internal: false };
   const [, owner, repo, section, rest = ""] = match;

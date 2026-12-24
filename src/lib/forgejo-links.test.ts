@@ -36,6 +36,14 @@ describe("forgejoUrl for settings", () => {
 });
 
 describe("rewriteForgejoLink", () => {
+  it("points attachments with and without a repository at the same address", () => {
+    const path = "/attachments/2e434ee2-6eb6-4a9a-9189-5dbc47f24004";
+    expect(rewriteForgejoLink(`${F}/acme/app${path}`, F, "image")).toEqual({ href: path, internal: true });
+    expect(rewriteForgejoLink(`${F}${path}`, F)).toEqual({ href: path, internal: true });
+    expect(rewriteForgejoLink(path, F).href).toBe(path);
+    expect(rewriteForgejoLink(`https://example.org${path}`, F).internal).toBe(false);
+  });
+
   it("points files, folders and images at Verzweigt", () => {
     expect(rewriteForgejoLink("/acme/app/src/branch/main/docs/guide.md#setup", F)).toEqual({
       href: "/acme/app/blob/main/docs/guide.md#setup",

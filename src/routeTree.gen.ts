@@ -18,6 +18,7 @@ import { Route as PullsRouteImport } from './routes/pulls'
 import { Route as OwnerIndexRouteImport } from './routes/$owner/index'
 import { Route as OwnerRepoRouteRouteImport } from './routes/$owner/$repo/route'
 import { Route as ApiAvatarRouteImport } from './routes/api/avatar'
+import { Route as AttachmentsUuidRouteImport } from './routes/attachments.$uuid'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
@@ -68,6 +69,7 @@ import { Route as OrgOrgSettingsLabelsRouteImport } from './routes/org/$org/sett
 import { Route as OrgOrgSettingsMembersRouteImport } from './routes/org/$org/settings/members'
 import { Route as OwnerRepoActionsArtifactsArtifactRouteImport } from './routes/$owner/$repo/actions/artifacts/$artifact'
 import { Route as OwnerRepoActionsRunsRunRouteImport } from './routes/$owner/$repo/actions/runs/$run'
+import { Route as OwnerRepoIssuesNumberUploadRouteImport } from './routes/$owner/$repo/issues/$number_.upload'
 import { Route as OwnerRepoPullsNumberIndexRouteImport } from './routes/$owner/$repo/pulls/$number/index'
 import { Route as OwnerRepoPullsNumberCommitsRouteImport } from './routes/$owner/$repo/pulls/$number/commits'
 import { Route as OwnerRepoPullsNumberFilesRouteImport } from './routes/$owner/$repo/pulls/$number/files'
@@ -120,6 +122,11 @@ const OwnerRepoRouteRoute = OwnerRepoRouteRouteImport.update({
 const ApiAvatarRoute = ApiAvatarRouteImport.update({
   id: '/api/avatar',
   path: '/api/avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AttachmentsUuidRoute = AttachmentsUuidRouteImport.update({
+  id: '/attachments/$uuid',
+  path: '/attachments/$uuid',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -380,6 +387,12 @@ const OwnerRepoActionsRunsRunRoute = OwnerRepoActionsRunsRunRouteImport.update({
   path: '/actions/runs/$run',
   getParentRoute: () => OwnerRepoRouteRoute,
 } as any)
+const OwnerRepoIssuesNumberUploadRoute =
+  OwnerRepoIssuesNumberUploadRouteImport.update({
+    id: '/issues/$number_/upload',
+    path: '/issues/$number/upload',
+    getParentRoute: () => OwnerRepoRouteRoute,
+  } as any)
 const OwnerRepoPullsNumberIndexRoute =
   OwnerRepoPullsNumberIndexRouteImport.update({
     id: '/',
@@ -438,6 +451,7 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo': typeof OwnerRepoRouteRouteWithChildren
   '/user/settings': typeof UserSettingsRouteRouteWithChildren
   '/api/avatar': typeof ApiAvatarRoute
+  '/attachments/$uuid': typeof AttachmentsUuidRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
@@ -488,6 +502,7 @@ export interface FileRoutesByFullPath {
   '/org/$org/settings/': typeof OrgOrgSettingsIndexRoute
   '/$owner/$repo/actions/artifacts/$artifact': typeof OwnerRepoActionsArtifactsArtifactRoute
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
+  '/$owner/$repo/issues/$number/upload': typeof OwnerRepoIssuesNumberUploadRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
   '/$owner/$repo/releases/$release/edit': typeof OwnerRepoReleasesReleaseEditRoute
@@ -505,6 +520,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/pulls': typeof PullsRoute
   '/api/avatar': typeof ApiAvatarRoute
+  '/attachments/$uuid': typeof AttachmentsUuidRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
@@ -552,6 +568,7 @@ export interface FileRoutesByTo {
   '/org/$org/settings': typeof OrgOrgSettingsIndexRoute
   '/$owner/$repo/actions/artifacts/$artifact': typeof OwnerRepoActionsArtifactsArtifactRoute
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
+  '/$owner/$repo/issues/$number/upload': typeof OwnerRepoIssuesNumberUploadRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
   '/$owner/$repo/releases/$release/edit': typeof OwnerRepoReleasesReleaseEditRoute
@@ -572,6 +589,7 @@ export interface FileRoutesById {
   '/$owner/$repo': typeof OwnerRepoRouteRouteWithChildren
   '/user/settings': typeof UserSettingsRouteRouteWithChildren
   '/api/avatar': typeof ApiAvatarRoute
+  '/attachments/$uuid': typeof AttachmentsUuidRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
@@ -622,6 +640,7 @@ export interface FileRoutesById {
   '/org/$org/settings/': typeof OrgOrgSettingsIndexRoute
   '/$owner/$repo/actions/artifacts/$artifact': typeof OwnerRepoActionsArtifactsArtifactRoute
   '/$owner/$repo/actions/runs/$run': typeof OwnerRepoActionsRunsRunRoute
+  '/$owner/$repo/issues/$number_/upload': typeof OwnerRepoIssuesNumberUploadRoute
   '/$owner/$repo/pulls/$number/commits': typeof OwnerRepoPullsNumberCommitsRoute
   '/$owner/$repo/pulls/$number/files': typeof OwnerRepoPullsNumberFilesRoute
   '/$owner/$repo/releases/$release/edit': typeof OwnerRepoReleasesReleaseEditRoute
@@ -643,6 +662,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo'
     | '/user/settings'
     | '/api/avatar'
+    | '/attachments/$uuid'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
@@ -693,6 +713,7 @@ export interface FileRouteTypes {
     | '/org/$org/settings/'
     | '/$owner/$repo/actions/artifacts/$artifact'
     | '/$owner/$repo/actions/runs/$run'
+    | '/$owner/$repo/issues/$number/upload'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
     | '/$owner/$repo/releases/$release/edit'
@@ -710,6 +731,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/pulls'
     | '/api/avatar'
+    | '/attachments/$uuid'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
@@ -757,6 +779,7 @@ export interface FileRouteTypes {
     | '/org/$org/settings'
     | '/$owner/$repo/actions/artifacts/$artifact'
     | '/$owner/$repo/actions/runs/$run'
+    | '/$owner/$repo/issues/$number/upload'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
     | '/$owner/$repo/releases/$release/edit'
@@ -776,6 +799,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo'
     | '/user/settings'
     | '/api/avatar'
+    | '/attachments/$uuid'
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
@@ -826,6 +850,7 @@ export interface FileRouteTypes {
     | '/org/$org/settings/'
     | '/$owner/$repo/actions/artifacts/$artifact'
     | '/$owner/$repo/actions/runs/$run'
+    | '/$owner/$repo/issues/$number_/upload'
     | '/$owner/$repo/pulls/$number/commits'
     | '/$owner/$repo/pulls/$number/files'
     | '/$owner/$repo/releases/$release/edit'
@@ -846,6 +871,7 @@ export interface RootRouteChildren {
   OwnerRepoRouteRoute: typeof OwnerRepoRouteRouteWithChildren
   UserSettingsRouteRoute: typeof UserSettingsRouteRouteWithChildren
   ApiAvatarRoute: typeof ApiAvatarRoute
+  AttachmentsUuidRoute: typeof AttachmentsUuidRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
@@ -916,6 +942,13 @@ declare module '@tanstack/react-router' {
       path: '/api/avatar'
       fullPath: '/api/avatar'
       preLoaderRoute: typeof ApiAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/attachments/$uuid': {
+      id: '/attachments/$uuid'
+      path: '/attachments/$uuid'
+      fullPath: '/attachments/$uuid'
+      preLoaderRoute: typeof AttachmentsUuidRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth/callback': {
@@ -1268,6 +1301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRepoActionsRunsRunRouteImport
       parentRoute: typeof OwnerRepoRouteRoute
     }
+    '/$owner/$repo/issues/$number_/upload': {
+      id: '/$owner/$repo/issues/$number_/upload'
+      path: '/issues/$number/upload'
+      fullPath: '/$owner/$repo/issues/$number/upload'
+      preLoaderRoute: typeof OwnerRepoIssuesNumberUploadRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
     '/$owner/$repo/pulls/$number/': {
       id: '/$owner/$repo/pulls/$number/'
       path: '/'
@@ -1399,6 +1439,7 @@ interface OwnerRepoRouteRouteChildren {
   OwnerRepoReleasesIndexRoute: typeof OwnerRepoReleasesIndexRoute
   OwnerRepoActionsArtifactsArtifactRoute: typeof OwnerRepoActionsArtifactsArtifactRoute
   OwnerRepoActionsRunsRunRoute: typeof OwnerRepoActionsRunsRunRoute
+  OwnerRepoIssuesNumberUploadRoute: typeof OwnerRepoIssuesNumberUploadRoute
   OwnerRepoReleasesReleaseEditRoute: typeof OwnerRepoReleasesReleaseEditRoute
   OwnerRepoReleasesReleaseUploadRoute: typeof OwnerRepoReleasesReleaseUploadRoute
   OwnerRepoReleasesReleaseAssetsAssetRoute: typeof OwnerRepoReleasesReleaseAssetsAssetRoute
@@ -1431,6 +1472,7 @@ const OwnerRepoRouteRouteChildren: OwnerRepoRouteRouteChildren = {
   OwnerRepoActionsArtifactsArtifactRoute:
     OwnerRepoActionsArtifactsArtifactRoute,
   OwnerRepoActionsRunsRunRoute: OwnerRepoActionsRunsRunRoute,
+  OwnerRepoIssuesNumberUploadRoute: OwnerRepoIssuesNumberUploadRoute,
   OwnerRepoReleasesReleaseEditRoute: OwnerRepoReleasesReleaseEditRoute,
   OwnerRepoReleasesReleaseUploadRoute: OwnerRepoReleasesReleaseUploadRoute,
   OwnerRepoReleasesReleaseAssetsAssetRoute:
@@ -1497,6 +1539,7 @@ const rootRouteChildren: RootRouteChildren = {
   OwnerRepoRouteRoute: OwnerRepoRouteRouteWithChildren,
   UserSettingsRouteRoute: UserSettingsRouteRouteWithChildren,
   ApiAvatarRoute: ApiAvatarRoute,
+  AttachmentsUuidRoute: AttachmentsUuidRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLogoutRoute: AuthLogoutRoute,

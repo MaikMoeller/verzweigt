@@ -32,7 +32,9 @@ const SAFE_TYPES: Record<string, string> = {
 /** Content-Type einer Rohdatei nach der Endung: bekannte Medien wie sie sind, alles andere als Text oder Bytes */
 export function rawContentType(path: string, binary: boolean): string {
   const extension = path.split(".").pop()?.toLowerCase() ?? "";
-  return SAFE_TYPES[extension] ?? (binary ? "application/octet-stream" : "text/plain; charset=utf-8");
+  // Nur eigene Einträge: „x.constructor“ träfe sonst den Prototyp
+  if (Object.hasOwn(SAFE_TYPES, extension)) return SAFE_TYPES[extension] as string;
+  return binary ? "application/octet-stream" : "text/plain; charset=utf-8";
 }
 
 /** Content-Disposition mit Dateinamen nach RFC 6266 (ASCII-Ersatz und UTF-8) */

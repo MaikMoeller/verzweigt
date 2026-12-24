@@ -1,4 +1,5 @@
 import type { IssuePage } from "../lib/types.ts";
+import { loadUploadSettings } from "./attachments.ts";
 import { currentSession } from "./auth/session.ts";
 import { loadDependencies } from "./dependencies.ts";
 import { unwrap } from "./fns/shared.ts";
@@ -43,7 +44,7 @@ export async function loadIssuePage(
   const archived = apiRepo.archived ?? false;
   const canTriage = (apiRepo.permissions?.push ?? false) && !archived;
   const canPin = (apiRepo.permissions?.admin ?? false) && !archived;
-  const [labels, milestones, body, timeline] = await Promise.all([
+  const [labels, milestones, body, timeline, uploads] = await Promise.all([
     canTriage ? loadRepoAndOrgLabels(owner, repo) : [],
     canTriage
       ? call(() =>
@@ -54,6 +55,7 @@ export async function loadIssuePage(
       : Promise.resolve(null),
     apiIssue.body ? renderMarkdown(apiIssue.body, path) : Promise.resolve(null),
     renderItems(toTimeline(unwrap(timelineResult)), owner, repo),
+    session ? loadUploadSettings() : null,
   ]);
   const issue = { ...toIssue(apiIssue), bodyHtml: body?.ok ? body.data : "" };
   const page: IssuePage = {
@@ -65,6 +67,7 @@ export async function loadIssuePage(
     ),
     milestones: milestones?.ok ? milestones.data.map(toMilestone) : [],
     dependencies,
+    uploadLimit: uploads?.enabled ? uploads.maxBytes : null,
     archived,
     canTriage,
     canPin,

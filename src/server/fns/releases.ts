@@ -8,12 +8,12 @@ import {
   type ReleaseResult,
 } from "../../lib/release-types.ts";
 import type { Page, Release } from "../../lib/types.ts";
+import { loadUploadSettings } from "../attachments.ts";
 import { currentSession } from "../auth/session.ts";
 import { refusable } from "../branches.ts";
 import { config } from "../config.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { renderMarkdown } from "../markdown.ts";
-import { loadUploadSettings } from "../release-assets.ts";
 import { assetFailure, releaseFailure, toRelease, toReleaseDetail } from "../releases.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 

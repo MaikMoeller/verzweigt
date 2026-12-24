@@ -97,8 +97,10 @@ export function releaseFailure(status: number, body: string): ReleaseFailure {
 export function assetFailure(status: number, body: string): AssetFailure {
   const text = messageOf(body).toLowerCase();
   if (status === 400) return text.includes("file type") ? "type_forbidden" : "name_invalid";
+  // Bei Issues und Kommentaren statt 400
+  if (status === 422 && text.includes("not allowed")) return "type_forbidden";
   if (status === 413) return "quota";
-  if (status === 401 || status === 403) return "forbidden";
+  if (status === 401 || status === 403 || status === 423) return "forbidden";
   if (status === 404) return text.includes("not enabled") ? "disabled" : "not_found";
   return "unknown";
 }

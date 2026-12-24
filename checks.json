@@ -12,6 +12,8 @@
       "/raw/\\$$",
       "/actions/artifacts/\\$artifact$",
       "/releases/\\$release/(upload|assets/\\$asset)$",
+      "^/attachments/\\$uuid$",
+      "/issues/\\$number/upload$",
       "^/healthz$"
     ]
   },

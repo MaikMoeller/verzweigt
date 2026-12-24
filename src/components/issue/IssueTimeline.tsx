@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import type { IssuePage, TimelineItem, Viewer } from "~/lib/types.ts";
 import { deleteComment, editComment, editIssue } from "~/server/fns/issue-actions.ts";
 import { CommentCard } from "./CommentCard.tsx";
-import { commentEditor } from "./permissions.ts";
+import { commentEditor, uploadTarget } from "./permissions.ts";
 import { TimelineEvent } from "./TimelineEvent.tsx";
 import { useIssueAction } from "./use-issue-action.ts";
 import { useReactions } from "./use-reactions.tsx";
@@ -33,6 +33,7 @@ export function IssueTimeline({
   );
   const removeComment = useIssueAction(key, (id: number) => deleteComment({ data: { owner, repo, id } }));
   const mayEdit = commentEditor(page, viewer);
+  const uploads = uploadTarget(page, viewer);
   const reactions = useReactions(owner, repo, page, viewer);
   return (
     <div className="flex flex-col gap-3">
@@ -47,6 +48,7 @@ export function IssueTimeline({
         canEdit={canEditIssue}
         onSave={(body) => saveBody.mutateAsync(body)}
         footer={reactions()}
+        uploads={uploads}
       />
       {timeline.map((item) =>
         item.kind === "review" ? (
@@ -65,6 +67,7 @@ export function IssueTimeline({
             onSave={(body) => saveComment.mutateAsync({ id: item.id, body })}
             onDelete={mayEdit(item.actor.login) ? () => removeComment.mutateAsync(item.id) : undefined}
             footer={reactions(item.id)}
+            uploads={uploads}
           />
         ) : (
           <TimelineEvent key={item.id} item={item} owner={owner} repo={repo} isPull={issue.isPull} />

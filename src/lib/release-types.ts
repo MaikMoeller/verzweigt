@@ -30,6 +30,9 @@ export type AssetFailure =
 
 export type AssetResult = { ok: true } | { ok: false; reason: AssetFailure };
 
+/** Antwort von Verzweigt auf einen Upload; `uuid` ist der neue Anhang unter /attachments/{uuid} */
+export type UploadResult = { ok: true; uuid: string } | { ok: false; reason: AssetFailure };
+
 /** Ein Release zum Bearbeiten: Notizen als Markdown, dazu, ob und wie groß Anhänge hochgeladen werden dürfen */
 export type ReleaseDetail = {
   id: number;

@@ -4,7 +4,7 @@ import { CommentArea } from "~/components/issue/CommentArea.tsx";
 import { IssueHeader } from "~/components/issue/IssueHeader.tsx";
 import { IssueSidebar } from "~/components/issue/IssueSidebar.tsx";
 import { IssueTimeline } from "~/components/issue/IssueTimeline.tsx";
-import { issuePermissions } from "~/components/issue/permissions.ts";
+import { issuePermissions, uploadTarget } from "~/components/issue/permissions.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { issueQuery, viewerQuery } from "~/queries/index.ts";
@@ -45,6 +45,7 @@ function IssueRoute() {
             canComment={page.canComment}
             canClose={canEditIssue}
             returnTo={`/${owner}/${repo}/issues/${issue.number}`}
+            uploads={uploadTarget(page, viewer)}
           />
         </div>
         <IssueSidebar owner={owner} repo={repo} page={page} />

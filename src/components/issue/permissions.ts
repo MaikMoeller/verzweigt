@@ -1,3 +1,4 @@
+import type { UploadTarget } from "~/lib/attachments.ts";
 import type { IssuePage, Viewer } from "~/lib/types.ts";
 
 /**
@@ -9,6 +10,15 @@ export function issuePermissions(page: Pick<IssuePage, "issue" | "archived" | "c
   const isAuthor = viewer !== null && viewer.login === page.issue.author.login;
   const canEditIssue = page.canTriage || (isAuthor && !page.issue.locked && !page.archived);
   return { isAuthor, canEditIssue };
+}
+
+/** Wohin der Editor Dateien hochlädt; Forgejo erlaubt es, wem das Issue gehört oder wer Schreibrecht hat */
+export function uploadTarget(
+  page: Pick<IssuePage, "issue" | "archived" | "canTriage" | "uploadLimit">,
+  viewer: Viewer | null,
+): UploadTarget | undefined {
+  if (page.uploadLimit === null || !issuePermissions(page, viewer).canEditIssue) return undefined;
+  return { number: page.issue.number, maxBytes: page.uploadLimit };
 }
 
 /** Wie Forgejo: Kommentare bearbeitet, wer sie geschrieben hat oder Schreibrecht hat, auch im gesperrten Issue */

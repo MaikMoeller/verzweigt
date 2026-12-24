@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CircleCheck, CircleDot } from "lucide-react";
 import { useState } from "react";
 import { mutationErrorText } from "~/components/mutation-error.ts";
+import type { UploadTarget } from "~/lib/attachments.ts";
 import type { Dependencies, Issue } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { addComment, editIssue } from "~/server/fns/issue-actions.ts";
@@ -25,12 +26,14 @@ export function CommentForm({
   issue,
   dependencies,
   canClose,
+  uploads,
 }: {
   owner: string;
   repo: string;
   issue: Issue;
   dependencies: Dependencies | null;
   canClose: boolean;
+  uploads?: UploadTarget;
 }) {
   const key = { owner, repo, number: issue.number };
   const client = useQueryClient();
@@ -45,7 +48,8 @@ export function CommentForm({
     await editIssue({ data: { ...key, state: issue.state === "open" ? "closed" : "open" } });
   });
   useDraftGuard(body.trim() !== "");
-  const pending = comment.isPending || toggle.isPending;
+  const [uploading, setUploading] = useState(false);
+  const pending = comment.isPending || toggle.isPending || uploading;
   // „Noch blockiert“ gilt nur, solange die Seite einen offenen Blocker kennt; onRefused holt den neuen Stand
   const outdated = errorCodeOf(toggle.error) === "open_dependencies" && !isBlocked(dependencies);
   const error = comment.error ?? (outdated ? null : toggle.error);
@@ -75,6 +79,8 @@ export function CommentForm({
         label={m.comment_new()}
         placeholder={m.comment_placeholder()}
         onSubmitShortcut={submit}
+        uploads={uploads}
+        onUploading={setUploading}
       />
       {error ? (
         <p role="alert" className="text-deleted-foreground">

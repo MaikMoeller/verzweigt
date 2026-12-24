@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Archive, LockKeyhole } from "lucide-react";
+import type { UploadTarget } from "~/lib/attachments.ts";
 import type { Dependencies, Issue, Viewer } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { appInfoQuery } from "~/queries/index.ts";
@@ -19,6 +20,7 @@ export function CommentArea({
   canComment,
   canClose,
   returnTo,
+  uploads,
 }: {
   owner: string;
   repo: string;
@@ -30,10 +32,20 @@ export function CommentArea({
   canClose: boolean;
   /** Seite, auf die die Anmeldung zurückführt */
   returnTo: string;
+  uploads?: UploadTarget;
 }) {
   const { data: app } = useSuspenseQuery(appInfoQuery());
   if (canComment)
-    return <CommentForm owner={owner} repo={repo} issue={issue} dependencies={dependencies} canClose={canClose} />;
+    return (
+      <CommentForm
+        owner={owner}
+        repo={repo}
+        issue={issue}
+        dependencies={dependencies}
+        canClose={canClose}
+        uploads={uploads}
+      />
+    );
   if (archived)
     return (
       <p className="flex items-center gap-2 rounded-xl border border-border px-4 py-3 text-muted-foreground">

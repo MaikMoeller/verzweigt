@@ -1,6 +1,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { mutationErrorText } from "~/components/mutation-error.ts";
+import type { UploadTarget } from "~/lib/attachments.ts";
 import { cn } from "~/lib/cn.ts";
 import type { Person } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -29,6 +30,7 @@ export function CommentCard({
   onDelete,
   badge,
   footer,
+  uploads,
 }: {
   owner: string;
   repo: string;
@@ -43,14 +45,16 @@ export function CommentCard({
   onDelete?: () => Promise<unknown>;
   badge?: ReactNode;
   footer?: ReactNode;
+  uploads?: UploadTarget;
 }) {
   const [draft, setDraft] = useState<string | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [deleteError, setDeleteError] = useState<unknown>(null);
   useDraftGuard(draft !== null && draft !== body);
   const save = async () => {
-    if (draft === null || saving) return;
+    if (draft === null || saving || uploading) return;
     setSaving(true);
     setError(null);
     try {
@@ -122,6 +126,8 @@ export function CommentCard({
               autoFocus
               onSubmitShortcut={save}
               onCancel={() => setDraft(null)}
+              uploads={uploads}
+              onUploading={setUploading}
             />
             {error ? (
               <p role="alert" className="text-deleted-foreground">
@@ -132,7 +138,7 @@ export function CommentCard({
               <Button variant="outline" size="sm" onClick={() => setDraft(null)}>
                 {m.action_cancel()}
               </Button>
-              <Button size="sm" onClick={save} disabled={saving}>
+              <Button size="sm" onClick={save} disabled={saving || uploading}>
                 {m.action_save()}
               </Button>
             </div>

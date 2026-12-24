@@ -1,12 +1,15 @@
 import { useMutation } from "@tanstack/react-query";
 import { Tabs } from "radix-ui";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { UploadTarget } from "~/lib/attachments.ts";
 import { cn } from "~/lib/cn.ts";
 import { m } from "~/paraglide/messages.js";
 import { previewMarkdown } from "~/server/fns/issue-actions.ts";
+import { AttachBar } from "./AttachBar.tsx";
 import { Markdown } from "./Markdown.tsx";
 import { mutationErrorText } from "./mutation-error.ts";
 import { segmentClass } from "./ui/segmented.ts";
+import { useAttachments } from "./use-attachments.ts";
 
 /**
  * Textfeld für Markdown mit Vorschau; die Vorschau rendert der Server wie den fertigen Text (Forgejo oder marked,
@@ -25,6 +28,8 @@ export function MarkdownEditor({
   context,
   large,
   readOnly,
+  uploads,
+  onUploading,
 }: {
   owner: string;
   repo: string;
@@ -42,11 +47,42 @@ export function MarkdownEditor({
   /** Für ganze Dateien: höher und ohne Umbau der Schrift */
   large?: boolean;
   readOnly?: boolean;
+  /** Mit Ziel lassen sich Dateien auswählen, einfügen und hineinziehen */
+  uploads?: UploadTarget;
+  /** Solange Dateien laden, steht im Text nur ein Platzhalter: nicht abschicken */
+  onUploading?: (uploading: boolean) => void;
 }) {
   const [tab, setTab] = useState("write");
+  const field = useRef<HTMLTextAreaElement>(null);
   const preview = useMutation({
     mutationFn: (text: string) => previewMarkdown({ data: { owner, repo, text, ...context } }),
   });
+  const { attach, uploading, errors } = useAttachments({
+    owner,
+    repo,
+    target: uploads,
+    value,
+    onChange,
+    field,
+    onDone: (text) => {
+      if (tab === "preview") preview.mutate(text);
+    },
+  });
+  const busy = uploading !== null;
+  useEffect(() => {
+    onUploading?.(busy);
+    return () => onUploading?.(false);
+  }, [busy, onUploading]);
+  /** Dateien aus der Zwischenablage oder vom Ziehen; Text daneben bleibt dem Browser */
+  const take = (event: { preventDefault: () => void }, data: DataTransfer) => {
+    if (!uploads || data.files.length === 0 || data.types.includes("text/plain")) return;
+    event.preventDefault();
+    attach([...data.files]);
+  };
+  useEffect(() => {
+    // Nach „Bearbeiten“ ans Ende: Dort schreibt man weiter, und dort landet ein Anhang
+    if (autoFocus) field.current?.setSelectionRange(field.current.value.length, field.current.value.length);
+  }, [autoFocus]);
   const changeTab = (next: string) => {
     setTab(next);
     if (next === "preview") preview.mutate(value);
@@ -67,6 +103,7 @@ export function MarkdownEditor({
       </Tabs.List>
       <Tabs.Content value="write" className="outline-none">
         <textarea
+          ref={field}
           aria-label={label}
           value={value}
           placeholder={placeholder}
@@ -74,6 +111,12 @@ export function MarkdownEditor({
           // biome-ignore lint/a11y/noAutofocus: nur nach einem Klick auf „Bearbeiten“
           autoFocus={autoFocus}
           onChange={(event) => onChange(event.target.value)}
+          onPaste={(event) => take(event, event.clipboardData)}
+          // Ohne das nimmt ein Textfeld nur Text an, und der Browser öffnet die Datei
+          onDragOver={(event) => {
+            if (uploads && event.dataTransfer.types.includes("Files")) event.preventDefault();
+          }}
+          onDrop={(event) => take(event, event.dataTransfer)}
           onKeyDown={(event) => {
             if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && onSubmitShortcut) {
               event.preventDefault();
@@ -102,6 +145,9 @@ export function MarkdownEditor({
           <p className="text-muted-foreground">{m.editor_nothing()}</p>
         )}
       </Tabs.Content>
+      {uploads && (tab === "write" || busy || errors.length > 0) ? (
+        <AttachBar uploading={uploading} errors={errors} onFiles={tab === "write" ? attach : undefined} />
+      ) : null}
     </Tabs.Root>
   );
 }
