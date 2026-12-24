@@ -1,12 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { canFilterByLabel } from "../../lib/issue-search.ts";
+import { canFilterByLabel, ISSUE_SORTS, LOGIN_MAX } from "../../lib/issue-search.ts";
 import { LABEL_NAME_MAX } from "../../lib/labels.ts";
 import { MILESTONE_TITLE_MAX } from "../../lib/milestones.ts";
 import type { IssuePage, IssueSummary, Milestone, Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, forgejo } from "../forgejo/client.ts";
-import { countIssues, fetchIssues, ISSUE_LIMIT, milestoneFilter, toIssueQuery } from "../issue-list.ts";
+import { countIssues, fetchIssues, ISSUE_LIMIT, resolveIssueQuery } from "../issue-list.ts";
 import { loadIssuePage } from "../issue-page.ts";
 import { toIssueSummary, toMilestone } from "../issues.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
@@ -23,6 +23,9 @@ export const issueListSchema = repoSchema.extend({
   // Forgejo trennt `labels` an Kommas und sucht nur nach Namen (routers/api/v1/repo/issue.go)
   labels: z.array(z.string().max(LABEL_NAME_MAX).refine(canFilterByLabel)).max(20).default([]),
   milestone: z.string().max(MILESTONE_TITLE_MAX).default(""),
+  author: z.string().max(LOGIN_MAX).default(""),
+  assignee: z.string().max(LOGIN_MAX).default(""),
+  sort: z.enum(ISSUE_SORTS).default(""),
   page: z.number().int().min(1).max(10_000).default(1),
 });
 
@@ -33,10 +36,8 @@ export const listIssues = createServerFn({ method: "GET" })
   .validator(issueListSchema)
   .handler(async ({ data }): Promise<IssueList> => {
     const path = { owner: data.owner, repo: data.repo };
-    const milestones = await milestoneFilter(path, data.milestone);
-    if (milestones === null)
-      return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
-    const query = toIssueQuery(data, milestones);
+    const query = await resolveIssueQuery(path, data);
+    if (!query) return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
     const [list, counts] = await Promise.all([
       fetchIssues(path, query, { state: data.state, page: data.page, limit: ISSUE_LIMIT }),
       countIssues(path, query),

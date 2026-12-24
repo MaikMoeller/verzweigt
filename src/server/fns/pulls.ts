@@ -14,7 +14,7 @@ import { currentSession } from "../auth/session.ts";
 import { loadDiff } from "../diff.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { toCommitSummary } from "../forgejo/map.ts";
-import { countIssues, ISSUE_LIMIT, milestoneFilter, toIssueQuery } from "../issue-list.ts";
+import { countIssues, ISSUE_LIMIT, resolveIssueQuery } from "../issue-list.ts";
 import { loadIssuePage } from "../issue-page.ts";
 import { renderMarkdown } from "../markdown.ts";
 import { isBehind, mergeStyles, scheduledAutoMerge, updateStyles } from "../merge.ts";
@@ -83,10 +83,8 @@ export const listPulls = createServerFn({ method: "GET" })
   .validator(issueListSchema.omit({ type: true }))
   .handler(async ({ data }): Promise<PullList> => {
     const path = { owner: data.owner, repo: data.repo };
-    const milestones = await milestoneFilter(path, data.milestone);
-    if (milestones === null)
-      return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
-    const query = toIssueQuery({ ...data, type: "pulls" }, milestones);
+    const query = await resolveIssueQuery(path, { ...data, type: "pulls" });
+    if (!query) return { items: [], total: 0, page: data.page, limit: ISSUE_LIMIT, counts: { open: 0, closed: 0 } };
     const [{ pulls, total }, counts] = await Promise.all([
       loadPulls(path, query, { state: data.state, page: data.page, limit: ISSUE_LIMIT }),
       countIssues(path, query),

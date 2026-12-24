@@ -8,6 +8,7 @@ import {
   type LucideIcon,
   Milestone as MilestoneIcon,
   Tag,
+  UserRound,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "~/lib/cn.ts";
@@ -109,37 +110,38 @@ export function IssueStateBadge({ item }: { item: Stateful }) {
   );
 }
 
-/** Gesetzter Filter über der Liste: Label oder Meilenstein mit Namen */
-export function FilterChip({ text, milestone = false }: { text: string; milestone?: boolean }) {
+/** Gesetzter Filter über der Liste: Label, Meilenstein oder Person mit Namen */
+const FILTER_ICONS = { label: Tag, milestone: MilestoneIcon, person: UserRound };
+
+export function FilterChip({ text, kind }: { text: string; kind: keyof typeof FILTER_ICONS }) {
+  const Icon = FILTER_ICONS[kind];
   return (
     <span className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-px text-xs font-medium">
-      {milestone ? (
-        <MilestoneIcon aria-hidden="true" className="size-3.5" />
-      ) : (
-        <Tag aria-hidden="true" className="size-3.5" />
-      )}
+      <Icon aria-hidden="true" className="size-3.5" />
       {text}
     </span>
   );
 }
 
-/** Gesetzte Filter für IssuesBrowser: Label und Meilenstein, je mit Knopf zum Entfernen */
+type FilterValues = { label: string; milestone: string; author: string; assignee: string };
+
+/** Gesetzte Filter für IssuesBrowser: Label, Meilenstein, Autor und Zuständige, je mit Knopf zum Entfernen */
 export function activeFilters(
-  search: { label: string; milestone: string },
-  go: (next: { label?: string; milestone?: string; page: number }) => void,
-): { key: string; label: ReactNode; remove: () => void }[] {
-  return [
-    ...(search.label
-      ? [{ key: "label", label: <FilterChip text={search.label} />, remove: () => go({ label: "", page: 1 }) }]
-      : []),
-    ...(search.milestone
-      ? [
-          {
-            key: "milestone",
-            label: <FilterChip text={search.milestone} milestone />,
-            remove: () => go({ milestone: "", page: 1 }),
-          },
-        ]
-      : []),
-  ];
+  search: FilterValues,
+  go: (next: Partial<FilterValues> & { page: number }) => void,
+): { key: string; name: string; label: ReactNode; remove: () => void }[] {
+  const chips = [
+    { key: "label", kind: "label", text: search.label },
+    { key: "milestone", kind: "milestone", text: search.milestone },
+    { key: "author", kind: "person", text: search.author && m.issues_filter_author({ login: search.author }) },
+    { key: "assignee", kind: "person", text: search.assignee && m.issues_filter_assignee({ login: search.assignee }) },
+  ] as const;
+  return chips
+    .filter((chip) => chip.text)
+    .map(({ key, kind, text }) => ({
+      key,
+      name: text,
+      label: <FilterChip kind={kind} text={text} />,
+      remove: () => go({ [key]: "", page: 1 }),
+    }));
 }

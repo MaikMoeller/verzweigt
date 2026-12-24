@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Tag } from "lucide-react";
 import { useState } from "react";
-import { canFilterByLabel } from "~/lib/issue-search.ts";
+import { canFilterByLabel, ISSUE_SEARCH_DEFAULTS } from "~/lib/issue-search.ts";
 import { type LabelScope, labelKeys, type ManagedLabel } from "~/lib/labels.ts";
 import { m } from "~/paraglide/messages.js";
 import { labelCountsQuery } from "~/queries/index.ts";
@@ -76,7 +76,7 @@ function LabelRow({ scope, label, onEdit }: { scope: LabelScope; label: ManagedL
             <Link
               to="/$owner/$repo/issues"
               params={{ owner: scope.owner, repo: scope.repo }}
-              search={{ label: label.name, state: "open", q: "", milestone: "", page: 1 }}
+              search={{ ...ISSUE_SEARCH_DEFAULTS, label: label.name }}
               aria-label={m.labels_issues_named({ name: label.name })}
               className="max-w-full rounded-full"
             >

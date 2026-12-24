@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { CircleDot, GitPullRequest, MessageSquare, Milestone as MilestoneIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { canFilterByLabel } from "~/lib/issue-search.ts";
+import { canFilterByLabel, ISSUE_SEARCH_DEFAULTS } from "~/lib/issue-search.ts";
 import type { IssueSummary } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Avatar } from "./Avatar.tsx";
@@ -42,7 +42,7 @@ function IssueRow({ issue, showRepo, status }: { issue: IssueSummary; showRepo: 
                 key={label.id}
                 to={issue.isPull ? "/$owner/$repo/pulls" : "/$owner/$repo/issues"}
                 params={{ owner: issue.owner, repo: issue.repo }}
-                search={{ state: "open", q: "", label: label.name, milestone: "", page: 1 }}
+                search={{ ...ISSUE_SEARCH_DEFAULTS, label: label.name }}
                 className="rounded-full"
               >
                 <LabelBadge label={label} className="hover:opacity-80" />

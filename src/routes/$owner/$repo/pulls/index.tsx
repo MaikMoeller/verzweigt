@@ -4,6 +4,7 @@ import { GitPullRequestCreate, ListFilter } from "lucide-react";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { activeFilters } from "~/components/IssueBits.tsx";
 import { IssueList } from "~/components/IssueList.tsx";
+import { IssueListTools } from "~/components/IssueListTools.tsx";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
 import { PullQuickFilters } from "~/components/pull/PullQuickFilters.tsx";
 import { PullRowStatus } from "~/components/pull/PullRowStatus.tsx";
@@ -64,6 +65,7 @@ function PullsPage() {
         data={data}
         counts={data.counts}
         search={search}
+        toolbar={<IssueListTools repoKey={params} search={search} viewer={viewer?.login} go={go} />}
         go={(next) => go({ ...next, filter: next.state ? "" : search.filter })}
         filters={activeFilters(search, go)}
         pulls

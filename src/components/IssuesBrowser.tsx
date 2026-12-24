@@ -10,7 +10,7 @@ import { segmentClass } from "./ui/segmented.ts";
 export type IssueBrowserSearch = { state: "open" | "closed"; q: string; page: number };
 
 /** Ein gesetzter Filter (Label, Meilenstein) als Chip zum Entfernen */
-export type ActiveFilter = { key: string; label: ReactNode; remove: () => void };
+export type ActiveFilter = { key: string; name: string; label: ReactNode; remove: () => void };
 
 /**
  * Karte mit Umschalter offen/geschlossen, Suche, gesetzten Filtern, Liste und Seiten. Zustand, Suche und Seite stehen
@@ -103,7 +103,7 @@ export function IssuesBrowser({
                 <button
                   type="button"
                   onClick={filter.remove}
-                  aria-label={m.issues_remove_filter()}
+                  aria-label={m.issues_remove_filter({ name: filter.name })}
                   className="flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <X aria-hidden="true" className="size-3.5" />

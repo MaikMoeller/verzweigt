@@ -14,16 +14,17 @@ type PageOptions = { state: "open" | "closed"; page: number; limit: number };
 
 /**
  * Eine Seite Pull Requests. GET …/pulls liefert mergeable, draft, head.sha und die Größe (ToAPIPullRequest in
- * services/convert/pull.go), kennt aber keine Textsuche und Labels und Meilensteine nur als ID (ListPullRequests in
- * routers/api/v1/repo/pull.go). Mit Suche, Label oder Meilenstein sucht deshalb die Issue-Liste wie bisher, und je
- * Treffer kommt der Pull Request einzeln: höchstens so viele Abfragen wie die Seite Zeilen hat.
+ * services/convert/pull.go), kennt aber keine Textsuche, Labels und Meilensteine nur als ID (ListPullRequests in
+ * routers/api/v1/repo/pull.go) und andere Sortierungen. Mit einem Filter oder einer Sortierung sucht deshalb die
+ * Issue-Liste, und je Treffer kommt der Pull Request einzeln: höchstens so viele Abfragen wie die Seite Zeilen hat.
  */
 export async function loadPulls(
   path: RepoPath,
   query: IssueQuery,
   options: PageOptions,
 ): Promise<{ pulls: S["PullRequest"][]; total: number }> {
-  if (!query.q && !query.labels && !query.milestones) {
+  const { type: _, ...filters } = query;
+  if (Object.values(filters).every((value) => value === undefined)) {
     const result = await call(() => forgejo().GET("/repos/{owner}/{repo}/pulls", { params: { path, query: options } }));
     const { data, total } = unwrapPage(result);
     // Was Forgejo nicht laden kann, steht als null in der Liste (Beschreibung von repoListPullRequests)

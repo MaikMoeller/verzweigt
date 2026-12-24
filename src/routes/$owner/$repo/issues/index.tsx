@@ -3,6 +3,7 @@ import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack
 import { Milestone as MilestoneIcon, Pin, Plus, Tag } from "lucide-react";
 import { activeFilters } from "~/components/IssueBits.tsx";
 import { IssueList } from "~/components/IssueList.tsx";
+import { IssueListTools } from "~/components/IssueListTools.tsx";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
 import { buttonVariants } from "~/components/ui/button.tsx";
 import { ISSUE_SEARCH_DEFAULTS, issueSearchSchema, toIssueFilters } from "~/lib/issue-search.ts";
@@ -71,6 +72,7 @@ function IssuesPage() {
         data={data}
         counts={data.counts}
         search={search}
+        toolbar={<IssueListTools repoKey={params} search={search} viewer={viewer?.login} go={go} />}
         go={go}
         filters={filters}
         linkPage={(page) => ({ to: "/$owner/$repo/issues", params, search: { ...search, page } })}

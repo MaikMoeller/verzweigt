@@ -45,7 +45,7 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
 - **Find anything** with the command palette (⌘K / Ctrl+K).
 - **Sign in with Forgejo** ([Configuration](configuration.md#sign-in)) for private repositories, a dashboard,
   notifications, stars and watching.
-- **Work on issues**: lists with filters, your issues across repositories, opening (with the
+- **Work on issues**: lists with sorting and filters for label, milestone, author and assignee, for pull requests too; your issues across repositories, opening (with the
   repository's templates and forms), commenting with preview, editing,
   attaching files (choose, paste or drop them into the text; on your own issues, or on any with write access),
   deleting comments (also comments on lines of a pull request), reactions on issues, pull requests and comments,

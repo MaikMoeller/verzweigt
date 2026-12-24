@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarClock } from "lucide-react";
+import { ISSUE_SEARCH_DEFAULTS } from "~/lib/issue-search.ts";
 import { milestoneKeys } from "~/lib/milestones.ts";
 import type { Milestone } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
@@ -38,7 +39,7 @@ function MilestoneText({ repoKey, milestone }: { repoKey: RepoKey; milestone: Mi
       <Link
         to="/$owner/$repo/issues"
         params={repoKey}
-        search={{ milestone: milestone.title, state: "open", q: "", label: "", page: 1 }}
+        search={{ ...ISSUE_SEARCH_DEFAULTS, milestone: milestone.title }}
         className="truncate font-medium hover:underline"
       >
         {milestone.title}

@@ -117,6 +117,13 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 (`isForeignWrite`: `Sec-Fetch-Site`, sonst `Origin` gegen `PUBLIC_URL`). Rohdateien gehen angemeldet mit
 `Cache-Control: private` und `Vary: Cookie` hinaus.
 
+### Listen von Issues und Pull Requests
+
+Filter und Sortierung stehen in der URL (`src/lib/issue-search.ts`) und gehen an `GET …/issues`
+(`resolveIssueQuery` in `src/server/issue-list.ts`). Einen unbekannten Meilenstein übergeht Forgejo, auf eine
+unbekannte Person antwortet es mit 404; in beiden Fällen bleibt die Liste leer. Ist nach einer Person gefiltert,
+kostet das eine zusätzliche Anfrage. Vorschläge für Namen kommen aus `GET …/assignees`, das die Anmeldung verlangt.
+
 ### Reaktionen und Kommentare
 
 Issues und Pull Requests teilen sich die Timeline (`IssueTimeline`, `CommentCard`). Unter dem Text und jedem
