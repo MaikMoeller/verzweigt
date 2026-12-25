@@ -254,6 +254,53 @@ test("Repo umbenannt: Fork unter dem alten Namen meldet keinen falschen Erfolg",
   }
 });
 
+test("Repo umbenannt: Nach dem Forken zeigt die Liste unter dem alten Namen den neuen Fork", async ({ page }) => {
+  const w = await world("renamed-list");
+  try {
+    await admin("PATCH", w.source, { name: "renamed" });
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.owner}/source/forks`);
+    await expect(forkList(page).getByText("No forks yet")).toBeVisible();
+    await page.getByRole("button", { name: "New fork" }).click();
+    await form(page).getByRole("button", { name: "Create fork" }).click();
+    await expect(page).toHaveURL(`/${w.forker}/renamed`);
+    await page.goBack();
+    await expect(forkList(page).getByRole("link", { name: `${w.forker}/renamed` })).toBeVisible();
+  } finally {
+    await destroy(w);
+  }
+});
+
+test("Fork umbenannt, während die Seite offen ist: Synchronisieren meldet keinen falschen Erfolg", async ({ page }) => {
+  const w = await world("renamed-fork");
+  try {
+    await api(w.forker)("POST", `${w.source}/forks`, {});
+    await addFile(admin, w.source, "ONE.md");
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.forker}/source`);
+    await expect(syncNotice(page)).toContainText("1 commit behind");
+    await admin("PATCH", `/repos/${w.forker}/source`, { name: "moved" });
+    await syncNotice(page).getByRole("button", { name: "Sync fork" }).click();
+    await expect(syncNotice(page).getByRole("alert")).toBeVisible();
+    await expect(syncNotice(page).getByRole("status")).toHaveCount(0);
+  } finally {
+    await destroy(w);
+  }
+});
+
+test("Sitzung abgelaufen: Synchronisieren nennt den Grund", async ({ page }) => {
+  const w = await world("expired-sync");
+  try {
+    await api(w.forker)("POST", `${w.source}/forks`, {});
+    await addFile(admin, w.source, "ONE.md");
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.forker}/source`);
+    await expect(syncNotice(page).getByRole("button", { name: "Sync fork" })).toBeVisible();
+    await page.context().clearCookies();
+    await syncNotice(page).getByRole("button", { name: "Sync fork" }).click();
+    await expect(syncNotice(page).getByRole("alert")).toHaveText("You don't have permission to do that.");
+  } finally {
+    await destroy(w);
+  }
+});
+
 test("Sitzung abgelaufen: Das Formular nennt den Grund", async ({ page }) => {
   const w = await world("expired");
   try {

@@ -37,8 +37,9 @@ export function ForkSyncNotice({ repo }: { repo: Repo }) {
   const { data: sync } = useSuspenseQuery(forkSyncQuery({ ...key, branch: repo.defaultBranch }));
   const update = useMutation({
     mutationFn: () => syncFork({ data: key }),
-    // Dateien, Commits, README, Branches und der Stand selbst; auch nach einer Ablehnung, denn dann war er veraltet
-    onSettled: () =>
+    // Dateien, Commits, README, Branches und der Stand selbst; auch nach einer Ablehnung, denn dann war er veraltet.
+    // Nicht nach einem Fehler: Ohne Sitzung verschwände mit dem Schreibrecht auch der Hinweis samt Meldung
+    onSuccess: () =>
       client.invalidateQueries({
         predicate: ({ queryKey }) => queryKey[1] === repo.owner && queryKey[2] === repo.name,
       }),
