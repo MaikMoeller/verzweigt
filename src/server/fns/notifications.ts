@@ -47,14 +47,23 @@ export const countUnread = createServerFn({ method: "GET" }).handler(async (): P
   return result.ok ? (result.data.new ?? 0) : 0;
 });
 
+const MARK_READ = { "to-status": "read" };
+
+/**
+ * Auf das Markieren antwortet Forgejo mit 205 und den geänderten Einträgen. Bun liest den Text einer 205 immer leer; der
+ * Client scheitert daran, sobald Content-Length dabei ist (kurze Antworten). Er soll ihn deshalb nicht auswerten.
+ */
+const IGNORE_BODY = { parseAs: "stream" } as const;
+
 export const markNotificationRead = createServerFn({ method: "POST" })
   .validator(z.object({ id: z.number().int().min(1) }))
   .handler(async ({ data }): Promise<void> => {
     await requireSession();
     unwrap(
-      await call(() =>
+      await callNoContent(() =>
         forgejo().PATCH("/notifications/threads/{id}", {
-          params: { path: { id: data.id }, query: { "to-status": "read" } },
+          params: { path: { id: data.id }, query: MARK_READ },
+          ...IGNORE_BODY,
         }),
       ),
     );
@@ -63,7 +72,7 @@ export const markNotificationRead = createServerFn({ method: "POST" })
 /** Alle ungelesenen als gelesen markieren */
 export const markAllNotificationsRead = createServerFn({ method: "POST" }).handler(async (): Promise<void> => {
   await requireSession();
-  unwrap(await call(() => forgejo().PUT("/notifications", { params: { query: { "to-status": "read" } } })));
+  unwrap(await callNoContent(() => forgejo().PUT("/notifications", { params: { query: MARK_READ }, ...IGNORE_BODY })));
 });
 
 /** Alle ungelesenen eines Repos als gelesen markieren; Angeheftetes bleibt (ReadRepoNotifications, notify/repo.go) */
@@ -74,7 +83,8 @@ export const markRepoNotificationsRead = createServerFn({ method: "POST" })
     unwrap(
       await callNoContent(() =>
         forgejo().PUT("/repos/{owner}/{repo}/notifications", {
-          params: { path: data, query: { "to-status": "read" } },
+          params: { path: data, query: MARK_READ },
+          ...IGNORE_BODY,
         }),
       ),
     );
