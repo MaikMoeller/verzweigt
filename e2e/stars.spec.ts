@@ -63,6 +63,20 @@ test("eigene Sterne seitenweise", async ({ page }) => {
     await page.reload();
     await expect(stars(page).getByRole("listitem")).toHaveCount(20);
     await expect(page).toHaveURL("/user/stars");
+
+    // Mit einem neuen 21. Stern springt „Weiter“ nicht mit dem alten Stand der zweiten Seite zurück
+    await page.evaluate((to) => {
+      window.history.pushState({}, "", to);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }, last ?? "");
+    const star = page.getByRole("button", { name: /^Star/ });
+    await star.click();
+    await expect(star).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("link", { name: "Stars", exact: true }).click();
+    // Ohne Hover, der die Seite schon neu lüde
+    await page.getByRole("link", { name: "Next" }).dispatchEvent("click", { button: 0 });
+    await expect(stars(page).getByRole("listitem")).toHaveCount(1);
+    await expect(page).toHaveURL(/page=2$/);
   } finally {
     await admin("DELETE", `/admin/users/${login}?purge=true`);
   }

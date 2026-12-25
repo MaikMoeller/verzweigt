@@ -24,6 +24,18 @@ const loseAnswers = (page: Page) =>
     await route.abort();
   });
 
+/** Hält die Antworten auf das Schreiben zurück, bis die gelieferte Funktion sie freigibt */
+async function holdAnswers(page: Page) {
+  const gate = Promise.withResolvers<void>();
+  await page.route("**/*", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    const response = await route.fetch();
+    await gate.promise;
+    await route.fulfill({ response });
+  });
+  return gate.resolve;
+}
+
 test("Antwort beim Synchronisieren verloren, der Fork ist aktuell: keine Fehlermeldung", async ({ page }) => {
   const w = await world("lost-alert");
   try {
@@ -177,13 +189,7 @@ test("Weitergegangen, während Forgejo kopiert: Der fertige Fork holt die Person
     await page.getByRole("button", { name: "New fork" }).click();
     await expect(form(page).getByLabel("Owner")).toHaveValue(w.forker);
     // Wie bei einem großen Repo: Die Antwort kommt erst, wenn die Person schon woanders ist
-    const gate = Promise.withResolvers<void>();
-    await page.route("**/*", async (route) => {
-      if (route.request().method() !== "POST") return route.fallback();
-      const response = await route.fetch();
-      await gate.promise;
-      await route.fulfill({ response });
-    });
+    const release = await holdAnswers(page);
     const answered = page.waitForResponse((response) => response.request().method() === "POST");
     await form(page).getByRole("button", { name: "Create fork" }).click();
     await expect(form(page).getByRole("status")).toBeVisible();
@@ -192,7 +198,7 @@ test("Weitergegangen, während Forgejo kopiert: Der fertige Fork holt die Person
     await form(page).getByRole("button", { name: "Close" }).click();
     await page.getByRole("link", { name: "Stars", exact: true }).click();
     await expect(page).toHaveURL("/user/stars");
-    gate.resolve();
+    release();
     await answered;
     // Zeit für eine Navigation, die es nicht geben soll
     await page.waitForTimeout(3_000);
@@ -239,6 +245,78 @@ test("Seite hinter der letzten: zur letzten Seite statt „Noch keine Forks“",
     await page.goto(`/${w.owner}/source/forks?page=9`);
     await expect(forkList(page).getByRole("link", { name: `${w.forker}/source` })).toBeVisible();
     await expect(page).toHaveURL(`/${w.owner}/source/forks`);
+  } finally {
+    await destroy(w);
+  }
+});
+
+test("Fork fertig, seine Seite lädt noch: ein zweiter Klick legt keinen zweiten an", async ({ page }) => {
+  const w = await world("twice");
+  try {
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.owner}/source/forks`);
+    await page.getByRole("button", { name: "New fork" }).click();
+    await expect(form(page).getByLabel("Owner")).toHaveValue(w.forker);
+    const posts: string[] = [];
+    page.on("request", (request) => request.method() === "POST" && posts.push(request.url()));
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+      if (request.method() === "GET" && decodeURIComponent(request.url()).includes(w.forker))
+        await new Promise((resolve) => setTimeout(resolve, 2_500));
+      await route.fallback();
+    });
+    const answered = page.waitForResponse((response) => response.request().method() === "POST");
+    const submit = form(page).getByRole("button", { name: "Create fork" });
+    await submit.click();
+    await answered;
+    // Gesperrt oder schon weg ist beides recht
+    await submit.click({ timeout: 2_000 }).catch(() => undefined);
+    await expect(page).toHaveURL(`/${w.forker}/source`);
+    expect(posts).toHaveLength(1);
+  } finally {
+    await destroy(w);
+  }
+});
+
+test("Im Verlauf zu den Forks eines anderen Repos: Der fertige Fork holt nicht zurück", async ({ page }) => {
+  const w = await world("jump");
+  try {
+    await admin("POST", `/admin/users/${w.owner}/repos`, { name: "other", auto_init: true, readme: "Default" });
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.owner}/other/forks`);
+    await expect(forkList(page).getByText("No forks yet")).toBeVisible();
+    await go(page, `/${w.owner}/source/forks`);
+    await expect(page.getByRole("main").getByRole("link", { name: "source" }).first()).toBeVisible();
+    await page.getByRole("button", { name: "New fork" }).click();
+    await expect(form(page).getByLabel("Owner")).toHaveValue(w.forker);
+    const release = await holdAnswers(page);
+    const answered = page.waitForResponse((response) => response.request().method() === "POST");
+    await form(page).getByRole("button", { name: "Create fork" }).click();
+    await expect(form(page).getByRole("status")).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(`/${w.owner}/other/forks`);
+    await expect(page.getByRole("main").getByRole("link", { name: "other" }).first()).toBeVisible();
+    release();
+    await answered;
+    // Zeit für eine Navigation, die es nicht geben soll
+    await page.waitForTimeout(3_000);
+    await expect(page).toHaveURL(`/${w.owner}/other/forks`);
+  } finally {
+    await destroy(w);
+  }
+});
+
+test("Woanders synchronisiert und danach selbst committet: aktuell statt Fehler", async ({ page }) => {
+  const w = await world("ahead-elsewhere");
+  const fork = `/repos/${w.forker}/source`;
+  try {
+    await api(w.forker)("POST", `${w.source}/forks`, {});
+    await addFile(admin, w.source, "ONE.md");
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.forker}/source`);
+    await expect(syncNotice(page)).toContainText("1 commit behind");
+    await api(w.forker)("POST", `${fork}/sync_fork`);
+    await addFile(admin, fork, "OWN.md");
+    await syncNotice(page).getByRole("button", { name: "Sync fork" }).click();
+    await expect(syncNotice(page).getByRole("status")).toHaveText(`main is up to date with ${w.owner}/source.`);
+    await expect(syncNotice(page).getByRole("alert")).toHaveCount(0);
   } finally {
     await destroy(w);
   }

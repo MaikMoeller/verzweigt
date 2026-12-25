@@ -124,6 +124,10 @@ test("Fork in eine Organisation: nur mit Recht zur Auswahl, entzogenes Recht als
     await form(page).getByRole("button", { name: "Create fork" }).click();
     await expect(form(page).getByRole("alert")).toHaveText("You don't have permission to create repositories there.");
 
+    // Die Meldung gilt dem alten Besitzer
+    await owner.selectOption(w.forker);
+    await expect(form(page).getByRole("alert")).toHaveCount(0);
+    await owner.selectOption(open);
     await admin("PATCH", `/teams/${team}`, { name: "developers", can_create_org_repo: true });
     await form(page).getByRole("button", { name: "Create fork" }).click();
     await expect(page).toHaveURL(`/${open}/source`);
@@ -184,6 +188,10 @@ test("Eigener Commit, während die Seite offen ist: Meldung beim Synchronisieren
     await syncNotice(page).getByRole("button", { name: "Sync fork" }).click();
     await expect(syncNotice(page)).toContainText("has commits of its own");
     await expect(syncNotice(page).getByRole("button")).toHaveCount(0);
+    // Der Grund steht einmal da, als Meldung
+    await expect(syncNotice(page).getByRole("alert")).toContainText("has commits of its own");
+    await expect(syncNotice(page).getByText("has commits of its own")).toHaveCount(1);
+    await expect(syncNotice(page)).not.toContainText("couldn't sync");
   } finally {
     await destroy(w);
   }

@@ -134,6 +134,10 @@ test("Repo nur noch mit Angeheftetem steht nicht im Menü; hinter der letzten Se
     await page.goto("/notifications?page=9");
     await expect(row(page, "second one")).toBeVisible();
     await expect(page).toHaveURL("/notifications");
+    // Auch dort bleibt es bei „Alle“
+    await page.goto("/notifications?all=true&page=9");
+    await expect(row(page, "first one")).toBeVisible();
+    await expect(page).toHaveURL("/notifications?all=true");
   } finally {
     for (const login of [reader, author]) await admin("DELETE", `/admin/users/${login}?purge=true`);
   }
