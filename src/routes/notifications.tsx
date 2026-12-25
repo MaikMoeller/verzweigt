@@ -11,6 +11,7 @@ import {
   Pin,
 } from "lucide-react";
 import { EmptyState } from "~/components/EmptyState.tsx";
+import { MarkRepoRead } from "~/components/MarkRepoRead.tsx";
 import { mutationErrorText } from "~/components/mutation-error.ts";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
@@ -23,7 +24,11 @@ import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { notificationsQuery } from "~/queries/index.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
-import { markAllNotificationsRead, markNotificationRead } from "~/server/fns/notifications.ts";
+import {
+  markAllNotificationsRead,
+  markNotificationRead,
+  markRepoNotificationsRead,
+} from "~/server/fns/notifications.ts";
 
 const searchSchema = searchParams({
   all: flag,
@@ -50,7 +55,11 @@ function NotificationsPage() {
     onSuccess: refresh,
   });
   const markAll = useMutation({ mutationFn: () => markAllNotificationsRead(), onSuccess: refresh });
-  const error = markOne.error ?? markAll.error;
+  const markRepo = useMutation({
+    mutationFn: (repo: { owner: string; repo: string }) => markRepoNotificationsRead({ data: repo }),
+    onSuccess: refresh,
+  });
+  const error = markOne.error ?? markAll.error ?? markRepo.error;
   const tab = (all: boolean, label: string) => (
     <Link
       to="/notifications"
@@ -66,6 +75,7 @@ function NotificationsPage() {
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold">{m.nav_notifications()}</h1>
         <span className="flex-1" />
+        <MarkRepoRead items={data.items} pending={markRepo.isPending} onMark={(repo) => markRepo.mutate(repo)} />
         <Button
           variant="outline"
           size="sm"

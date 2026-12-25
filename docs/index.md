@@ -47,8 +47,12 @@ Verzweigt covers code, issues, pull requests and running repositories (phases 1 
   published), edit and delete it, and upload, rename and delete its assets; downloads go through Verzweigt.
 - **Find anything** with the command palette (⌘K / Ctrl+K).
 - **Sign in with Forgejo** ([Configuration](configuration.md#sign-in)) for private repositories,
-  notifications, stars, watching and a dashboard: what waits for you (requested reviews, your pull requests with failed
+  notifications (mark one, all, or all of one repository as read), stars with a list of yours, watching and a
+  dashboard: what waits for you (requested reviews, your pull requests with failed
   checks or a conflict, assigned issues) and the activity in your repositories.
+- **Fork** a repository into your account or an organisation from its list of forks. When the default branch of your
+  fork is behind the source, the overview shows by how many commits and syncs it with one click; Forgejo can only do
+  that while the branch has no commits of its own.
 - **Work on issues**: lists with sorting and filters for label, milestone, author and assignee, for pull requests too;
   your issues across repositories, opening (with the repository's templates and forms), commenting with preview,
   quoting and linking to a single comment, editing,

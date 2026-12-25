@@ -266,6 +266,22 @@ allem, auch über dem Rand eines Dialogs, und öffnet nach oben, wenn unten kein
   Schreibrecht: Ein Recht nur auf Issues, etwa aus einem Team, nennt die API nicht.
 - Eine einzelne Standardvorlage (`.forgejo/issue_template.md` ohne Ordner) liefert die API nicht.
 
+### Forks
+
+- **Liste** (`/$owner/$repo/forks`, `listForks` in `src/server/fns/forks.ts`): `GET …/forks`, seitenweise; Forgejo
+  zeigt nur Forks, die die Person sehen darf, die Zahl im Kopf (`forks_count`) zählt alle.
+- **Anlegen** (`createFork`): Zur Auswahl stehen der eigene Account und die Organisationen, in denen die Person Repos
+  anlegen darf (`loadForkTargets` in `src/server/forks.ts`: die ersten 50 aus `GET /user/orgs`, je Organisation
+  `can_create_repository` aus `GET /users/{username}/orgs/{org}/permissions`), ohne den Besitzer der Quelle. Anders
+  als im Forgejo-UI stehen auch Accounts dabei, die schon einen Fork haben; das meldet erst das Anlegen. Forgejo klont,
+  bevor es antwortet, und verwirft den Fork, wenn die Anfrage abbricht; der Aufruf darf deshalb zwei Minuten dauern
+  statt 15 Sekunden.
+- **Umbenannte Repos:** Unter dem alten Namen leitet Forgejo weiter, und aus dem `POST` würde ein `GET`, das gelingt.
+  Anlegen und Synchronisieren folgen deshalb keiner Weiterleitung (`postOnce`).
+- **Synchronisieren** (`syncFork`, nur der Standard-Branch): Der Hinweis über der Dateiliste (`ForkSyncNotice`)
+  erscheint mit Schreibrecht am Fork. `loadForkSync` unterscheidet hinter der Quelle, hinter der Quelle und geschützt
+  (`user_can_push` des Branches) und eigene Commits ([Grenzen der API](ROADMAP.md#grenzen-der-api)).
+
 ### Pull Requests
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert

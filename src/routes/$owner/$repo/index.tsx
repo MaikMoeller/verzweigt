@@ -7,6 +7,7 @@ import { EmptyState } from "~/components/EmptyState.tsx";
 import { GoToFile } from "~/components/FileFinder.tsx";
 import { FileList } from "~/components/FileList.tsx";
 import { NewFileLink } from "~/components/files/NewFileLink.tsx";
+import { ForkSyncNotice, showsForkSync } from "~/components/forks/ForkSyncNotice.tsx";
 import { Markdown } from "~/components/Markdown.tsx";
 import { RefPicker } from "~/components/RefPicker.tsx";
 import { RepoSidebar } from "~/components/RepoSidebar.tsx";
@@ -14,6 +15,7 @@ import { canEditFiles } from "~/lib/file-edit.ts";
 import { pickReadme } from "~/lib/readme.ts";
 import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
+import { forkSyncQuery } from "~/queries/forks.ts";
 import { latestCommitsQuery, readmeQuery, repoQuery, rootEntriesQuery } from "~/queries/index.ts";
 
 export const Route = createFileRoute("/$owner/$repo/")({
@@ -25,6 +27,7 @@ export const Route = createFileRoute("/$owner/$repo/")({
     const [entries] = await Promise.all([
       queryClient.ensureQueryData(rootEntriesQuery(key)),
       queryClient.ensureQueryData(latestCommitsQuery(key)),
+      showsForkSync(repo) && queryClient.ensureQueryData(forkSyncQuery({ ...params, branch: repo.defaultBranch })),
     ]);
     const readme = pickReadme(entries.filter((e) => e.type === "file").map((e) => e.name));
     if (readme) await queryClient.ensureQueryData(readmeQuery({ ...key, name: readme }));
@@ -77,6 +80,7 @@ function Overview({ repo }: { repo: Repo }) {
             {canEditFiles(repo) ? <NewFileLink owner={repo.owner} repo={repo.name} dir={repo.defaultBranch} /> : null}
           </div>
         </div>
+        {showsForkSync(repo) ? <ForkSyncNotice repo={repo} /> : null}
         <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-label={m.files()}>
           {latest.items[0] ? (
             <CommitBar owner={repo.owner} repo={repo.name} commit={latest.items[0]} historySplat={repo.defaultBranch} />

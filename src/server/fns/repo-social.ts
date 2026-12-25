@@ -1,13 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { Page, RepoSummary } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, callNoContent, forgejo } from "../forgejo/client.ts";
-import { unwrap } from "./shared.ts";
+import { toRepoSummary } from "../forgejo/map.ts";
+import { unwrap, unwrapPage } from "./shared.ts";
 
-/** Stern und Beobachten der angemeldeten Person an einem Repo */
+/** Stern und Beobachten der angemeldeten Person an einem Repo, dazu die Liste ihrer Sterne */
 
 const name = z.string().min(1).max(100);
 const repoSchema = z.object({ owner: name, repo: name });
+
+async function requireSession() {
+  if (!(await currentSession())) unwrap({ ok: false, error: "forbidden" });
+}
 
 export type RepoSocial = { starred: boolean; watching: boolean };
 
@@ -24,10 +30,25 @@ export const getRepoSocial = createServerFn({ method: "GET" })
     return { starred: starred.ok, watching: watching.ok && (watching.data.subscribed ?? false) };
   });
 
+const STARS_PER_PAGE = 20;
+
+/** Repos mit einem Stern der angemeldeten Person (GetMyStarredRepos in routers/api/v1/user/star.go) */
+export const listStarred = createServerFn({ method: "GET" })
+  .validator(z.object({ page: z.number().int().min(1).max(10_000).default(1) }))
+  .handler(async ({ data }): Promise<Page<RepoSummary>> => {
+    await requireSession();
+    const { data: repos, total } = unwrapPage(
+      await call(() =>
+        forgejo().GET("/user/starred", { params: { query: { page: data.page, limit: STARS_PER_PAGE } } }),
+      ),
+    );
+    return { items: repos.map(toRepoSummary), total, page: data.page, limit: STARS_PER_PAGE };
+  });
+
 export const setStar = createServerFn({ method: "POST" })
   .validator(repoSchema.extend({ on: z.boolean() }))
   .handler(async ({ data }): Promise<void> => {
-    if (!(await currentSession())) unwrap({ ok: false, error: "forbidden" });
+    await requireSession();
     const path = { owner: data.owner, repo: data.repo };
     unwrap(
       await callNoContent(() =>
@@ -41,7 +62,7 @@ export const setStar = createServerFn({ method: "POST" })
 export const setWatch = createServerFn({ method: "POST" })
   .validator(repoSchema.extend({ on: z.boolean() }))
   .handler(async ({ data }): Promise<void> => {
-    if (!(await currentSession())) unwrap({ ok: false, error: "forbidden" });
+    await requireSession();
     const path = { owner: data.owner, repo: data.repo };
     unwrap(
       await callNoContent(() =>

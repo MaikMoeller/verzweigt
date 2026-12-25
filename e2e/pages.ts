@@ -27,6 +27,8 @@ export async function allPages(): Promise<{ name: string; path: string }[]> {
     { name: "commit-context", path: `/acme/showcase/commit/${context}` },
     { name: "releases", path: "/acme/showcase/releases" },
     { name: "branches", path: "/acme/showcase/branches" },
+    // Forks aus e2e/seed-forks.ts; der von workshop ist nur für Mitglieder sichtbar
+    { name: "forks", path: "/acme/upstream/forks" },
     { name: "issues", path: "/acme/showcase/issues" },
     { name: "issues-closed", path: "/acme/showcase/issues?state=closed" },
     { name: "issue", path: `/acme/showcase/issues/${ISSUES.crash.number}` },
@@ -65,7 +67,12 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "inbox", path: "/pulls" },
     { name: "inbox-all-acme", path: "/pulls?group=all&owner=acme&filter=broken" },
     { name: "notifications", path: "/notifications?all=true" },
+    { name: "stars", path: "/user/stars" },
     { name: "repo-signed-in", path: "/acme/showcase" },
+    // „Neuer Fork“, Hinweis mit „Fork synchronisieren“ und Hinweis ohne Knopf; geändert wird nur in e2e/forks.spec.ts
+    { name: "forks-signed-in", path: "/acme/upstream/forks" },
+    { name: "fork-behind", path: "/alice/upstream" },
+    { name: "fork-diverged", path: "/workshop/upstream" },
     // Mit Schreibrecht: „Neuer Branch“ und „Löschen“; geändert wird nur in e2e/branches.spec.ts, in eigenen Repos
     { name: "branches-signed-in", path: "/acme/showcase/branches" },
     // Mit Schreibrecht: „Neues Release“, „Bearbeiten“ und „Löschen“; geändert wird nur in e2e/releases.spec.ts

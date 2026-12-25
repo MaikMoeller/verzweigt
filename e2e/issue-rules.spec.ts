@@ -103,7 +103,7 @@ test.describe("ohne eingerichtete Anmeldung (ohne OAuth2-App)", () => {
   });
 
   test("Seiten nur mit Anmeldung gibt es nicht", async ({ page }) => {
-    for (const path of ["/issues", "/notifications", `${REPO}/issues/new`]) {
+    for (const path of ["/issues", "/notifications", "/user/stars", `${REPO}/issues/new`]) {
       const response = await page.goto(`${NO_LOGIN_URL}${path}`);
       expect(response?.status(), path).toBe(404);
     }

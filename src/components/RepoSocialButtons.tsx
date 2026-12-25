@@ -1,16 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Eye, Star } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Eye, GitFork, Star } from "lucide-react";
 import { formatCount } from "~/lib/format.ts";
 import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { getLocale } from "~/paraglide/runtime.js";
 import { repoSocialQuery, viewerQuery } from "~/queries/index.ts";
 import { setStar, setWatch } from "~/server/fns/repo-social.ts";
-import { Button } from "./ui/button.tsx";
+import { Button, buttonVariants } from "./ui/button.tsx";
 
 /**
- * Sterne und Beobachten. Anonym nur die Zahl der Sterne; angemeldet zwei Umschalter, deren Zustand nach dem Laden der
- * Seite kommt (er hängt an der Person, nicht am Repo).
+ * Sterne, Beobachten und der Weg zu den Forks. Anonym nur die Zahlen; angemeldet zwei Umschalter, deren Zustand nach
+ * dem Laden der Seite kommt (er hängt an der Person, nicht am Repo).
  */
 export function RepoSocialButtons({ repo }: { repo: Repo }) {
   const locale = getLocale();
@@ -22,17 +23,23 @@ export function RepoSocialButtons({ repo }: { repo: Repo }) {
     Promise.all([
       client.invalidateQueries({ queryKey: ["repo-social", repo.owner, repo.name] }),
       client.invalidateQueries({ queryKey: ["repo", repo.owner, repo.name] }),
+      client.invalidateQueries({ queryKey: ["starred"] }),
     ]);
   const star = useMutation({ mutationFn: (on: boolean) => setStar({ data: { ...key, on } }), onSuccess: refresh });
   const watch = useMutation({ mutationFn: (on: boolean) => setWatch({ data: { ...key, on } }), onSuccess: refresh });
   if (!viewer) {
-    return repo.stars > 0 ? (
-      <span className="flex items-center gap-1.5 text-muted-foreground">
-        <Star aria-hidden="true" className="size-4" />
-        <span className="sr-only">{m.repo_stars()}</span>
-        {formatCount(repo.stars, locale)}
-      </span>
-    ) : null;
+    return (
+      <>
+        {repo.stars > 0 ? (
+          <span className="flex items-center gap-1.5 text-muted-foreground">
+            <Star aria-hidden="true" className="size-4" />
+            <span className="sr-only">{m.repo_stars()}</span>
+            {formatCount(repo.stars, locale)}
+          </span>
+        ) : null}
+        {repo.forks > 0 ? <ForksLink repo={repo} /> : null}
+      </>
+    );
   }
   const starred = social?.starred ?? false;
   const watching = social?.watching ?? false;
@@ -61,6 +68,22 @@ export function RepoSocialButtons({ repo }: { repo: Repo }) {
         <span className="sr-only sm:not-sr-only">{m.repo_star()}</span>
         <span className="text-muted-foreground tabular-nums">{formatCount(repo.stars, locale)}</span>
       </Button>
+      <ForksLink repo={repo} />
     </>
+  );
+}
+
+/** Zur Liste der Forks, angemeldet auch zum Anlegen */
+function ForksLink({ repo }: { repo: Repo }) {
+  return (
+    <Link
+      to="/$owner/$repo/forks"
+      params={{ owner: repo.owner, repo: repo.name }}
+      className={buttonVariants({ variant: "outline", size: "sm" })}
+    >
+      <GitFork aria-hidden="true" />
+      <span className="sr-only sm:not-sr-only">{m.forks_title()}</span>
+      <span className="text-muted-foreground tabular-nums">{formatCount(repo.forks, getLocale())}</span>
+    </Link>
   );
 }

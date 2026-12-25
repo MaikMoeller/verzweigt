@@ -25,8 +25,10 @@ import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as RepoCreateRouteImport } from './routes/repo/create'
 import { Route as RepoMigrateRouteImport } from './routes/repo/migrate'
 import { Route as UserSettingsRouteRouteImport } from './routes/user/settings/route'
+import { Route as UserStarsRouteImport } from './routes/user/stars'
 import { Route as OwnerRepoIndexRouteImport } from './routes/$owner/$repo/index'
 import { Route as OwnerRepoBranchesRouteImport } from './routes/$owner/$repo/branches'
+import { Route as OwnerRepoForksRouteImport } from './routes/$owner/$repo/forks'
 import { Route as OwnerRepoLabelsRouteImport } from './routes/$owner/$repo/labels'
 import { Route as OwnerRepoMilestonesRouteImport } from './routes/$owner/$repo/milestones'
 import { Route as OwnerRepoSettingsRouteRouteImport } from './routes/$owner/$repo/settings/route'
@@ -162,6 +164,11 @@ const UserSettingsRouteRoute = UserSettingsRouteRouteImport.update({
   path: '/user/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UserStarsRoute = UserStarsRouteImport.update({
+  id: '/user/stars',
+  path: '/user/stars',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OwnerRepoIndexRoute = OwnerRepoIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -170,6 +177,11 @@ const OwnerRepoIndexRoute = OwnerRepoIndexRouteImport.update({
 const OwnerRepoBranchesRoute = OwnerRepoBranchesRouteImport.update({
   id: '/branches',
   path: '/branches',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
+const OwnerRepoForksRoute = OwnerRepoForksRouteImport.update({
+  id: '/forks',
+  path: '/forks',
   getParentRoute: () => OwnerRepoRouteRoute,
 } as any)
 const OwnerRepoLabelsRoute = OwnerRepoLabelsRouteImport.update({
@@ -475,10 +487,12 @@ export interface FileRoutesByFullPath {
   '/auth/logout': typeof AuthLogoutRoute
   '/repo/create': typeof RepoCreateRoute
   '/repo/migrate': typeof RepoMigrateRoute
+  '/user/stars': typeof UserStarsRoute
   '/$owner/': typeof OwnerIndexRoute
   '/$owner/$repo/settings': typeof OwnerRepoSettingsRouteRouteWithChildren
   '/org/$org/settings': typeof OrgOrgSettingsRouteRouteWithChildren
   '/$owner/$repo/branches': typeof OwnerRepoBranchesRoute
+  '/$owner/$repo/forks': typeof OwnerRepoForksRoute
   '/$owner/$repo/labels': typeof OwnerRepoLabelsRoute
   '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
@@ -547,8 +561,10 @@ export interface FileRoutesByTo {
   '/auth/logout': typeof AuthLogoutRoute
   '/repo/create': typeof RepoCreateRoute
   '/repo/migrate': typeof RepoMigrateRoute
+  '/user/stars': typeof UserStarsRoute
   '/$owner': typeof OwnerIndexRoute
   '/$owner/$repo/branches': typeof OwnerRepoBranchesRoute
+  '/$owner/$repo/forks': typeof OwnerRepoForksRoute
   '/$owner/$repo/labels': typeof OwnerRepoLabelsRoute
   '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
@@ -619,10 +635,12 @@ export interface FileRoutesById {
   '/auth/logout': typeof AuthLogoutRoute
   '/repo/create': typeof RepoCreateRoute
   '/repo/migrate': typeof RepoMigrateRoute
+  '/user/stars': typeof UserStarsRoute
   '/$owner/': typeof OwnerIndexRoute
   '/$owner/$repo/settings': typeof OwnerRepoSettingsRouteRouteWithChildren
   '/org/$org/settings': typeof OrgOrgSettingsRouteRouteWithChildren
   '/$owner/$repo/branches': typeof OwnerRepoBranchesRoute
+  '/$owner/$repo/forks': typeof OwnerRepoForksRoute
   '/$owner/$repo/labels': typeof OwnerRepoLabelsRoute
   '/$owner/$repo/milestones': typeof OwnerRepoMilestonesRoute
   '/user/settings/actions': typeof UserSettingsActionsRoute
@@ -695,10 +713,12 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/repo/create'
     | '/repo/migrate'
+    | '/user/stars'
     | '/$owner/'
     | '/$owner/$repo/settings'
     | '/org/$org/settings'
     | '/$owner/$repo/branches'
+    | '/$owner/$repo/forks'
     | '/$owner/$repo/labels'
     | '/$owner/$repo/milestones'
     | '/user/settings/actions'
@@ -767,8 +787,10 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/repo/create'
     | '/repo/migrate'
+    | '/user/stars'
     | '/$owner'
     | '/$owner/$repo/branches'
+    | '/$owner/$repo/forks'
     | '/$owner/$repo/labels'
     | '/$owner/$repo/milestones'
     | '/user/settings/actions'
@@ -838,10 +860,12 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/repo/create'
     | '/repo/migrate'
+    | '/user/stars'
     | '/$owner/'
     | '/$owner/$repo/settings'
     | '/org/$org/settings'
     | '/$owner/$repo/branches'
+    | '/$owner/$repo/forks'
     | '/$owner/$repo/labels'
     | '/$owner/$repo/milestones'
     | '/user/settings/actions'
@@ -913,6 +937,7 @@ export interface RootRouteChildren {
   AuthLogoutRoute: typeof AuthLogoutRoute
   RepoCreateRoute: typeof RepoCreateRoute
   RepoMigrateRoute: typeof RepoMigrateRoute
+  UserStarsRoute: typeof UserStarsRoute
   OwnerIndexRoute: typeof OwnerIndexRoute
   OrgOrgSettingsRouteRoute: typeof OrgOrgSettingsRouteRouteWithChildren
 }
@@ -1031,6 +1056,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserSettingsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/user/stars': {
+      id: '/user/stars'
+      path: '/user/stars'
+      fullPath: '/user/stars'
+      preLoaderRoute: typeof UserStarsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/$owner/$repo/': {
       id: '/$owner/$repo/'
       path: '/'
@@ -1043,6 +1075,13 @@ declare module '@tanstack/react-router' {
       path: '/branches'
       fullPath: '/$owner/$repo/branches'
       preLoaderRoute: typeof OwnerRepoBranchesRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
+    '/$owner/$repo/forks': {
+      id: '/$owner/$repo/forks'
+      path: '/forks'
+      fullPath: '/$owner/$repo/forks'
+      preLoaderRoute: typeof OwnerRepoForksRouteImport
       parentRoute: typeof OwnerRepoRouteRoute
     }
     '/$owner/$repo/labels': {
@@ -1475,6 +1514,7 @@ const OwnerRepoPullsNumberRouteRouteWithChildren =
 interface OwnerRepoRouteRouteChildren {
   OwnerRepoSettingsRouteRoute: typeof OwnerRepoSettingsRouteRouteWithChildren
   OwnerRepoBranchesRoute: typeof OwnerRepoBranchesRoute
+  OwnerRepoForksRoute: typeof OwnerRepoForksRoute
   OwnerRepoLabelsRoute: typeof OwnerRepoLabelsRoute
   OwnerRepoMilestonesRoute: typeof OwnerRepoMilestonesRoute
   OwnerRepoIndexRoute: typeof OwnerRepoIndexRoute
@@ -1508,6 +1548,7 @@ interface OwnerRepoRouteRouteChildren {
 const OwnerRepoRouteRouteChildren: OwnerRepoRouteRouteChildren = {
   OwnerRepoSettingsRouteRoute: OwnerRepoSettingsRouteRouteWithChildren,
   OwnerRepoBranchesRoute: OwnerRepoBranchesRoute,
+  OwnerRepoForksRoute: OwnerRepoForksRoute,
   OwnerRepoLabelsRoute: OwnerRepoLabelsRoute,
   OwnerRepoMilestonesRoute: OwnerRepoMilestonesRoute,
   OwnerRepoIndexRoute: OwnerRepoIndexRoute,
@@ -1606,6 +1647,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthLogoutRoute: AuthLogoutRoute,
   RepoCreateRoute: RepoCreateRoute,
   RepoMigrateRoute: RepoMigrateRoute,
+  UserStarsRoute: UserStarsRoute,
   OwnerIndexRoute: OwnerIndexRoute,
   OrgOrgSettingsRouteRoute: OrgOrgSettingsRouteRouteWithChildren,
 }
