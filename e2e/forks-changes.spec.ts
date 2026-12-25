@@ -277,6 +277,31 @@ test("Fork fertig, seine Seite lädt noch: ein zweiter Klick legt keinen zweiten
   }
 });
 
+test("Zurück, während die Seite des Forks lädt: Das Formular kopiert nicht mehr", async ({ page }) => {
+  const w = await world("back");
+  try {
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.owner}/source/forks`);
+    await page.getByRole("button", { name: "New fork" }).click();
+    await expect(form(page).getByLabel("Owner")).toHaveValue(w.forker);
+    await page.route("**/*", async (route) => {
+      const request = route.request();
+      if (request.method() === "GET" && decodeURIComponent(request.url()).includes(w.forker))
+        await new Promise((resolve) => setTimeout(resolve, 4_000));
+      await route.fallback();
+    });
+    await form(page).getByRole("button", { name: "Create fork" }).click();
+    // Die URL zeigt schon auf den Fork, zu sehen ist noch das Formular
+    await page.waitForFunction((path) => window.location.pathname === path, `/${w.forker}/source`);
+    await expect(form(page).getByRole("status")).toBeVisible();
+    await page.evaluate(() => window.history.back());
+    await expect(page).toHaveURL(`/${w.owner}/source/forks`);
+    await expect(form(page).getByRole("status")).toHaveCount(0);
+    await expect(form(page).getByRole("button", { name: "Create fork" })).toBeEnabled();
+  } finally {
+    await destroy(w);
+  }
+});
+
 test("Im Verlauf zu den Forks eines anderen Repos: Der fertige Fork holt nicht zurück", async ({ page }) => {
   const w = await world("jump");
   try {

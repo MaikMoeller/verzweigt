@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import type { ForkFailure } from "~/lib/fork-types.ts";
 import { m } from "~/paraglide/messages.js";
 import { createFork } from "~/server/fns/forks.ts";
@@ -25,6 +26,8 @@ type RepoKey = { owner: string; repo: string };
 export function useCreateFork({ owner, repo }: RepoKey) {
   const navigate = useNavigate();
   const client = useQueryClient();
+  // Der Fork ist da, seine Seite lädt noch: weiter beschäftigt, ein zweiter Klick legte sonst noch einen an
+  const [leaving, setLeaving] = useState(false);
   const { mutate, isPending, error, data, reset } = useMutation({
     mutationFn: (input: { target: string; name: string }) => createFork({ data: { owner, repo, ...input } }),
     // Zahl und Liste der Forks an der Quelle, eigene Repos; ohne Namen, denn die URL kann den alten tragen. Auch nach
@@ -36,13 +39,15 @@ export function useCreateFork({ owner, repo }: RepoKey) {
   });
   const create = (input: { target: string; name: string }) =>
     mutate(input, {
-      onSuccess: (result) => {
-        if (result.ok) navigate({ to: "/$owner/$repo", params: { owner: input.target, repo: input.name } });
+      onSuccess: async (result) => {
+        if (!result.ok) return;
+        setLeaving(true);
+        await navigate({ to: "/$owner/$repo", params: { owner: input.target, repo: input.name } });
+        // Nur noch zu sehen, wenn die Person beim Laden zurückgegangen ist
+        setLeaving(false);
       },
     });
   const refused = data && !data.ok ? FAILURE_TEXT[data.reason]() : null;
   const failure = error ? mutationErrorText(error) : refused;
-  // Nach dem Erfolg weiter beschäftigt, bis die Seite des Forks da ist: Ein zweiter Klick legte sonst noch einen an
-  const busy = isPending || data?.ok === true;
-  return { create, isPending: busy, error: failure, clearError: () => failure && reset() };
+  return { create, isPending: isPending || leaving, error: failure, clearError: () => failure && reset() };
 }
