@@ -50,7 +50,7 @@ test("Repo markieren, das inzwischen woanders gelesen ist: Liste aktuell, kein F
     await expect(row(page, "first one")).toBeVisible();
     await api(reader)("PUT", "/notifications?to-status=read");
     // Forgejo antwortet mit einer leeren Liste
-    await page.getByRole("button", { name: "Mark by repository" }).click();
+    await page.getByRole("button", { name: "Mark repository as read" }).click();
     await page.getByRole("menuitem", { name: `${author}/first` }).click();
     await expect(row(page, "first one")).toHaveCount(0);
     await expect(page.getByRole("alert")).toHaveCount(0);
@@ -69,7 +69,7 @@ test("alle Benachrichtigungen eines Repos als gelesen, andere Repos und Angeheft
 
     await signIn(page, reader, OTHER_PASSWORD, "/notifications");
     await expect(row(page, "first one")).toBeVisible();
-    await page.getByRole("button", { name: "Mark by repository" }).click();
+    await page.getByRole("button", { name: "Mark repository as read" }).click();
     // Nur Repos mit Ungelesenem auf der Seite, jedes einmal
     await expect(page.getByRole("menuitem")).toHaveText([`${author}/first`, `${author}/second`]);
     await page.getByRole("menuitem", { name: `${author}/first` }).click();
@@ -88,9 +88,52 @@ test("alle Benachrichtigungen eines Repos als gelesen, andere Repos und Angeheft
 
     // Das Repo verschwindet, während die Seite offen ist: Meldung statt Stille
     await admin("DELETE", `/repos/${author}/second`);
-    await page.getByRole("button", { name: "Mark by repository" }).click();
+    await page.getByRole("button", { name: "Mark repository as read" }).click();
     await page.getByRole("menuitem", { name: `${author}/second` }).click();
     await expect(page.getByRole("alert")).toHaveText("It no longer exists.");
+  } finally {
+    for (const login of [reader, author]) await admin("DELETE", `/admin/users/${login}?purge=true`);
+  }
+});
+
+test("Nach einem Fehler beim Markieren eines Repos gelingt „Alle“: Die alte Meldung ist weg", async ({ page }) => {
+  const author = await createUser(admin, "error-author");
+  const reader = await createUser(admin, "error-reader");
+  try {
+    await mention(author, reader, ["first", "second"]);
+    await signIn(page, reader, OTHER_PASSWORD, "/notifications");
+    await admin("DELETE", `/repos/${author}/second`);
+    await page.getByRole("button", { name: "Mark repository as read" }).click();
+    await page.getByRole("menuitem", { name: `${author}/second` }).click();
+    await expect(page.getByRole("alert")).toHaveText("It no longer exists.");
+    await page.getByRole("button", { name: "Mark all as read" }).click();
+    await expect(row(page, "first one")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  } finally {
+    for (const login of [reader, author]) await admin("DELETE", `/admin/users/${login}?purge=true`);
+  }
+});
+
+test("Repo nur noch mit Angeheftetem steht nicht im Menü; hinter der letzten Seite steht die letzte", async ({
+  page,
+}) => {
+  const author = await createUser(admin, "pinned-author");
+  const reader = await createUser(admin, "pinned-reader");
+  try {
+    await mention(author, reader, ["first", "second"]);
+    const pinned = (await threads(reader)).find((thread) => thread.subject.title === "first two");
+    await api(reader)("PATCH", `/notifications/threads/${pinned?.id}?to-status=pinned`);
+    await signIn(page, reader, OTHER_PASSWORD, "/notifications");
+    await page.getByRole("button", { name: "Mark repository as read" }).click();
+    await page.getByRole("menuitem", { name: `${author}/first` }).click();
+    await expect(row(page, "first one")).toHaveCount(0);
+    await expect(row(page, "first two")).toBeVisible();
+    await page.getByRole("button", { name: "Mark repository as read" }).click();
+    await expect(page.getByRole("menuitem")).toHaveText([`${author}/second`]);
+
+    await page.goto("/notifications?page=9");
+    await expect(row(page, "second one")).toBeVisible();
+    await expect(page).toHaveURL("/notifications");
   } finally {
     for (const login of [reader, author]) await admin("DELETE", `/admin/users/${login}?purge=true`);
   }
