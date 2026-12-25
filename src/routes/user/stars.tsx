@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Navigate, stripSearchParams } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 import { EmptyState } from "~/components/EmptyState.tsx";
-import { Pagination } from "~/components/Pagination.tsx";
+import { lastPageOf, Pagination } from "~/components/Pagination.tsx";
 import { RepoList } from "~/components/RepoList.tsx";
 import { pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
@@ -24,7 +24,11 @@ export const Route = createFileRoute("/user/stars")({
 });
 
 function StarsPage() {
-  const { data } = useSuspenseQuery(starredQuery(Route.useSearch()));
+  const search = Route.useSearch();
+  const { data, isFetching } = useSuspenseQuery(starredQuery(search));
+  // Der letzte Stern der Seite ist weg: zur letzten Seite, die noch welche hat (wie bei den Meilensteinen)
+  const lastPage = lastPageOf(data);
+  if (!isFetching && search.page > lastPage) return <Navigate to="/user/stars" search={{ page: lastPage }} replace />;
   return (
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <h1 className="text-xl font-semibold">{m.nav_stars()}</h1>

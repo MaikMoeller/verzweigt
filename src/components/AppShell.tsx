@@ -76,7 +76,7 @@ export function AppShell({
               <X aria-hidden="true" />
             </Button>
           </DialogClose>
-          <div className="h-[70dvh]">
+          <div className="h-[70dvh] overflow-y-auto overscroll-contain">
             <SidebarContent app={app} viewer={viewer} mode={mode} />
           </div>
         </DialogContent>

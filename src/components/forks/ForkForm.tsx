@@ -17,7 +17,7 @@ export function ForkForm({ repoKey, onClose }: { repoKey: RepoKey; onClose: () =
   const [name, setName] = useState(repoKey.repo);
   const target = chosen || (targets?.[0] ?? "");
   const nameValid = forkNameSchema.safeParse(name).success;
-  const { create, isPending: creating, error: refused } = useCreateFork(repoKey);
+  const { create, isPending: creating, error: refused, clearError } = useCreateFork(repoKey);
   const error = targetsError ? mutationErrorText(targetsError) : refused;
   const noTarget = targets?.length === 0;
   return (
@@ -37,7 +37,10 @@ export function ForkForm({ repoKey, onClose }: { repoKey: RepoKey; onClose: () =
             label={m.fork_owner()}
             value={target}
             disabled={!targets}
-            onChange={(event) => setChosen(event.target.value)}
+            onChange={(event) => {
+              setChosen(event.target.value);
+              clearError();
+            }}
           >
             {(targets ?? []).map((login) => (
               <option key={login} value={login}>
@@ -49,10 +52,14 @@ export function ForkForm({ repoKey, onClose }: { repoKey: RepoKey; onClose: () =
             label={m.fork_name()}
             value={name}
             error={nameValid || name === "" ? null : m.fork_name_invalid()}
-            onChange={(event) => setName(event.target.value)}
+            onChange={(event) => {
+              setName(event.target.value);
+              clearError();
+            }}
             required
             maxLength={100}
             autoComplete="off"
+            autoCapitalize="none"
             spellCheck={false}
           />
         </div>
@@ -68,7 +75,7 @@ export function ForkForm({ repoKey, onClose }: { repoKey: RepoKey; onClose: () =
           </p>
         ) : null}
         <Button variant="outline" size="sm" onClick={onClose}>
-          {m.settings_cancel()}
+          {creating ? m.close() : m.settings_cancel()}
         </Button>
         {noTarget ? null : (
           <Button type="submit" size="sm" disabled={creating || !target || !nameValid}>

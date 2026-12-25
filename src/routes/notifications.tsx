@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Link, Navigate, stripSearchParams } from "@tanstack/react-router";
 import {
   Bell,
   Check,
@@ -13,7 +13,7 @@ import {
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { MarkRepoRead } from "~/components/MarkRepoRead.tsx";
 import { mutationErrorText } from "~/components/mutation-error.ts";
-import { Pagination } from "~/components/Pagination.tsx";
+import { lastPageOf, Pagination } from "~/components/Pagination.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { segmentClass } from "~/components/ui/segmented.ts";
@@ -45,10 +45,9 @@ export const Route = createFileRoute("/notifications")({
   component: NotificationsPage,
 });
 
-function NotificationsPage() {
-  const search = Route.useSearch();
+/** Einzeln, alle oder die eines Repos als gelesen; eine Meldung steht nur bis zur nächsten Aktion */
+function useMarkRead() {
   const client = useQueryClient();
-  const { data } = useSuspenseQuery(notificationsQuery(search));
   const refresh = () => client.invalidateQueries({ queryKey: ["notifications"] });
   const markOne = useMutation({
     mutationFn: (id: number) => markNotificationRead({ data: { id } }),
@@ -59,7 +58,31 @@ function NotificationsPage() {
     mutationFn: (repo: { owner: string; repo: string }) => markRepoNotificationsRead({ data: repo }),
     onSuccess: refresh,
   });
-  const error = markOne.error ?? markAll.error ?? markRepo.error;
+  const start =
+    <T,>(mark: { mutate: (input: T) => void }) =>
+    (input: T) => {
+      for (const { isError, reset } of [markOne, markAll, markRepo]) if (isError) reset();
+      mark.mutate(input);
+    };
+  return {
+    readOne: start(markOne),
+    readAll: start(markAll),
+    readRepo: start(markRepo),
+    pendingId: markOne.isPending ? markOne.variables : null,
+    allPending: markAll.isPending,
+    repoPending: markRepo.isPending,
+    error: markOne.error ?? markAll.error ?? markRepo.error,
+  };
+}
+
+function NotificationsPage() {
+  const search = Route.useSearch();
+  const { data, isFetching } = useSuspenseQuery(notificationsQuery(search));
+  const mark = useMarkRead();
+  // Auf der letzten Seite ist alles gelesen: zur letzten, die noch etwas hat (wie bei den Meilensteinen)
+  const lastPage = lastPageOf(data);
+  if (!isFetching && search.page > lastPage)
+    return <Navigate to="/notifications" search={{ ...search, page: lastPage }} replace />;
   const tab = (all: boolean, label: string) => (
     <Link
       to="/notifications"
@@ -74,21 +97,22 @@ function NotificationsPage() {
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold">{m.nav_notifications()}</h1>
-        <span className="flex-1" />
-        <MarkRepoRead items={data.items} pending={markRepo.isPending} onMark={(repo) => markRepo.mutate(repo)} />
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={markAll.isPending || !data.items.some((item) => item.unread)}
-          onClick={() => markAll.mutate()}
-        >
-          <CheckCheck aria-hidden="true" />
-          {m.notifications_mark_all()}
-        </Button>
+        <div className="ml-auto flex flex-wrap justify-end gap-2">
+          <MarkRepoRead items={data.items} pending={mark.repoPending} onMark={mark.readRepo} />
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={mark.allPending || !data.items.some((item) => item.unread)}
+            onClick={() => mark.readAll()}
+          >
+            <CheckCheck aria-hidden="true" />
+            {m.notifications_mark_all()}
+          </Button>
+        </div>
       </div>
-      {error ? (
+      {mark.error ? (
         <p role="alert" className="text-deleted-foreground">
-          {mutationErrorText(error)}
+          {mutationErrorText(mark.error)}
         </p>
       ) : null}
       <section className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -108,8 +132,8 @@ function NotificationsPage() {
               <NotificationRow
                 key={item.id}
                 item={item}
-                pending={markOne.isPending && markOne.variables === item.id}
-                onRead={() => markOne.mutate(item.id)}
+                pending={mark.pendingId === item.id}
+                onRead={() => mark.readOne(item.id)}
               />
             ))}
           </ul>

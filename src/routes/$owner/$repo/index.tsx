@@ -57,6 +57,7 @@ function EmptyRepo({ repo }: { repo: Repo }) {
 }
 
 function Overview({ repo }: { repo: Repo }) {
+  const params = Route.useParams();
   const key = { owner: repo.owner, repo: repo.name, ref: repo.defaultBranch };
   const { data: entries } = useSuspenseQuery(rootEntriesQuery(key));
   const { data: latest } = useSuspenseQuery(latestCommitsQuery(key));
@@ -80,7 +81,8 @@ function Overview({ repo }: { repo: Repo }) {
             {canEditFiles(repo) ? <NewFileLink owner={repo.owner} repo={repo.name} dir={repo.defaultBranch} /> : null}
           </div>
         </div>
-        {showsForkSync(repo) ? <ForkSyncNotice repo={repo} /> : null}
+        {/* Nach der URL: Beim nächsten Repo beginnt der Hinweis neu, nach dem Umbenennen bleibt seine Meldung */}
+        <ForkSyncNotice key={`${params.owner}/${params.repo}`} repo={repo} />
         <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-label={m.files()}>
           {latest.items[0] ? (
             <CommitBar owner={repo.owner} repo={repo.name} commit={latest.items[0]} historySplat={repo.defaultBranch} />
