@@ -1,11 +1,11 @@
 /** Forks eines Repos: Typen der Oberfläche und Gründe, aus denen Forgejo ablehnt */
 
 /**
- * Stand des Standard-Branches eines Forks gegenüber der Quelle, soweit es etwas zu sagen gibt: `behind` lässt sich
- * synchronisieren, `protected` läge auch nur hinten, die Person darf aber nicht auf den Branch pushen, `diverged` hat
- * eigene Commits, und der Quelle fehlende fehlen auch hier.
+ * Stand des Standard-Branches eines Forks gegenüber der Quelle: `behind` lässt sich synchronisieren, `protected` läge
+ * auch nur hinten, die Person darf aber nicht auf den Branch pushen, `diverged` hat eigene Commits, und es fehlen
+ * welche der Quelle, `current` hat alle Commits der Quelle.
  */
-export type ForkSync = { state: "behind" | "protected"; behind: number } | { state: "diverged" };
+export type ForkSync = { state: "behind" | "protected"; behind: number } | { state: "diverged" } | { state: "current" };
 
 export type ForkFailure =
   | "already_forked"

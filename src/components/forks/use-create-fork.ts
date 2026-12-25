@@ -18,24 +18,29 @@ const FAILURE_TEXT: Record<ForkFailure, () => string> = {
 
 type RepoKey = { owner: string; repo: string };
 
-/** Legt den Fork an und geht zu ihm; eine Ablehnung steht als Text in `error` */
+/**
+ * Legt den Fork an und geht zu ihm, solange das Formular offen ist: Forgejo kopiert bis zu zwei Minuten, wer inzwischen
+ * woanders ist, bleibt dort. Eine Ablehnung steht als Text in `error`, bis `clearError` sie wegnimmt.
+ */
 export function useCreateFork({ owner, repo }: RepoKey) {
   const navigate = useNavigate();
   const client = useQueryClient();
-  const { mutate, isPending, error, data } = useMutation({
+  const { mutate, isPending, error, data, reset } = useMutation({
     mutationFn: (input: { target: string; name: string }) => createFork({ data: { owner, repo, ...input } }),
-    onSuccess: async (result, input) => {
-      if (!result.ok) return;
-      // Zahl und Liste der Forks an der Quelle, eigene Repos; ohne Namen, denn die URL kann den alten tragen
-      await Promise.all([
-        client.invalidateQueries({ queryKey: ["repo"] }),
-        client.invalidateQueries({ queryKey: ["forks"] }),
-        client.invalidateQueries({ queryKey: ["dashboard"] }),
-        client.invalidateQueries({ queryKey: ["repos"] }),
-      ]);
-      await navigate({ to: "/$owner/$repo", params: { owner: input.target, repo: input.name } });
-    },
+    // Zahl und Liste der Forks an der Quelle, eigene Repos; ohne Namen, denn die URL kann den alten tragen. Auch nach
+    // einem Fehler: Der Fork kann trotzdem da sein, wenn nur die Antwort ausblieb oder es ihn schon gab
+    onSettled: () =>
+      Promise.all(
+        ["repo", "forks", "dashboard", "repos"].map((name) => client.invalidateQueries({ queryKey: [name] })),
+      ),
   });
+  const create = (input: { target: string; name: string }) =>
+    mutate(input, {
+      onSuccess: (result) => {
+        if (result.ok) navigate({ to: "/$owner/$repo", params: { owner: input.target, repo: input.name } });
+      },
+    });
   const refused = data && !data.ok ? FAILURE_TEXT[data.reason]() : null;
-  return { create: mutate, isPending, error: error ? mutationErrorText(error) : refused };
+  const failure = error ? mutationErrorText(error) : refused;
+  return { create, isPending, error: failure, clearError: () => failure && reset() };
 }

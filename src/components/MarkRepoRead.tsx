@@ -2,7 +2,13 @@ import { CheckCheck, ChevronDown } from "lucide-react";
 import type { Notification } from "~/lib/notification-types.ts";
 import { m } from "~/paraglide/messages.js";
 import { Button } from "./ui/button.tsx";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown-menu.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "./ui/dropdown-menu.tsx";
 
 type RepoKey = { owner: string; repo: string };
 
@@ -13,7 +19,7 @@ function unreadRepos(items: Notification[]): RepoKey[] {
   return [...byName].sort(([a], [b]) => a.localeCompare(b)).map(([, key]) => key);
 }
 
-/** Menü „Nach Repo markieren“: ein Eintrag je Repo, der alle seine ungelesenen Benachrichtigungen als gelesen markiert */
+/** Menü „Repo als gelesen markieren“: ein Eintrag je Repo der Seite, markiert alle seine ungelesenen Benachrichtigungen */
 export function MarkRepoRead({
   items,
   pending,
@@ -32,7 +38,11 @@ export function MarkRepoRead({
           <ChevronDown aria-hidden="true" />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="max-h-80 max-w-[calc(100vw-2rem)] overflow-y-auto">
+      <DropdownMenuContent
+        align="end"
+        className="max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height))] max-w-[calc(100vw-2rem)] overflow-y-auto"
+      >
+        <DropdownMenuLabel>{m.notifications_mark_repo_menu()}</DropdownMenuLabel>
         {repos.map((key) => (
           <DropdownMenuItem key={`${key.owner}/${key.repo}`} onSelect={() => onMark(key)}>
             <CheckCheck aria-hidden="true" />

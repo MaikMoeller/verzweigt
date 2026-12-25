@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
+import { createFileRoute, Navigate, stripSearchParams } from "@tanstack/react-router";
 import { GitFork } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { ForkForm } from "~/components/forks/ForkForm.tsx";
-import { Pagination } from "~/components/Pagination.tsx";
+import { lastPageOf, Pagination } from "~/components/Pagination.tsx";
 import { RepoList } from "~/components/RepoList.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { pageNumber, searchParams } from "~/lib/search-params.ts";
@@ -34,9 +34,12 @@ function ForksPage() {
   const { page } = Route.useSearch();
   const { data: repo } = useSuspenseQuery(repoQuery(params));
   const { data: viewer } = useSuspenseQuery(viewerQuery());
-  const { data } = useSuspenseQuery(forksQuery({ ...params, page }));
+  const { data, isFetching } = useSuspenseQuery(forksQuery({ ...params, page }));
   const [adding, setAdding] = useState(false);
   const canFork = viewer !== null && !repo.empty;
+  const lastPage = lastPageOf(data);
+  if (!isFetching && page > lastPage)
+    return <Navigate to="/$owner/$repo/forks" params={params} search={{ page: lastPage }} replace />;
   return (
     <div className="flex flex-col gap-5 px-6 pt-6 pb-12 md:px-9">
       <div className="flex flex-wrap items-center gap-3">

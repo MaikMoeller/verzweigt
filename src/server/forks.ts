@@ -59,7 +59,7 @@ async function isProtected(path: RepoPath, branch: string): Promise<boolean> {
 
 /**
  * Stand des Standard-Branches gegenüber dem gleichnamigen der Quelle (GetSyncForkInfo in
- * services/repository/sync_fork.go), oder null, wenn nichts zu tun ist oder Forgejo nichts sagt. `allowed` heißt: die
+ * services/repository/sync_fork.go), oder null, wenn Forgejo nichts dazu sagt. `allowed` heißt: die
  * Quelle enthält die Spitze des Forks, ein Fast-forward geht. Hat der Fork eigene Commits, meldet Forgejo nur
  * `allowed: false` und 0 Commits Rückstand, auch wenn die Quelle weiter ist. Ob das so ist, zeigen die Commits von
  * ihrer Spitze aus ohne die des Branches (GetAllCommits in routers/api/v1/repo/commits.go): Kennt der Fork die Spitze
@@ -70,14 +70,15 @@ export async function loadForkSync(path: RepoPath, branch: string): Promise<Fork
   if (!info.ok) return null;
   const { allowed, base_commit: source, fork_commit: own, commits_behind: behind = 0 } = info.data;
   if (allowed) return { state: (await isProtected(path, branch)) ? "protected" : "behind", behind };
-  if (!source || !own || source === own) return null;
+  if (!source || !own) return null;
+  if (source === own) return { state: "current" };
   const missing = await call(() =>
     forgejo().GET("/repos/{owner}/{repo}/commits", {
       params: { path, query: { sha: source, not: own, limit: 1, stat: false, verification: false, files: false } },
     }),
   );
-  const diverged = missing.ok ? missing.data.length > 0 : missing.error === "not_found";
-  return diverged ? { state: "diverged" } : null;
+  if (missing.ok) return { state: missing.data.length > 0 ? "diverged" : "current" };
+  return missing.error === "not_found" ? { state: "diverged" } : null;
 }
 
 /** Forgejo begrenzt eine Seite auf MAX_RESPONSE_ITEMS (Standard 50) */

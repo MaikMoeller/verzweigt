@@ -5,7 +5,7 @@ import { useState } from "react";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { MilestoneForm } from "~/components/milestones/MilestoneForm.tsx";
 import { MilestoneRow } from "~/components/milestones/MilestoneRow.tsx";
-import { Pagination } from "~/components/Pagination.tsx";
+import { lastPageOf, Pagination } from "~/components/Pagination.tsx";
 import { Button } from "~/components/ui/button.tsx";
 import { segmentClass } from "~/components/ui/segmented.ts";
 import { oneOf, pageNumber, searchParams } from "~/lib/search-params.ts";
@@ -40,7 +40,7 @@ function MilestonesPage() {
   const close = (id: number) => setEditing((current) => (current === id ? null : current));
   // Der letzte Meilenstein der Seite ist geschlossen oder gelöscht: zur letzten Seite, die noch welche hat. Nicht mit
   // altem Stand aus dem Zwischenspeicher, die Seite kann inzwischen wieder welche haben.
-  const lastPage = Math.max(1, Math.ceil(data.total / data.limit));
+  const lastPage = lastPageOf(data);
   if (!isFetching && search.page > lastPage)
     return <Navigate to="/$owner/$repo/milestones" params={params} search={{ ...search, page: lastPage }} replace />;
   const stateLink = (state: "open" | "closed") => (

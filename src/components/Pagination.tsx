@@ -3,6 +3,9 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { m } from "~/paraglide/messages.js";
 import { buttonVariants } from "./ui/button.tsx";
 
+/** Letzte Seite, die noch etwas hat; mindestens die erste */
+export const lastPageOf = ({ total, limit }: { total: number; limit: number }) => Math.max(1, Math.ceil(total / limit));
+
 /** Vor und zurück mit „Seite x von y“; die Links tragen ?page= und laden beim Hover vor */
 export function Pagination({
   page,
@@ -15,7 +18,7 @@ export function Pagination({
   limit: number;
   link: (page: number) => LinkProps;
 }) {
-  const pages = Math.max(1, Math.ceil(total / limit));
+  const pages = lastPageOf({ total, limit });
   if (pages <= 1) return null;
   return (
     <nav aria-label={m.pagination_label()} className="flex items-center justify-between gap-3 pt-4">

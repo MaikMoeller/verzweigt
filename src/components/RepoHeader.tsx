@@ -10,7 +10,7 @@ import { TransferNotice } from "./settings/TransferNotice.tsx";
 import { Badge } from "./ui/badge.tsx";
 
 /**
- * Kopf eines Repos: Pfad, Kennzeichen, Beobachten, Stern, Klonen und Tabs. Auf dem Telefon stehen die Knöpfe nur auf der
+ * Kopf eines Repos: Pfad, Kennzeichen, Beobachten, Stern, Forks, Klonen und Tabs. Auf dem Telefon stehen die Knöpfe nur auf der
  * Startseite des Repos, sonst schöben sie auf jeder Seite den Inhalt nach unten.
  */
 export function RepoHeader({ repo }: { repo: Repo }) {
