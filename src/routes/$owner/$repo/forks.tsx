@@ -52,7 +52,14 @@ function ForksPage() {
         ) : null}
       </div>
       <section className="overflow-hidden rounded-xl border border-border bg-surface" aria-label={m.forks_title()}>
-        {adding ? <ForkForm repoKey={{ owner: repo.owner, repo: repo.name }} onClose={() => setAdding(false)} /> : null}
+        {adding ? (
+          // Nach der URL: Bei einem anderen Repo beginnt das Formular neu, nach dem Umbenennen bleibt seine Meldung
+          <ForkForm
+            key={`${params.owner}/${params.repo}`}
+            repoKey={{ owner: repo.owner, repo: repo.name }}
+            onClose={() => setAdding(false)}
+          />
+        ) : null}
         {data.items.length === 0 ? (
           <EmptyState icon={<GitFork aria-hidden="true" />} title={m.forks_empty()} />
         ) : (

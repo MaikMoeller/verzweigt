@@ -32,8 +32,8 @@ function syncText(sync: ForkSync, branch: string, source: string): string | null
 /**
  * Über der Dateiliste eines Forks: Der Standard-Branch liegt hinter der Quelle, mit „Fork synchronisieren“, wenn das
  * per Fast-forward geht, sonst mit dem Grund. Nach dem Abgleich steht dort, dass der Fork aktuell ist, auch wenn nur die
- * Antwort ausblieb oder jemand anders schneller war. Sind Schreibrecht oder Fork inzwischen weg oder archiviert, bleibt
- * die Ablehnung stehen; deshalb entscheidet `showsForkSync` hier und nicht auf der Seite.
+ * Antwort ausblieb oder jemand anders schneller war. Ist das Schreibrecht weg oder der Fork archiviert, bleibt die
+ * Ablehnung stehen; deshalb blendet nicht die Seite den Hinweis aus, sondern er sich selbst.
  */
 export function ForkSyncNotice({ repo }: { repo: Repo }) {
   const key = { owner: repo.owner, repo: repo.name };

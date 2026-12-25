@@ -42,5 +42,7 @@ export function useCreateFork({ owner, repo }: RepoKey) {
     });
   const refused = data && !data.ok ? FAILURE_TEXT[data.reason]() : null;
   const failure = error ? mutationErrorText(error) : refused;
-  return { create, isPending, error: failure, clearError: () => failure && reset() };
+  // Nach dem Erfolg weiter beschäftigt, bis die Seite des Forks da ist: Ein zweiter Klick legte sonst noch einen an
+  const busy = isPending || data?.ok === true;
+  return { create, isPending: busy, error: failure, clearError: () => failure && reset() };
 }

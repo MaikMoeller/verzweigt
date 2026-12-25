@@ -280,7 +280,9 @@ allem, auch über dem Rand eines Dialogs, und öffnet nach oben, wenn unten kein
   Anlegen und Synchronisieren folgen deshalb keiner Weiterleitung (`postOnce`).
 - **Synchronisieren** (`syncFork`, nur der Standard-Branch): Der Hinweis über der Dateiliste (`ForkSyncNotice`)
   erscheint mit Schreibrecht am Fork. `loadForkSync` unterscheidet hinter der Quelle, hinter der Quelle und geschützt
-  (`user_can_push` des Branches), eigene Commits und aktuell ([Grenzen der API](ROADMAP.md#grenzen-der-api)).
+  (`user_can_push` des Branches), eigene Commits, während welche der Quelle fehlen, und aktuell
+  ([Grenzen der API](ROADMAP.md#grenzen-der-api)). Eine Ablehnung bleibt stehen, auch wenn das Schreibrecht
+  inzwischen weg ist.
 
 ### Pull Requests
 
