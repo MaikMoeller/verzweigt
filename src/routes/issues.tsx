@@ -1,19 +1,19 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
-import { z } from "zod";
 import { IssuesBrowser } from "~/components/IssuesBrowser.tsx";
 import { segmentClass } from "~/components/ui/segmented.ts";
+import { oneOf, pageNumber, searchParams, text } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { myIssuesQuery } from "~/queries/index.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
 import { MY_ISSUE_FILTERS } from "~/server/fns/issues.ts";
 
-const searchSchema = z.object({
-  filter: z.enum(MY_ISSUE_FILTERS).default("created").catch("created"),
-  state: z.enum(["open", "closed"]).default("open").catch("open"),
-  q: z.string().default("").catch(""),
-  page: z.number().int().min(1).default(1).catch(1),
+const searchSchema = searchParams({
+  filter: oneOf(MY_ISSUE_FILTERS, "created"),
+  state: oneOf(["open", "closed"], "open"),
+  q: text(),
+  page: pageNumber,
 });
 
 const DEFAULTS = { filter: "created" as const, state: "open" as const, q: "", page: 1 };

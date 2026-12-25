@@ -47,6 +47,78 @@ test.describe("ohne Anmeldung", () => {
     await expect(page.getByRole("button", { name: /Waiting for me/ })).toHaveCount(0);
   });
 
+  test("die Zeilen stehen da, bevor Prüfungen und Reviews geladen sind", async ({ page }) => {
+    // Die Anfrage wird nur aufgehalten; die Antwort kommt von Forgejo
+    const gate = Promise.withResolvers<void>();
+    await page.route("**/_serverFn/**", async (route) => {
+      if (route.request().method() === "POST") await gate.promise;
+      await route.continue();
+    });
+    await page.goto(`${QUEUE_PULLS}?filter=ready`);
+    await expect(page.getByRole("button", { name: /^All/ })).toContainText(String(ALL.length));
+    await expect(page.getByRole("button", { name: /^Ready/ })).toContainText("…");
+    await page.getByRole("button", { name: /^All/ }).click();
+    await expect(page.getByRole("link", { name: QUEUE.ready, exact: true })).toBeVisible();
+    await expect(page.getByText(/^(Approved|Not approved yet|Checks .+)$/)).toHaveCount(0);
+    await expect(page.getByRole("status").getByText("Loading checks and reviews…")).toBeAttached();
+    await page.setViewportSize({ width: 390, height: 800 });
+    const heights = () =>
+      page.locator("main li:has([data-row-link])").evaluateAll((rows) => rows.map((row) => row.clientHeight));
+    const before = await heights();
+    gate.resolve();
+    await expect(row(page, QUEUE.ready).getByText("Approved", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Ready/ })).toContainText("2");
+    await expect(page.getByText("Loading checks and reviews…")).toHaveCount(0);
+    // Auf dem Telefon bleibt jede Zeile so hoch, wie sie war
+    expect(before.length).toBe(ALL.length);
+    expect(await heights()).toEqual(before);
+  });
+
+  test("lassen sich Prüfungen und Reviews nicht laden, bleibt die Liste und lädt auf Wunsch neu", async ({ page }) => {
+    await page.route("**/_serverFn/**", (route) =>
+      route.request().method() === "POST" ? route.abort() : route.continue(),
+    );
+    await page.goto(QUEUE_PULLS);
+    await expect(page.getByRole("alert")).toContainText("could not be loaded", { timeout: 20_000 });
+    await expect(page.getByRole("link", { name: QUEUE.ready, exact: true })).toBeVisible();
+    await expect(row(page, QUEUE.ready).getByText("Not approved yet")).toHaveCount(0);
+    await page.unroute("**/_serverFn/**");
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(row(page, QUEUE.ready).getByText("Approved", { exact: true })).toBeVisible();
+  });
+
+  test("der Kopf nennt den Stand auf jedem Tab und führt zum Merge-Panel", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    const status = page.getByRole("list", { name: "Status", exact: true });
+    const panel = page.getByRole("region", { name: "Merge" });
+    await page.goto(QUEUE_PULLS);
+    await page.getByRole("link", { name: QUEUE.failing, exact: true }).click();
+    await expect(status.getByText("Checks failed")).toBeVisible();
+    const jump = page.getByRole("link", { name: "Go to merge" });
+    await expect(jump).not.toHaveAttribute("aria-current");
+    // Auch beim zweiten Klick, wenn die Adresse schon auf das Panel zeigt
+    for (const _ of [1, 2]) {
+      await jump.click();
+      await expect(panel).toBeFocused();
+      await expect(panel).toBeInViewport();
+      await jump.focus();
+    }
+    await page.getByRole("link", { name: /^Files changed/ }).click();
+    await expect(jump).not.toHaveAttribute("aria-current");
+    await expect(page.locator("nav a[aria-current=page]")).toHaveText([/^Pull requests/, /^Files changed/]);
+    await expect(status.getByText("Checks failed")).toBeVisible();
+    await page.getByRole("link", { name: "Go to merge" }).click();
+    await expect(page).toHaveURL(/\/pulls\/\d+#merge$/);
+    await expect(panel).toBeFocused();
+    await expect(panel).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+
+    await page.goto(`/${SEED.org}/${SEED.repo}/pulls?state=closed&q=${encodeURIComponent(PULLS.merged.title)}`);
+    await page.getByRole("link", { name: PULLS.merged.title, exact: true }).click();
+    await expect(page.getByRole("heading", { name: PULLS.merged.title })).toBeVisible();
+    await expect(status).toHaveCount(0);
+  });
+
   test("„bereit“ und „kaputt“ filtern die Seite und stehen in der Adresse", async ({ page }) => {
     await page.goto(QUEUE_PULLS);
     await expect(page.getByText("Quick filters only look at the pull requests on this page.")).toBeVisible();

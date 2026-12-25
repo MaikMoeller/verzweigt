@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { pushContent, toTimelineItem } from "./issues.ts";
-import { toBranch, toChecks, toPullSummary, toReview, toThreads } from "./pulls.ts";
+import { toBranch, toChecks, toPullRef, toPullSummary, toReview, toThreads } from "./pulls.ts";
 
 const user = { login: "alice", login_name: "", avatar_url: "" };
 
@@ -149,6 +149,17 @@ describe("toPullSummary", () => {
       additions: 12,
       deletions: 3,
       changedFiles: 2,
+    });
+  });
+
+  it("nennt, womit sich Prüfungen und Reviews nachladen lassen", () => {
+    const head = { ref: "topic", sha: "a".repeat(40) };
+    expect(toPullRef({ ...pull, head, base: { ref: "main" } })).toEqual({
+      number: 9,
+      sha: "a".repeat(40),
+      base: "main",
+      author: "alice",
+      teams: [7],
     });
   });
 

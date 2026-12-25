@@ -311,10 +311,13 @@ test.describe("als alice", () => {
   });
 
   test("Dashboard mit Aktivität und eigenen Repos", async ({ page }) => {
-    await page.goto("/");
+    // Der Feed zeigt die neuesten 20 Einträge von alice; dieser gehört dazu, sobald Forgejo ihn eingetragen hat
+    await api(SEED.user)("POST", `/repos/${SEED.org}/${SEED.repo}/issues`, { title: `Feed ${Date.now()}` });
+    await expect(async () => {
+      await page.goto("/");
+      await expect(page.getByText("opened issue").first()).toBeVisible({ timeout: 1_000 });
+    }).toPass();
     await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-    await expect(page.getByText("opened issue").first()).toBeVisible();
-    // Der Feed zeigt die neuesten 20 Einträge; welche das sind, hängt von früheren Tests ab
     await expect(page.getByRole("link", { name: new RegExp(`${SEED.org}/${SEED.repo}#\\d+`) }).first()).toBeVisible();
     await page.getByRole("link", { name: "Explore" }).click();
     await expect(page).toHaveURL(/\/explore$/);

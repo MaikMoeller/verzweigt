@@ -1,5 +1,6 @@
+import type { PullSignals, PullSummary, ReviewStatus } from "./pull-list-types.ts";
 import { latestReviews } from "./reviews.ts";
-import type { PullSummary, Review, ReviewStatus } from "./types.ts";
+import type { Review } from "./types.ts";
 
 /**
  * Schnellfilter der Liste der Pull Requests: was sich mergen lässt, was hängt und wo die angemeldete Person ein
@@ -83,6 +84,10 @@ export function isWaitingOn(
   const own = latestReviews(pull.reviews).find((review) => review.author.login === viewer.login);
   return own?.state === "request_review" || pull.requestedTeams.some((team) => viewer.teams.includes(team));
 }
+
+/** Die Zeilen mit nachgeladenen Prüfungen und Reviews, je Nummer; was fehlt, bleibt, wie es ist */
+export const withSignals = (pulls: PullSummary[], signals: Record<number, PullSignals> | undefined): PullSummary[] =>
+  signals ? pulls.map((pull) => ({ ...pull, ...signals[pull.number] })) : pulls;
 
 export function matchesPullFilter(pull: PullFlags, filter: PullFilter | ""): boolean {
   switch (filter) {

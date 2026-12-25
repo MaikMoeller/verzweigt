@@ -48,6 +48,7 @@ export function parseFile(lines: string[]): DiffFile {
     binary,
     generated: false,
     deferred: false,
+    digest: "",
     patch: lines.join("\n"),
   };
 }

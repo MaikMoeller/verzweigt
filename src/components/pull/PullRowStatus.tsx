@@ -1,70 +1,43 @@
-import { CircleAlert, CircleCheck, CircleDot, CircleX, Eye, GitPullRequestDraft } from "lucide-react";
-import type { ReactNode } from "react";
+import { Eye } from "lucide-react";
 import { cn } from "~/lib/cn.ts";
 import { hasConflict } from "~/lib/pull-filters.ts";
-import type { PullSummary, ReviewStatus } from "~/lib/types.ts";
+import type { PullSummary } from "~/lib/pull-list-types.ts";
 import { m } from "~/paraglide/messages.js";
-import { CHECK_ICON, CHECK_SHORT } from "./CheckBits.tsx";
+import { Skeleton } from "../ui/skeleton.tsx";
+import { PullStateItems, SignalItems, StatusItem } from "./StatusBits.tsx";
+import type { SignalState } from "./use-pull-signals.ts";
 
-const REVIEW: Record<ReviewStatus, { icon: ReactNode; className: string; text: () => string }> = {
-  approved: {
-    icon: <CircleCheck aria-hidden="true" />,
-    className: "text-added-foreground",
-    text: m.pull_review_approved,
-  },
-  changes_requested: {
-    icon: <CircleX aria-hidden="true" />,
-    className: "text-deleted-foreground",
-    text: m.pull_review_changes,
-  },
-  none: { icon: <CircleDot aria-hidden="true" />, className: "text-muted-foreground", text: m.pull_review_none },
-};
-
-/** Ein Merkmal: Symbol mit sichtbarem Text, damit es ohne Farbe und für Screenreader lesbar bleibt */
-function Item({ icon, className, children }: { icon?: ReactNode; className?: string; children: ReactNode }) {
-  return (
-    <li className={cn("flex items-center gap-1 [&_svg]:size-3.5", className)}>
-      {icon}
-      {children}
-    </li>
-  );
-}
+/** So hoch wie eine Textzeile; die Liste sagt mit aria-busy, dass sie noch lädt */
+const Placeholder = ({ className }: { className: string }) => (
+  <li aria-hidden="true" className="flex h-4 items-center">
+    <Skeleton className={cn("h-3", className)} />
+  </li>
+);
 
 /**
- * Stand eines Pull Requests in der Liste: Prüfungen, Konflikt, Entwurf, Reviews, ob die angemeldete Person ein
- * Review schuldet, und die Größe. Bei geschlossenen nur die Größe.
+ * Stand eines Pull Requests in der Liste: Prüfungen, Reviews, ob die angemeldete Person ein Review schuldet, Konflikt,
+ * Entwurf und die Größe. Bei geschlossenen nur die Größe. Solange Prüfungen und Reviews laden, stehen Platzhalter da;
+ * auf dem Telefon haben beide eine eigene Zeile, damit beim Nachladen nichts springt.
  */
-export function PullRowStatus({ pull }: { pull: PullSummary }) {
+export function PullRowStatus({ pull, signals = "ready" }: { pull: PullSummary; signals?: SignalState }) {
   const open = pull.state === "open";
-  const review = REVIEW[pull.review];
   return (
     <ul aria-label={m.pull_row_status()} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
-      {open && pull.checks ? (
-        <Item icon={CHECK_ICON[pull.checks].icon} className={CHECK_ICON[pull.checks].className}>
-          {CHECK_SHORT[pull.checks]()}
-        </Item>
+      {open && signals === "loading" ? (
+        <>
+          <Placeholder className="w-22" />
+          <Placeholder className="w-28" />
+        </>
       ) : null}
-      {hasConflict(pull) ? (
-        <Item icon={<CircleAlert aria-hidden="true" />} className="text-warning-foreground">
-          {m.pull_conflict()}
-        </Item>
-      ) : null}
-      {open && pull.draft ? (
-        <Item icon={<GitPullRequestDraft aria-hidden="true" />} className="text-muted-foreground">
-          {m.pull_state_draft()}
-        </Item>
-      ) : null}
-      {open ? (
-        <Item icon={review.icon} className={review.className}>
-          {review.text()}
-        </Item>
-      ) : null}
+      {open && signals === "ready" ? <SignalItems checks={pull.checks} review={pull.review} /> : null}
       {open && pull.waitingOnViewer ? (
-        <Item icon={<Eye aria-hidden="true" />} className="font-medium text-foreground">
+        <StatusItem icon={<Eye aria-hidden="true" />} className="font-medium text-foreground">
           {m.pull_review_requested_you()}
-        </Item>
+        </StatusItem>
       ) : null}
-      <Item className="text-muted-foreground">
+      {open && signals !== "error" ? <li aria-hidden="true" className="basis-full sm:hidden" /> : null}
+      {open ? <PullStateItems conflict={hasConflict(pull)} draft={pull.draft} /> : null}
+      <StatusItem className="text-muted-foreground">
         <span aria-hidden="true">
           <span className="text-added-foreground">+{pull.additions}</span>{" "}
           <span className="text-deleted-foreground">−{pull.deletions}</span>
@@ -73,7 +46,7 @@ export function PullRowStatus({ pull }: { pull: PullSummary }) {
           {m.pull_lines_changed({ additions: pull.additions, deletions: pull.deletions })}
         </span>
         <span>· {m.pull_files({ files: pull.changedFiles })}</span>
-      </Item>
+      </StatusItem>
     </ul>
   );
 }

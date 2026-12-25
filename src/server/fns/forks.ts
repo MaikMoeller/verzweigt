@@ -1,13 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { type ForkResult, type ForkSync, isReservedRepoName, type SyncResult } from "../../lib/fork-types.ts";
+import type { ForkResult, ForkSync, SyncResult } from "../../lib/fork-types.ts";
+import { forkNameSchema } from "../../lib/schemas/forks.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import type { Page, RepoSummary } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { refusable } from "../branches.ts";
 import { call, forgejo } from "../forgejo/client.ts";
 import { toRepoSummary } from "../forgejo/map.ts";
 import { forkFailure, loadForkSync, loadForkTargets, postOnce, syncFailure } from "../forks.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 /**
@@ -16,8 +17,6 @@ import { unwrap, unwrapPage } from "./shared.ts";
  */
 
 const repoSchema = z.object({ owner: slugSchema, repo: slugSchema });
-
-export const forkNameSchema = slugSchema.refine((name) => !isReservedRepoName(name));
 
 const FORKS_PER_PAGE = 20;
 

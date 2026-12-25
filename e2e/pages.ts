@@ -60,6 +60,9 @@ export function signedInPages(): { name: string; path: string }[] {
     { name: "dashboard", path: "/" },
     { name: "explore-signed-in", path: "/explore" },
     { name: "my-issues", path: "/issues" },
+    // Angelegt wird nur in e2e/new-repo.spec.ts
+    { name: "repo-new", path: "/repo/create" },
+    { name: "repo-import", path: "/repo/migrate" },
     // Inbox über alle Repos: Review von alice angefordert in acme/review-queue (e2e/seed-queue.ts)
     { name: "inbox", path: "/pulls" },
     { name: "inbox-all-acme", path: "/pulls?group=all&owner=acme&filter=broken" },

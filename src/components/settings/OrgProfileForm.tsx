@@ -8,8 +8,9 @@ import {
   type OrgVisibility,
   orgKey,
 } from "~/lib/org.ts";
+import { orgOptionsSchema } from "~/lib/schemas/org.ts";
 import { m } from "~/paraglide/messages.js";
-import { orgOptionsSchema, removeOrgAvatar, saveOrgProfile, setOrgAvatar } from "~/server/fns/org.ts";
+import { removeOrgAvatar, saveOrgProfile, setOrgAvatar } from "~/server/fns/org.ts";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { CheckboxField, SelectField, TextAreaField, TextField } from "../ui/field.tsx";
 import { AvatarForm } from "./AvatarForm.tsx";

@@ -2,16 +2,16 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { GitBranchPlus } from "lucide-react";
 import { useState } from "react";
-import { z } from "zod";
 import { BranchList } from "~/components/branches/BranchList.tsx";
 import { NewBranchForm } from "~/components/branches/NewBranchForm.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { Button } from "~/components/ui/button.tsx";
+import { pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { branchesQuery, repoQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({ page: z.number().int().min(1).default(1).catch(1) });
+const searchSchema = searchParams({ page: pageNumber });
 
 export const Route = createFileRoute("/$owner/$repo/branches")({
   validateSearch: searchSchema,

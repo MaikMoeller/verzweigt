@@ -2,21 +2,21 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { Play, Workflow } from "lucide-react";
 import { useId } from "react";
-import { z } from "zod";
 import { statusLabel } from "~/components/actions/ActionBits.tsx";
 import { RunList } from "~/components/actions/RunList.tsx";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { buttonVariants } from "~/components/ui/button.tsx";
 import { RUN_STATUSES, type RunStatus } from "~/lib/action-types.ts";
+import { optionalOneOf, optionalText, pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { actionRunsQuery, repoQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({
-  status: z.enum(RUN_STATUSES).optional().catch(undefined),
-  workflow: z.string().max(255).optional().catch(undefined),
-  page: z.number().int().min(1).default(1).catch(1),
+const searchSchema = searchParams({
+  status: optionalOneOf(RUN_STATUSES),
+  workflow: optionalText({ max: 255 }),
+  page: pageNumber,
 });
 
 /** Forgejo filtert im UI nicht nach „unbekannt“ (dort heißt 0 „alle“); Verzweigt bietet es auch nicht an */

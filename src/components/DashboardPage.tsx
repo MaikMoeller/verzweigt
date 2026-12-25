@@ -1,11 +1,14 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Lock } from "lucide-react";
+import { Lock, Plus } from "lucide-react";
+import { cn } from "~/lib/cn.ts";
 import { m } from "~/paraglide/messages.js";
 import { dashboardQuery, viewerQuery } from "~/queries/index.ts";
 import { ActivityList } from "./ActivityList.tsx";
 import { Avatar } from "./Avatar.tsx";
 import { Pagination } from "./Pagination.tsx";
+import { buttonVariants } from "./ui/button.tsx";
+import { WaitingForYou } from "./WaitingForYou.tsx";
 
 function SideList({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -18,7 +21,7 @@ function SideList({ title, children }: { title: string; children: React.ReactNod
 
 const SIDE_LINK = "flex min-w-0 items-center gap-2.5 rounded-md px-1 py-1.5 hover:bg-muted";
 
-/** Startseite nach der Anmeldung: Aktivität, eigene Repos und Organisationen */
+/** Startseite nach der Anmeldung: was auf die Person wartet (nur auf der ersten Seite), Aktivität, eigene Repos und Organisationen */
 export function DashboardPage({ page }: { page: number }) {
   const { data } = useSuspenseQuery(dashboardQuery({ page }));
   const { data: viewer } = useSuspenseQuery(viewerQuery());
@@ -31,22 +34,29 @@ export function DashboardPage({ page }: { page: number }) {
             {m.dashboard_subtitle({ name: viewer?.fullName || viewer?.login || "" })}
           </p>
         </div>
+        <Link to="/repo/create" className={cn(buttonVariants({ variant: "outline", size: "sm" }), "sm:ml-auto")}>
+          <Plus aria-hidden="true" />
+          {m.repo_new()}
+        </Link>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <section aria-labelledby="activity-heading" className="flex flex-col">
-          <h2 id="activity-heading" className="pb-3 font-semibold">
-            {m.dashboard_activity()}
-          </h2>
-          <div className="rounded-xl border border-border bg-surface">
-            <ActivityList items={data.feed.items} />
-          </div>
-          <Pagination
-            page={data.feed.page}
-            total={data.feed.total}
-            limit={data.feed.limit}
-            link={(next) => ({ to: "/", search: { page: next } })}
-          />
-        </section>
+        <div className="flex flex-col gap-8">
+          {page === 1 ? <WaitingForYou /> : null}
+          <section aria-labelledby="activity-heading" className="flex flex-col">
+            <h2 id="activity-heading" className="pb-3 font-semibold">
+              {m.dashboard_activity()}
+            </h2>
+            <div className="rounded-xl border border-border bg-surface">
+              <ActivityList items={data.feed.items} />
+            </div>
+            <Pagination
+              page={data.feed.page}
+              total={data.feed.total}
+              limit={data.feed.limit}
+              link={(next) => ({ to: "/", search: { page: next } })}
+            />
+          </section>
+        </div>
         <aside className="flex flex-col gap-6">
           <SideList title={m.dashboard_repositories()}>
             {data.repos.length === 0 ? (

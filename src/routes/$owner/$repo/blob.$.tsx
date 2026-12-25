@@ -32,6 +32,7 @@ function BlobPage() {
         gitRef={data.ref.ref}
         path={data.path}
         blob={data.blob}
+        permalink={data.ref.kind === "commit" ? null : data.ref.commit}
         canEdit={data.ref.kind === "branch" && canEditFiles(repo)}
       />
     </div>

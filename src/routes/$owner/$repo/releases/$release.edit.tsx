@@ -1,16 +1,16 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Package } from "lucide-react";
-import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { EditReleaseForm } from "~/components/releases/EditReleaseForm.tsx";
 import { ReleaseAssets } from "~/components/releases/ReleaseAssets.tsx";
+import { optionalFlag, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { releaseQuery, repoQuery } from "~/queries/index.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
 
-const searchSchema = z.object({ created: z.boolean().optional().catch(undefined) });
+const searchSchema = searchParams({ created: optionalFlag });
 
 const releaseId = (value: string) => (/^[1-9]\d{0,15}$/.test(value) ? Number(value) : null);
 

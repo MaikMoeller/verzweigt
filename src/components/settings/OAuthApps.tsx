@@ -1,8 +1,9 @@
 import { AppWindow } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { accountKey, type CreatedOAuthApp, type OAuthApp, parseRedirectUris } from "~/lib/account.ts";
+import { oauthAppSchema } from "~/lib/schemas/account-keys.ts";
 import { m } from "~/paraglide/messages.js";
-import { addOAuthApp, oauthAppSchema, removeOAuthApp } from "~/server/fns/account-keys.ts";
+import { addOAuthApp, removeOAuthApp } from "~/server/fns/account-keys.ts";
 import { CopyButton } from "../CloneButton.tsx";
 import { EmptyState } from "../EmptyState.tsx";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";

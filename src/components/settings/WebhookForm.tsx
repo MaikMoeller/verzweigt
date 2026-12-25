@@ -1,4 +1,5 @@
 import { type FormEvent, type ReactNode, useState } from "react";
+import { webhookSchema } from "~/lib/schemas/webhooks.ts";
 import {
   eventMode,
   HOOK_CONTENT_TYPES,
@@ -13,7 +14,7 @@ import {
   type WebhookInput,
 } from "~/lib/webhooks.ts";
 import { m } from "~/paraglide/messages.js";
-import { createWebhook, editWebhook, webhookSchema } from "~/server/fns/webhooks.ts";
+import { createWebhook, editWebhook } from "~/server/fns/webhooks.ts";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { Button } from "../ui/button.tsx";
 import { CheckboxField, SelectField, TextField } from "../ui/field.tsx";

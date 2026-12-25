@@ -1,11 +1,11 @@
 import { hunkEndLine } from "../lib/diff.ts";
 import { isWaitingOn, officialApprovals, reviewStatus } from "../lib/pull-filters.ts";
+import type { PullRef, PullSignals, PullSummary } from "../lib/pull-list-types.ts";
 import type {
   Branch,
   Check,
   CheckState,
   Pull,
-  PullSummary,
   Review,
   ReviewComment,
   ReviewState,
@@ -53,9 +53,36 @@ export const toPullParts = (pull: S["PullRequest"]): Omit<Pull, keyof import("..
  */
 export type PullDetails = { checks: CheckState | ""; reviews: Review[]; requiredApprovals: number };
 
+/** Womit sich Prüfungen und Reviews eines offenen Pull Requests laden lassen */
+export const toPullRef = (pull: S["PullRequest"]): PullRef => ({
+  number: pull.number ?? 0,
+  sha: pull.head?.sha ?? "",
+  base: pull.base?.ref ?? "",
+  author: pull.user?.login ?? "",
+  teams: (pull.requested_reviewers_teams ?? []).map((team) => team.id ?? 0),
+});
+
+/** Prüfungen, Stand der Reviews und ob die angemeldete Person eines schuldet; ohne `details` leer */
+export const toPullSignals = (
+  ref: PullRef,
+  details: PullDetails | null,
+  viewer: { login: string; teams: number[] } | null,
+): PullSignals => ({
+  checks: details?.checks ?? "",
+  review: details ? reviewStatus(details.reviews) : "none",
+  approvals: details ? officialApprovals(details.reviews) : 0,
+  requiredApprovals: details?.requiredApprovals ?? 0,
+  // Eigene Pull Requests nie, auch nicht über ein angefragtes Team (applyReviewRequestedCondition in
+  // models/issues/issue_search.go); zustimmen darf die Autorin nicht
+  waitingOnViewer:
+    details && viewer?.login !== ref.author
+      ? isWaitingOn({ reviews: details.reviews, requestedTeams: ref.teams }, viewer)
+      : false,
+});
+
 /**
- * Eine Zeile der Liste aus GET …/pulls oder …/pulls/{index}; ohne `details` (geschlossen) bleiben Prüfungen und Reviews
- * leer. Team-Anfragen stehen in `requested_reviewers_teams`, bis ein Mitglied zustimmt oder ablehnt (SubmitReview in
+ * Eine Zeile der Liste aus GET …/pulls oder …/pulls/{index}; ohne `details` (geschlossen oder noch nicht geladen) bleiben
+ * Prüfungen und Reviews leer. Team-Anfragen stehen in `requested_reviewers_teams`, bis ein Mitglied zustimmt oder ablehnt (SubmitReview in
  * models/issues/review.go); persönliche Anfragen kommen aus den Reviews (isWaitingOn).
  */
 export function toPullSummary(
@@ -64,7 +91,6 @@ export function toPullSummary(
   details: PullDetails | null,
   viewer: { login: string; teams: number[] } | null,
 ): PullSummary {
-  const requestedTeams = (pull.requested_reviewers_teams ?? []).map((team) => team.id ?? 0);
   return {
     ...path,
     number: pull.number ?? 0,
@@ -82,16 +108,7 @@ export function toPullSummary(
     updatedAt: pull.updated_at ?? "",
     closedAt: pull.closed_at ?? "",
     mergeable: pull.mergeable ?? false,
-    checks: details?.checks ?? "",
-    review: details ? reviewStatus(details.reviews) : "none",
-    approvals: details ? officialApprovals(details.reviews) : 0,
-    requiredApprovals: details?.requiredApprovals ?? 0,
-    // Eigene Pull Requests nie, auch nicht über ein angefragtes Team (applyReviewRequestedCondition in
-    // models/issues/issue_search.go); zustimmen darf die Autorin nicht
-    waitingOnViewer:
-      details && viewer?.login !== pull.user?.login
-        ? isWaitingOn({ reviews: details.reviews, requestedTeams }, viewer)
-        : false,
+    ...toPullSignals(toPullRef(pull), details, viewer),
     additions: pull.additions ?? 0,
     deletions: pull.deletions ?? 0,
     changedFiles: pull.changed_files ?? 0,

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { splatSchema } from "../../lib/schemas/refs.ts";
 import type { FileIndex, Tree } from "../../lib/types.ts";
 import { describeBlob, listFolder, MARKDOWN, readRaw } from "../blob.ts";
 import { listFiles } from "../file-index.ts";
@@ -8,7 +9,6 @@ import { toEntry } from "../forgejo/map.ts";
 import { HIGHLIGHT_MAX_BYTES, plainLines } from "../highlight.ts";
 import { renderMarkdown } from "../markdown.ts";
 import { resolveSplat } from "../refs.ts";
-import { splatSchema } from "./refs.ts";
 import { unwrap } from "./shared.ts";
 
 /** Ordner und Dateien eines Refs (Datei-Browser, Repo-Übersicht); die Arbeit steckt in src/server/blob.ts */

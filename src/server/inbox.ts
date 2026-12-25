@@ -1,11 +1,11 @@
 import { groupFlags, type InboxGroup } from "../lib/inbox.ts";
-import type { PullSummary } from "../lib/types.ts";
+import type { PullSummary } from "../lib/pull-list-types.ts";
 import { unwrap, unwrapPage } from "./fns/shared.ts";
 import { call, forgejo } from "./forgejo/client.ts";
 import type { components } from "./forgejo/schema.gen.ts";
 import { repoOf } from "./issues.ts";
 import { loadPullDetails, loadRequiredApprovals, loadViewer } from "./pull-list.ts";
-import { toPullSummary } from "./pulls.ts";
+import { toPullRef, toPullSummary } from "./pulls.ts";
 
 /** Lädt die Inbox: offene Pull Requests aller Repos aus der Suche, je Zeile mit demselben Stand wie die Repo-Liste */
 
@@ -70,7 +70,9 @@ async function requiredByRepo(found: Found[]): Promise<Map<string, Map<string, n
     repos.set(repoKey(path), entry);
   }
   const entries = await Promise.all(
-    [...repos].map(async ([key, entry]) => [key, await loadRequiredApprovals(entry.path, entry.pulls)] as const),
+    [...repos].map(
+      async ([key, entry]) => [key, await loadRequiredApprovals(entry.path, entry.pulls.map(toPullRef))] as const,
+    ),
   );
   return new Map(entries);
 }
@@ -83,10 +85,10 @@ async function requiredByRepo(found: Found[]): Promise<Map<string, Map<string, n
 export async function loadInbox(query: InboxQuery): Promise<{ items: PullSummary[]; total: number }> {
   const { data: issues, total } = await search(query);
   const found = await loadFound(issues);
-  const pulls = found.map((item) => item.pull);
+  const refs = found.map((item) => toPullRef(item.pull));
   const [details, viewer, required] = await Promise.all([
-    Promise.all(found.map((item) => loadPullDetails(item.path, item.pull))),
-    loadViewer(pulls),
+    Promise.all(found.map((item) => loadPullDetails(item.path, toPullRef(item.pull)))),
+    loadViewer(refs),
     requiredByRepo(found),
   ]);
   const items = found.map(({ path, pull }, index) => {

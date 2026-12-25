@@ -1,4 +1,4 @@
-import { useMutation } from "@tanstack/react-query";
+import { type UseMutationResult, useMutation } from "@tanstack/react-query";
 import { Tabs } from "radix-ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UploadTarget } from "~/lib/attachments.ts";
@@ -7,9 +7,11 @@ import { m } from "~/paraglide/messages.js";
 import { previewMarkdown } from "~/server/fns/issue-actions.ts";
 import { AttachBar } from "./AttachBar.tsx";
 import { Markdown } from "./Markdown.tsx";
+import { MentionList } from "./MentionList.tsx";
 import { mutationErrorText } from "./mutation-error.ts";
 import { segmentClass } from "./ui/segmented.ts";
 import { useAttachments } from "./use-attachments.ts";
+import { useMentions } from "./use-mentions.ts";
 
 const focusEnd = (field: HTMLTextAreaElement) => {
   field.focus();
@@ -19,6 +21,7 @@ const focusEnd = (field: HTMLTextAreaElement) => {
 /**
  * Textfeld für Markdown mit Vorschau; die Vorschau rendert der Server wie den fertigen Text (Forgejo oder marked,
  * gesäubert). Der Text gehört dem Aufrufer (`value`, `onChange`). Die Tabs sind Radix Tabs (Pfeiltasten wie WAI-ARIA).
+ * Nach `@` und `#` schlägt das Feld Personen und Issues vor, in ganzen Dateien (`large`) nicht.
  */
 export function MarkdownEditor({
   owner,
@@ -76,6 +79,7 @@ export function MarkdownEditor({
       if (tab === "preview") preview.mutate(text);
     },
   });
+  const mentions = useMentions({ owner, repo, field, enabled: !large && !readOnly });
   const busy = uploading !== null;
   useEffect(() => {
     onUploading?.(busy);
@@ -123,7 +127,7 @@ export function MarkdownEditor({
           {m.editor_preview()}
         </Tabs.Trigger>
       </Tabs.List>
-      <Tabs.Content value="write" className="outline-none">
+      <Tabs.Content value="write" className="relative outline-none">
         <textarea
           ref={attachField}
           aria-label={label}
@@ -133,6 +137,11 @@ export function MarkdownEditor({
           // biome-ignore lint/a11y/noAutofocus: nur nach einem Klick auf „Bearbeiten“
           autoFocus={autoFocus}
           onChange={(event) => onChange(event.target.value)}
+          // Auch beim Bewegen des Cursors
+          onSelect={mentions.update}
+          onBlur={mentions.close}
+          onScroll={mentions.close}
+          {...mentions.fieldProps}
           onPaste={(event) => take(event, event.clipboardData)}
           // Ohne das nimmt ein Textfeld nur Text an, und der Browser öffnet die Datei
           onDragOver={(event) => {
@@ -140,6 +149,7 @@ export function MarkdownEditor({
           }}
           onDrop={(event) => take(event, event.dataTransfer)}
           onKeyDown={(event) => {
+            if (mentions.onKeyDown(event)) return;
             if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && onSubmitShortcut) {
               event.preventDefault();
               onSubmitShortcut();
@@ -153,23 +163,33 @@ export function MarkdownEditor({
             large && "min-h-[55vh] font-mono text-[13px]",
           )}
         />
+        <MentionList
+          id={mentions.listId}
+          items={mentions.items}
+          index={mentions.index}
+          position={mentions.position}
+          onChoose={mentions.choose}
+        />
       </Tabs.Content>
       <Tabs.Content value="preview" className="min-h-36 px-4 py-3 outline-none">
-        {preview.isPending ? (
-          <p className="text-muted-foreground">{m.editor_loading()}</p>
-        ) : preview.isError ? (
-          <p role="alert" className="text-deleted-foreground">
-            {mutationErrorText(preview.error)}
-          </p>
-        ) : preview.data ? (
-          <Markdown html={preview.data} />
-        ) : (
-          <p className="text-muted-foreground">{m.editor_nothing()}</p>
-        )}
+        <Preview preview={preview} />
       </Tabs.Content>
       {uploads && (tab === "write" || busy || errors.length > 0) ? (
         <AttachBar uploading={uploading} errors={errors} onFiles={tab === "write" ? attach : undefined} />
       ) : null}
     </Tabs.Root>
   );
+}
+
+/** Der gerenderte Text, sein Laden oder warum es nicht ging */
+function Preview({ preview }: { preview: UseMutationResult<string, Error, string> }) {
+  if (preview.isPending) return <p className="text-muted-foreground">{m.editor_loading()}</p>;
+  if (preview.isError)
+    return (
+      <p role="alert" className="text-deleted-foreground">
+        {mutationErrorText(preview.error)}
+      </p>
+    );
+  if (preview.data) return <Markdown html={preview.data} />;
+  return <p className="text-muted-foreground">{m.editor_nothing()}</p>;
 }

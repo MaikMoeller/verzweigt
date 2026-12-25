@@ -1,16 +1,16 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { Star } from "lucide-react";
-import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RepoList } from "~/components/RepoList.tsx";
+import { pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { requireViewer } from "~/queries/require-viewer.ts";
 import { starredQuery } from "~/queries/stars.ts";
 
-const searchSchema = z.object({ page: z.number().int().min(1).default(1).catch(1) });
+const searchSchema = searchParams({ page: pageNumber });
 
 /** Repos mit einem Stern der angemeldeten Person; unter /user, weil Forgejo diesen Namen nie als Login vergibt */
 export const Route = createFileRoute("/user/stars")({

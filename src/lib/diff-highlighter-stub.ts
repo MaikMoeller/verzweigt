@@ -1,7 +1,7 @@
 /**
  * Ersatz für @git-diff-view/lowlight (Alias in vite.config.ts). Das Original bringt highlight.js mit allen Sprachen
- * mit, rund 340 KB gzip, obwohl Verzweigt Diffs ohne Highlighting zeigt (diffViewHighlight={false}). Der Ersatz hat
- * dieselbe Form und hebt nichts hervor; @git-diff-view/core greift nur bei eingeschaltetem Highlighting darauf zu.
+ * mit, rund 340 KB gzip, obwohl Verzweigt die Farben auf dem Server rechnet und über einen eigenen Highlighter
+ * einsetzt (patchHighlighter in src/lib/patch-colors.ts). Der Ersatz hat dieselbe Form und hebt nichts hervor.
  */
 
 type SyntaxResult = { syntaxFileObject: Record<number, unknown>; syntaxFileLineNumber: number };

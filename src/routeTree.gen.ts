@@ -22,6 +22,8 @@ import { Route as AttachmentsUuidRouteImport } from './routes/attachments.$uuid'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
+import { Route as RepoCreateRouteImport } from './routes/repo/create'
+import { Route as RepoMigrateRouteImport } from './routes/repo/migrate'
 import { Route as UserSettingsRouteRouteImport } from './routes/user/settings/route'
 import { Route as UserStarsRouteImport } from './routes/user/stars'
 import { Route as OwnerRepoIndexRouteImport } from './routes/$owner/$repo/index'
@@ -63,6 +65,7 @@ import { Route as OwnerRepoSettingsHooksRouteImport } from './routes/$owner/$rep
 import { Route as OwnerRepoSettingsKeysRouteImport } from './routes/$owner/$repo/settings/keys'
 import { Route as OwnerRepoSettingsMirrorsRouteImport } from './routes/$owner/$repo/settings/mirrors'
 import { Route as OwnerRepoSettingsTagsRouteImport } from './routes/$owner/$repo/settings/tags'
+import { Route as OwnerRepoSrcSplatRouteImport } from './routes/$owner/$repo/src.$'
 import { Route as OwnerRepoTreeSplatRouteImport } from './routes/$owner/$repo/tree.$'
 import { Route as OrgOrgSettingsIndexRouteImport } from './routes/org/$org/settings/index'
 import { Route as OrgOrgSettingsActionsRouteImport } from './routes/org/$org/settings/actions'
@@ -144,6 +147,16 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
 const AuthLogoutRoute = AuthLogoutRouteImport.update({
   id: '/auth/logout',
   path: '/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepoCreateRoute = RepoCreateRouteImport.update({
+  id: '/repo/create',
+  path: '/repo/create',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RepoMigrateRoute = RepoMigrateRouteImport.update({
+  id: '/repo/migrate',
+  path: '/repo/migrate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UserSettingsRouteRoute = UserSettingsRouteRouteImport.update({
@@ -358,6 +371,11 @@ const OwnerRepoSettingsTagsRoute = OwnerRepoSettingsTagsRouteImport.update({
   path: '/tags',
   getParentRoute: () => OwnerRepoSettingsRouteRoute,
 } as any)
+const OwnerRepoSrcSplatRoute = OwnerRepoSrcSplatRouteImport.update({
+  id: '/src/$',
+  path: '/src/$',
+  getParentRoute: () => OwnerRepoRouteRoute,
+} as any)
 const OwnerRepoTreeSplatRoute = OwnerRepoTreeSplatRouteImport.update({
   id: '/tree/$',
   path: '/tree/$',
@@ -467,6 +485,8 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/repo/create': typeof RepoCreateRoute
+  '/repo/migrate': typeof RepoMigrateRoute
   '/user/stars': typeof UserStarsRoute
   '/$owner/': typeof OwnerIndexRoute
   '/$owner/$repo/settings': typeof OwnerRepoSettingsRouteRouteWithChildren
@@ -503,6 +523,7 @@ export interface FileRoutesByFullPath {
   '/$owner/$repo/settings/keys': typeof OwnerRepoSettingsKeysRoute
   '/$owner/$repo/settings/mirrors': typeof OwnerRepoSettingsMirrorsRoute
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
+  '/$owner/$repo/src/$': typeof OwnerRepoSrcSplatRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
   '/org/$org/settings/hooks': typeof OrgOrgSettingsHooksRoute
@@ -538,6 +559,8 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/repo/create': typeof RepoCreateRoute
+  '/repo/migrate': typeof RepoMigrateRoute
   '/user/stars': typeof UserStarsRoute
   '/$owner': typeof OwnerIndexRoute
   '/$owner/$repo/branches': typeof OwnerRepoBranchesRoute
@@ -571,6 +594,7 @@ export interface FileRoutesByTo {
   '/$owner/$repo/settings/keys': typeof OwnerRepoSettingsKeysRoute
   '/$owner/$repo/settings/mirrors': typeof OwnerRepoSettingsMirrorsRoute
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
+  '/$owner/$repo/src/$': typeof OwnerRepoSrcSplatRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
   '/org/$org/settings/hooks': typeof OrgOrgSettingsHooksRoute
@@ -609,6 +633,8 @@ export interface FileRoutesById {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/repo/create': typeof RepoCreateRoute
+  '/repo/migrate': typeof RepoMigrateRoute
   '/user/stars': typeof UserStarsRoute
   '/$owner/': typeof OwnerIndexRoute
   '/$owner/$repo/settings': typeof OwnerRepoSettingsRouteRouteWithChildren
@@ -645,6 +671,7 @@ export interface FileRoutesById {
   '/$owner/$repo/settings/keys': typeof OwnerRepoSettingsKeysRoute
   '/$owner/$repo/settings/mirrors': typeof OwnerRepoSettingsMirrorsRoute
   '/$owner/$repo/settings/tags': typeof OwnerRepoSettingsTagsRoute
+  '/$owner/$repo/src/$': typeof OwnerRepoSrcSplatRoute
   '/$owner/$repo/tree/$': typeof OwnerRepoTreeSplatRoute
   '/org/$org/settings/actions': typeof OrgOrgSettingsActionsRoute
   '/org/$org/settings/hooks': typeof OrgOrgSettingsHooksRoute
@@ -684,6 +711,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/repo/create'
+    | '/repo/migrate'
     | '/user/stars'
     | '/$owner/'
     | '/$owner/$repo/settings'
@@ -720,6 +749,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/keys'
     | '/$owner/$repo/settings/mirrors'
     | '/$owner/$repo/settings/tags'
+    | '/$owner/$repo/src/$'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
     | '/org/$org/settings/hooks'
@@ -755,6 +785,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/repo/create'
+    | '/repo/migrate'
     | '/user/stars'
     | '/$owner'
     | '/$owner/$repo/branches'
@@ -788,6 +820,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/keys'
     | '/$owner/$repo/settings/mirrors'
     | '/$owner/$repo/settings/tags'
+    | '/$owner/$repo/src/$'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
     | '/org/$org/settings/hooks'
@@ -825,6 +858,8 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/login'
     | '/auth/logout'
+    | '/repo/create'
+    | '/repo/migrate'
     | '/user/stars'
     | '/$owner/'
     | '/$owner/$repo/settings'
@@ -861,6 +896,7 @@ export interface FileRouteTypes {
     | '/$owner/$repo/settings/keys'
     | '/$owner/$repo/settings/mirrors'
     | '/$owner/$repo/settings/tags'
+    | '/$owner/$repo/src/$'
     | '/$owner/$repo/tree/$'
     | '/org/$org/settings/actions'
     | '/org/$org/settings/hooks'
@@ -899,6 +935,8 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
+  RepoCreateRoute: typeof RepoCreateRoute
+  RepoMigrateRoute: typeof RepoMigrateRoute
   UserStarsRoute: typeof UserStarsRoute
   OwnerIndexRoute: typeof OwnerIndexRoute
   OrgOrgSettingsRouteRoute: typeof OrgOrgSettingsRouteRouteWithChildren
@@ -995,6 +1033,20 @@ declare module '@tanstack/react-router' {
       path: '/auth/logout'
       fullPath: '/auth/logout'
       preLoaderRoute: typeof AuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repo/create': {
+      id: '/repo/create'
+      path: '/repo/create'
+      fullPath: '/repo/create'
+      preLoaderRoute: typeof RepoCreateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/repo/migrate': {
+      id: '/repo/migrate'
+      path: '/repo/migrate'
+      fullPath: '/repo/migrate'
+      preLoaderRoute: typeof RepoMigrateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/user/settings': {
@@ -1284,6 +1336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OwnerRepoSettingsTagsRouteImport
       parentRoute: typeof OwnerRepoSettingsRouteRoute
     }
+    '/$owner/$repo/src/$': {
+      id: '/$owner/$repo/src/$'
+      path: '/src/$'
+      fullPath: '/$owner/$repo/src/$'
+      preLoaderRoute: typeof OwnerRepoSrcSplatRouteImport
+      parentRoute: typeof OwnerRepoRouteRoute
+    }
     '/$owner/$repo/tree/$': {
       id: '/$owner/$repo/tree/$'
       path: '/tree/$'
@@ -1472,6 +1531,7 @@ interface OwnerRepoRouteRouteChildren {
   OwnerRepoNewSplatRoute: typeof OwnerRepoNewSplatRoute
   OwnerRepoRawSplatRoute: typeof OwnerRepoRawSplatRoute
   OwnerRepoReleasesNewRoute: typeof OwnerRepoReleasesNewRoute
+  OwnerRepoSrcSplatRoute: typeof OwnerRepoSrcSplatRoute
   OwnerRepoTreeSplatRoute: typeof OwnerRepoTreeSplatRoute
   OwnerRepoActionsIndexRoute: typeof OwnerRepoActionsIndexRoute
   OwnerRepoIssuesIndexRoute: typeof OwnerRepoIssuesIndexRoute
@@ -1505,6 +1565,7 @@ const OwnerRepoRouteRouteChildren: OwnerRepoRouteRouteChildren = {
   OwnerRepoNewSplatRoute: OwnerRepoNewSplatRoute,
   OwnerRepoRawSplatRoute: OwnerRepoRawSplatRoute,
   OwnerRepoReleasesNewRoute: OwnerRepoReleasesNewRoute,
+  OwnerRepoSrcSplatRoute: OwnerRepoSrcSplatRoute,
   OwnerRepoTreeSplatRoute: OwnerRepoTreeSplatRoute,
   OwnerRepoActionsIndexRoute: OwnerRepoActionsIndexRoute,
   OwnerRepoIssuesIndexRoute: OwnerRepoIssuesIndexRoute,
@@ -1584,6 +1645,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLogoutRoute: AuthLogoutRoute,
+  RepoCreateRoute: RepoCreateRoute,
+  RepoMigrateRoute: RepoMigrateRoute,
   UserStarsRoute: UserStarsRoute,
   OwnerIndexRoute: OwnerIndexRoute,
   OrgOrgSettingsRouteRoute: OrgOrgSettingsRouteRouteWithChildren,

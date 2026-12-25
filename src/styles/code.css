@@ -3,6 +3,17 @@
   color: light-dark(var(--shiki-light), var(--shiki-dark));
 }
 
+/*
+ * Dieselben Farben im Diff (src/lib/patch-colors.ts), etwas zum Text hin gezogen: Auf rotem und grünem Grund lägen
+ * Kommentare sonst unter 4,5:1. Auf der kräftigeren Markierung innerhalb einer Zeile reicht nur die Textfarbe.
+ */
+.diff-tailwindcss-wrapper[data-theme] .diff-style-root .diff-line-syntax-raw span[style*="--shiki-light"] {
+  color: color-mix(in srgb, light-dark(var(--shiki-light), var(--shiki-dark)) 85%, var(--foreground));
+}
+.diff-tailwindcss-wrapper[data-theme] .diff-style-root .diff-line-syntax-raw span[data-diff-highlight] {
+  color: var(--foreground);
+}
+
 /* Zeilen der Dateiansicht; markiert über #L10-L20 */
 .code-row[data-selected="true"] {
   background: var(--selection);

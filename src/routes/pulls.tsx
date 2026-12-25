@@ -2,7 +2,6 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { Inbox, ListFilter } from "lucide-react";
 import { useRef, useState } from "react";
-import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { IssueList } from "~/components/IssueList.tsx";
 import { KeyboardHelp, listKeys } from "~/components/KeyboardHelp.tsx";
@@ -14,19 +13,17 @@ import { useListKeys } from "~/components/use-list-keys.ts";
 import { forgejoUrl } from "~/lib/forgejo-links.ts";
 import { INBOX_GROUPS, ownerChoices } from "~/lib/inbox.ts";
 import { matchesPullFilter, PULL_FILTERS } from "~/lib/pull-filters.ts";
+import { oneOf, pageNumber, searchParams, text } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { appInfoQuery, inboxQuery, viewerQuery } from "~/queries/index.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
 
-const searchSchema = z.object({
-  group: z.enum(INBOX_GROUPS).default("review").catch("review"),
-  owner: z.string().max(100).default("").catch(""),
-  filter: z
-    .enum(["", ...PULL_FILTERS])
-    .default("")
-    .catch(""),
-  page: z.number().int().min(1).default(1).catch(1),
+const searchSchema = searchParams({
+  group: oneOf(INBOX_GROUPS, "review"),
+  owner: text(100),
+  filter: oneOf(["", ...PULL_FILTERS], ""),
+  page: pageNumber,
 });
 
 const DEFAULTS = { group: "review" as const, owner: "", filter: "" as const, page: 1 };
@@ -52,7 +49,7 @@ export const Route = createFileRoute("/pulls")({
   component: InboxPage,
 });
 
-type InboxSearch = z.infer<typeof searchSchema>;
+type InboxSearch = ReturnType<typeof searchSchema>;
 
 /** Gruppe und Besitzer als Links, damit jede Ansicht verlinkbar ist */
 function InboxNav({ search, owners }: { search: InboxSearch; owners: string[] }) {

@@ -1,15 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { z } from "zod";
 import { RunHeader } from "~/components/actions/RunHeader.tsx";
 import { RunJobs } from "~/components/actions/RunJobs.tsx";
 import { selectJob } from "~/lib/action-types.ts";
 import { toIssueNumber } from "~/lib/issue-search.ts";
+import { optionalWhole, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { actionRunQuery } from "~/queries/index.ts";
 
 /** `job` ist die Stelle des Jobs im Lauf ab 0, wie in Forgejo (/actions/runs/{run}/jobs/{job}) */
-const searchSchema = z.object({ job: z.number().int().min(0).optional().catch(undefined) });
+const searchSchema = searchParams({ job: optionalWhole(0) });
 
 /** Ein Lauf nach seiner Nummer im Repo, wie Forgejo sie in der URL nutzt (/actions/runs/{index}) */
 export const Route = createFileRoute("/$owner/$repo/actions/runs/$run")({

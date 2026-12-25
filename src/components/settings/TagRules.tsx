@@ -1,9 +1,10 @@
 import { Tag } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { parseList } from "~/lib/repo-settings.ts";
+import { tagRuleSchema } from "~/lib/schemas/access.ts";
 import type { TagRule } from "~/lib/settings-types.ts";
 import { m } from "~/paraglide/messages.js";
-import { createTagRule, deleteTagRule, tagRuleSchema } from "~/server/fns/access-actions.ts";
+import { createTagRule, deleteTagRule } from "~/server/fns/access-actions.ts";
 import { EmptyState } from "../EmptyState.tsx";
 import { Button } from "../ui/button.tsx";
 import { TextField } from "../ui/field.tsx";

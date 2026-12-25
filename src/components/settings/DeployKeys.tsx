@@ -1,8 +1,9 @@
 import { KeyRound } from "lucide-react";
 import { type FormEvent, useState } from "react";
+import { deployKeySchema } from "~/lib/schemas/access.ts";
 import type { DeployKey } from "~/lib/settings-types.ts";
 import { m } from "~/paraglide/messages.js";
-import { addDeployKey, deleteDeployKey, deployKeySchema } from "~/server/fns/access-actions.ts";
+import { addDeployKey, deleteDeployKey } from "~/server/fns/access-actions.ts";
 import { EmptyState } from "../EmptyState.tsx";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { RelativeTime } from "../RelativeTime.tsx";

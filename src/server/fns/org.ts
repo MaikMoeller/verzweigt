@@ -3,16 +3,15 @@ import { z } from "zod";
 import {
   isOrgName,
   type MembersPage,
-  ORG_LIMITS,
-  ORG_VISIBILITIES,
   type OrgProfile,
   type OrgRole,
   TEAM_LIMITS,
-  TEAM_UNITS,
   type TeamPage,
   type TeamSummary,
-  UNIT_ACCESS,
 } from "../../lib/org.ts";
+import { avatarSchema } from "../../lib/schemas/account.ts";
+import { orgOptionsSchema, teamInputSchema } from "../../lib/schemas/org.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import type { SettingsResult } from "../../lib/settings-types.ts";
 import type { Viewer } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
@@ -35,8 +34,6 @@ import {
   updateOrg,
   uploadOrgAvatar,
 } from "../org-calls.ts";
-import { avatarSchema } from "./account.ts";
-import { SLUG, slugSchema } from "./settings-actions.ts";
 import { unwrap } from "./shared.ts";
 
 /**
@@ -44,28 +41,13 @@ import { unwrap } from "./shared.ts";
  * routers/api/v1/api.go). Ohne Sitzung gibt es die Seiten nicht; Forgejo prüft die Rechte jedes Aufrufs.
  */
 
-export const orgSchema = z.object({ org: slugSchema });
+const orgSchema = z.object({ org: slugSchema });
 
 async function requireViewer(): Promise<Viewer> {
   const session = await currentSession();
   if (!session) return unwrap<never>({ ok: false, error: "not_found" });
   return session.viewer;
 }
-
-/** Alle Felder optional: Das Formular schickt nur, was sich geändert hat (changedFields in src/lib/account.ts) */
-export const orgOptionsSchema = z
-  .object({
-    fullName: z.string().trim().max(ORG_LIMITS.fullName),
-    // Leer löscht die Adresse (Edit in routers/api/v1/org/org.go)
-    email: z.union([z.literal(""), z.email().max(ORG_LIMITS.email)]),
-    description: z.string().max(ORG_LIMITS.description),
-    // ValidSiteUrl in EditOrgOption (modules/structs/org.go): leer oder http(s)
-    website: z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(ORG_LIMITS.website)]),
-    location: z.string().trim().max(ORG_LIMITS.location),
-    visibility: z.enum(ORG_VISIBILITIES),
-    repoAdminChangeTeamAccess: z.boolean(),
-  })
-  .partial();
 
 /** Die Rolle in der Organisation; ohne Sitzung keine */
 export const getOrgRole = createServerFn({ method: "GET" })
@@ -145,23 +127,6 @@ export const setOwnMembershipPublic = createServerFn({ method: "POST" })
     const viewer = await requireViewer();
     return setMemberPublic(data.org, viewer.login, data.public);
   });
-
-/** Wie CreateTeamOption: AlphaDashDot, höchstens 255 Zeichen; „new“ ist reserviert (IsUsableTeamName) */
-export const teamInputSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1)
-    .max(TEAM_LIMITS.name)
-    .regex(SLUG)
-    .refine((name) => name.toLowerCase() !== "new"),
-  description: z.string().max(TEAM_LIMITS.description),
-  admin: z.boolean(),
-  // Mit Aufzählung als Schlüssel verlangt Zod alle Bereiche
-  units: z.record(z.enum(TEAM_UNITS), z.enum(UNIT_ACCESS)),
-  allRepos: z.boolean(),
-  canCreateRepos: z.boolean(),
-});
 
 const teamIdSchema = z.object({ id: z.number().int().positive() });
 

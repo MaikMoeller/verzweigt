@@ -10,6 +10,10 @@ Punkte mit „ab Forgejo v18“ kommen erst nach dem Update auf v18 (Renovate). 
 
 - Startseite „Erkunden“: Repos der Instanz mit Suche und Sortierung
 - Seiten für Organisationen und Benutzer mit ihren Repos
+- Repo anlegen, für sich oder eine Organisation, leer oder mit README, Lizenz und .gitignore (mit Login); Vorlagen-Repos,
+  Label-Sätze und das Objektformat bleiben in Forgejo
+- Repo von einer Git-Adresse importieren, auf Wunsch als Mirror; Issues und Pull Requests von GitHub, GitLab und anderen
+  holt nur das Forgejo-UI
 - Repo-Übersicht mit Dateiliste, letztem Commit, README und Seitenleiste „Über“ und „Letzte Commits“
 - Datei-Browser mit Highlighting, verlinkbaren Zeilen, Rohansicht, Download und Kopieren
 - Auswahl von Branch und Tag; Branches anlegen und löschen (mit Login), umgesetzt
@@ -38,7 +42,8 @@ Umgesetzt.
   Reaktionen lädt die Seite für die letzten 50 Kommentare, an Zeilenkommentaren zeigt sie keine
 - Benachrichtigungen; einzeln, je Repo oder alle als gelesen markieren (Phase 7, Punkt 10)
 - Favoriten (Sterne) und Beobachten, Liste der eigenen Sterne (Phase 7, Punkt 10)
-- Dashboard mit Aktivität der eigenen Repos und Organisationen
+- Dashboard mit „Wartet auf dich“ (angeforderte Reviews, eigene Pull Requests, die hängen, zugewiesene Issues) und
+  Aktivität der eigenen Repos und Organisationen
 
 ## Phase 3: Pull Requests
 
@@ -53,6 +58,8 @@ Browser ([Architektur](ARCHITECTURE.md#pull-requests)).
 - Merge-Varianten (Merge, Rebase, Squash, Fast-forward), Branch danach löschen
 - Reviews anfordern und Anfragen zurücknehmen, umgesetzt für Personen; Teams nennt `GET …/reviewers` nicht
 - Hinweise auf Konflikte
+- Vorschläge für `@Personen` und `#Issues` im Editor
+- Gemergte Pull Requests zurücknehmen: ein neuer Pull Request mit den umgekehrten Änderungen
 - Pull Requests anlegen aus dem Vergleich zweier Branches, Titel und Beschreibung bearbeiten (Phase 7, Punkt 2); Köpfe
   aus Forks noch nicht
 

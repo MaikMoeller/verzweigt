@@ -15,8 +15,7 @@ import { getAppInfo, getViewer } from "~/server/fns/app.ts";
 import { listBranches } from "~/server/fns/branches.ts";
 import { getCommit, getCommits, getLatestCommits } from "~/server/fns/commits.ts";
 import { getCompare } from "~/server/fns/compare.ts";
-import { getDashboard } from "~/server/fns/dashboard.ts";
-import { getFilePatch } from "~/server/fns/diff.ts";
+import { getDashboard, getWaiting } from "~/server/fns/dashboard.ts";
 import { getBlob, getFileIndex, getReadme, getRootEntries, getTree } from "~/server/fns/files.ts";
 import { listInbox } from "~/server/fns/inbox.ts";
 import { listAssignees } from "~/server/fns/issue-actions.ts";
@@ -26,7 +25,7 @@ import { getLabelCounts, listLabels } from "~/server/fns/labels.ts";
 import { listPushMirrors } from "~/server/fns/mirrors.ts";
 import { countUnread, listNotifications } from "~/server/fns/notifications.ts";
 import { getOrgMembers, getOrgProfile, getOrgRole, getOrgTeam, getOrgTeams } from "~/server/fns/org.ts";
-import { getPullCommits, getPullFiles, getPullPage, listPulls } from "~/server/fns/pulls.ts";
+import { getPullCommits, getPullFiles, getPullPage } from "~/server/fns/pulls.ts";
 import { getReactions } from "~/server/fns/reactions.ts";
 import { listRefs } from "~/server/fns/refs.ts";
 import { getRelease, getReleases } from "~/server/fns/releases.ts";
@@ -48,7 +47,7 @@ import { listWebhooks } from "~/server/fns/webhooks.ts";
  * useSuspenseQuery mit denselben Optionen. Die Schlüssel beginnen mit der Art, dann Owner und Repo.
  */
 
-type RepoKey = { owner: string; repo: string };
+export type RepoKey = { owner: string; repo: string };
 type SplatKey = RepoKey & { splat: string };
 
 export const appInfoQuery = () =>
@@ -148,10 +147,13 @@ export const releaseQuery = ({ owner, repo, id }: RepoKey & { id: number }) =>
     queryFn: () => getRelease({ data: { owner, repo, id } }),
   });
 
+/** Unter „my-issues“, damit es nach jeder Änderung an einem Issue oder Pull Request neu lädt */
+export const waitingQuery = () => queryOptions({ queryKey: ["my-issues", "waiting"], queryFn: () => getWaiting() });
+
 export const dashboardQuery = ({ page }: { page: number }) =>
   queryOptions({ queryKey: ["dashboard", page], queryFn: () => getDashboard({ data: { page } }) });
 
-type IssueFilters = {
+export type IssueFilters = {
   type?: "issues" | "pulls";
   state: "open" | "closed";
   q: string;
@@ -171,13 +173,6 @@ export const pinnedIssuesQuery = ({ owner, repo }: RepoKey) =>
   queryOptions({
     queryKey: ["issues", owner, repo, "pinned"],
     queryFn: () => listPinnedIssues({ data: { owner, repo } }),
-  });
-
-/** Pull Requests mit Prüfungen und Reviews; die Schnellfilter wirken im Browser auf die Seite und fehlen im Schlüssel */
-export const pullListQuery = ({ owner, repo, ...filters }: RepoKey & Omit<IssueFilters, "type">) =>
-  queryOptions({
-    queryKey: ["pull-list", owner, repo, filters],
-    queryFn: () => listPulls({ data: { owner, repo, ...filters } }),
   });
 
 export const issueQuery = ({ owner, repo, number }: RepoKey & { number: number }) =>
@@ -223,17 +218,6 @@ export const pullFilesQuery = ({ owner, repo, number }: RepoKey & { number: numb
   queryOptions({
     queryKey: ["pull-files", owner, repo, number],
     queryFn: () => getPullFiles({ data: { owner, repo, number } }),
-  });
-
-/** Wessen Diff: ein Pull Request mit seinem Kopf oder ein Commit; der Stand gehört in den Schlüssel */
-export type DiffOrigin = RepoKey & { sha: string; pull?: number };
-
-/** Patch einer nachgeladenen Datei; ändert sich nicht, solange der Stand gleich bleibt */
-export const filePatchQuery = ({ owner, repo, sha, pull }: DiffOrigin, path: string) =>
-  queryOptions({
-    queryKey: ["file-patch", owner, repo, sha, pull ?? 0, path],
-    queryFn: () => getFilePatch({ data: pull ? { owner, repo, pull, path } : { owner, repo, sha, path } }),
-    staleTime: Number.POSITIVE_INFINITY,
   });
 
 export const pullCommitsQuery = ({ owner, repo, number, page }: RepoKey & { number: number; page: number }) =>

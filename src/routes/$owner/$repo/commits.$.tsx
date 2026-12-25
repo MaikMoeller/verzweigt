@@ -1,15 +1,15 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { z } from "zod";
 import { Breadcrumbs } from "~/components/Breadcrumbs.tsx";
 import { CommitList } from "~/components/CommitList.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RefPicker } from "~/components/RefPicker.tsx";
+import { pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { commitsQuery, repoQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({ page: z.number().int().min(1).default(1).catch(1) });
+const searchSchema = searchParams({ page: pageNumber });
 
 /** Verlauf: /owner/repo/commits/<ref>[/<pfad>]?page=2; ohne Ref der Standard-Branch */
 export const Route = createFileRoute("/$owner/$repo/commits/$")({

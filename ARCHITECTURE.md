@@ -19,7 +19,7 @@ Grund in [`CLAUDE.md`](CLAUDE.md).
 | Serverdaten | TanStack Query: Caching, Prefetch beim Hover, Hydration der SSR-Daten |
 | Lange Listen | TanStack Virtual (Ordner, Commit-Listen, Diffs) |
 | Komponenten | shadcn/ui-Stil: eigene Komponenten in `src/components/ui/` auf Radix, Varianten mit `class-variance-authority`, Tailwind CSS 4, `lucide-react` |
-| Grenzen | Zod für Konfiguration, Suchparameter und die Antworten, die Verzweigt weiterverarbeitet |
+| Grenzen | Zod für Konfiguration, Eingaben und die Antworten, die Verzweigt weiterverarbeitet; Suchparameter mit eigenen Funktionen (`src/lib/search-params.ts`), damit Zod nicht mit jeder Seite lädt |
 | Sprachen | Paraglide JS, Deutsch und Englisch, Texte in `messages/{de,en}.json` |
 | Werkzeuge | Bun, Vite, Biome, TypeScript strict, Vitest, Playwright mit `@axe-core/playwright` |
 
@@ -71,9 +71,22 @@ Pfade, Parameter und Antworten typisiert sind. Dieselbe Version startet die E2E-
   Säubern ohnehin weg); die ältere Form `> **Note**` erkennt nur Forgejo.
 - **Syntax-Highlighting** mit Shiki auf dem Server, Themes für hell und dunkel als CSS-Variablen. Im Browser-Bundle
   steckt nichts davon; der Browser bekommt fertiges HTML. Binärdateien und Dateien über einer Grenze (512 KB oder
-  10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten.
-- **Diffs** zeigt `@git-diff-view/react` (Split und Unified), vorerst ohne Syntax-Highlighting
-  (Bundle-Größe, `CLAUDE.md`, Abweichungen). Die Dateiliste ist virtualisiert ab 20 Dateien. Für große Diffs
+  10.000 Zeilen) werden nicht hervorgehoben, sondern als Download angeboten. Shiki behält jede geladene Sprache,
+  alle zusammen brauchen über 500 MB; ab 25 beginnt deshalb ein neuer Highlighter, und nur zwei
+  Dateien färben zugleich (`src/server/highlighter.ts`). Wer dabei länger als seine Frist wartet, bleibt einfarbig.
+- **Diffs** zeigt `@git-diff-view/react` (Split und Unified). Die Syntaxfarben rechnet Shiki auf dem Server
+  (`src/server/diff-colors.ts`): Steht der Diff, fragt die Seite sie mit `getDiffColors` ab, je Zeile nur Längen und
+  Farben, die `patchHighlighter` der Bibliothek als Highlighter unterschiebt. Nachgeladene Dateien bringen ihre mit.
+  Einfarbig bleibt, was über 4.000 Zeilen je Diff oder 256 KB je Datei hinausgeht, jede Zeile über
+  1.000 Zeichen und was in 3 Sekunden nicht fertig wird (bei manchen Grammatiken wächst die Zeit mit dem Quadrat der
+  Zeilenlänge; gerechnet wird in Stücken, damit andere Anfragen drankommen). Die Farben tragen den Abdruck des
+  Patches: Nach einem Push dazwischen passen sie nicht mehr und bleiben weg. Ein Abschnitt, der mitten in einem
+  Kommentar beginnt, kann falsche Farben haben, weil der Patch den Anfang nicht enthält. Die Dateiliste ist virtualisiert ab 20 Dateien. Daneben steht der
+  Baum der Dateien (`DiffLayout`, `DiffTree`, Zeilen aus `src/lib/diff-tree.ts`), selbst virtualisiert; ein Klick
+  klappt die Datei auf und springt Bild für Bild hin, bis die gemessenen Höhen stehen (`useJump`). An Pull Requests lässt
+  sich jede Datei als angesehen markieren; die API von Forgejo kennt das nicht, deshalb merkt es sich der Browser
+  (`localStorage`, `src/lib/viewed-files.ts`) mit einem Abdruck des Patches vom Server (`patchDigest`). Passt der nach
+  einem Push nicht mehr, gilt die Datei wieder als offen. Für große Diffs
   (`src/server/diff.ts`, `src/lib/patch.ts`):
   - Bis 8 MB liest der Server den ganzen `.diff` und zerlegt ihn. Schwere Dateien, also erzeugte und solche mit mehr
     als 400 geänderten Zeilen, gehen nur mit Name und Zahlen an den Browser und sind eingeklappt; ihr Patch kommt beim
@@ -118,12 +131,26 @@ Schreibende Anfragen (Server-Funktionen mit POST, Abmelden) nimmt `src/server.ts
 (`isForeignWrite`: `Sec-Fetch-Site`, sonst `Origin` gegen `PUBLIC_URL`). Rohdateien gehen angemeldet mit
 `Cache-Control: private` und `Vary: Cookie` hinaus.
 
+### Adressen aus Forgejo
+
+Wer in einer Adresse nur den Host tauscht, soll ankommen: `/src/branch/main/…` leitet auf `/blob` um
+(`src/routes/$owner/$repo/src.$.tsx`), das für Ordner auf `/tree` weiterleitet. In `/commits/branch/…` und
+`/raw/branch/…` überspringt `resolveSplat` die Art des Refs, wenn es keinen Ref dieses Namens gibt.
+
+### Auswahl von Branch und Tag
+
+Forgejo kann Branches und Tags nicht nach dem Namen suchen. `loadRefNames` (`src/server/ref-list.ts`) lädt deshalb
+alle Seiten, je höchstens 1000 Namen, und die Auswahl filtert im Browser. Fehlen welche, steht es unter der Liste.
+
 ### Listen von Issues und Pull Requests
 
 Filter und Sortierung stehen in der URL (`src/lib/issue-search.ts`) und gehen an `GET …/issues`
 (`resolveIssueQuery` in `src/server/issue-list.ts`). Einen unbekannten Meilenstein übergeht Forgejo, auf eine
 unbekannte Person antwortet es mit 404; in beiden Fällen bleibt die Liste leer. Ist nach einer Person gefiltert,
 kostet das eine zusätzliche Anfrage. Vorschläge für Namen kommen aus `GET …/assignees`, das die Anmeldung verlangt.
+Die Menüs für Label und Meilenstein (`IssueFilterMenus`) laden beim Öffnen die Labels von Repo und Organisation und je
+bis zu 50 offene und geschlossene Meilensteine. Nach einem Label mit Komma
+oder mit demselben Namen an Repo und Organisation kann Forgejo nicht richtig filtern, das Menü sperrt es.
 
 ### Reaktionen und Kommentare
 
@@ -205,6 +232,16 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   gemischte Zeilenenden, andere Kodierungen als UTF-8, Git LFS und mehr als 512 KB lassen sich nicht bearbeiten
   (`toEditable` in `src/server/file-edit.ts`).
 
+### Vorschläge im Editor
+
+Nach `@` und `#` schlägt der Editor Personen und Issues vor (`src/components/use-mentions.ts`). `mentionAt`
+(`src/lib/mention-token.ts`) entscheidet, ob der Cursor in so einem Wort steht; in Code und mitten im Wort nicht. Gefragt
+wird 200 ms nach dem letzten Tastendruck: Personen sind zuerst, wer im Repo schreiben darf, dann die Benutzersuche; für
+Issues sucht Forgejo in Titel, Text und Nummer. Der Fokus bleibt im Textfeld, die Auswahl nennt
+`aria-activedescendant`. Enter setzt nur ein, was zum jetzigen Text gehört, und ersetzt keinen ausgeschriebenen Namen und
+keine Nummer. Wo die Liste steht, misst ein unsichtbares Element (`caret-position.ts`); als `popover` liegt sie über
+allem, auch über dem Rand eines Dialogs, und öffnet nach oben, wenn unten kein Platz ist.
+
 ### Anhänge an Issues und Kommentaren
 
 - **Laden** `/attachments/{uuid}` (`src/server/attachments.ts`): Links im Text zeigen in Forgejo auf
@@ -249,15 +286,19 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
 
 - **Liste** (`listPulls` in `src/server/fns/pulls.ts`, Laden in `src/server/pull-list.ts`): `GET …/pulls` liefert
   `mergeable`, `draft`, `head.sha` und die Größe, kennt aber keine Textsuche und Labels und Meilensteine nur als ID.
-  Mit Suche, Label oder Meilenstein sucht deshalb die Issue-Liste, und je Treffer kommt `GET …/pulls/{index}`. Je
-  offener Zeile laden parallel der kombinierte Status des Kopf-Commits und die Reviews: zwei Abfragen je Zeile (mit
-  Suche, Label oder Meilenstein drei) bei 25 Zeilen je Seite, dazu je Ziel-Branch `GET …/branches/{branch}` für die Pflicht-Zustimmungen
-  (`required_approvals`, für alle mit Leserecht) und angemeldet einmal die Teams der Person, wenn eine Zeile ein Team
-  anfragt.
+  Mit Suche, Label oder Meilenstein sucht deshalb die Issue-Liste, und je Treffer kommt `GET …/pulls/{index}`. Die
+  Zeilen stehen damit sofort da. Prüfungen und Reviews holt die Seite danach in einer Anfrage (`listPullSignals`,
+  `usePullSignals`; bis dahin Platzhalter, bei einem Fehler ein Hinweis mit „Erneut versuchen“): je offener Zeile
+  parallel der kombinierte Status des Kopf-Commits und die Reviews, dazu je Ziel-Branch `GET …/branches/{branch}`
+  für die Pflicht-Zustimmungen (`required_approvals`, für alle mit Leserecht) und angemeldet einmal die Teams der
+  Person, wenn eine Zeile ein Team anfragt.
   Für „wartet auf mich“ zählt das letzte entscheidende Review der Person, nicht `requested_reviewers`
   ([Grenzen der API](ROADMAP.md#grenzen-der-api)). Die Schnellfilter „bereit“, „kaputt“ und „wartet auf mich“
   (Suchparameter `filter`) wirken im Browser auf die geladene Seite; die Entscheidung steht in
   `src/lib/pull-filters.ts`.
+- **„Wartet auf dich“** auf dem Dashboard (`getWaiting` in `src/server/fns/dashboard.ts`) nutzt dieselbe Suche: fünf
+  angeforderte Reviews, unter den zehn zuletzt geänderten eigenen Pull Requests die mit roten Prüfungen oder Konflikt
+  und fünf zugewiesene Issues. Die Seite lädt es nach, die Aktivität wartet nicht darauf.
 - **Inbox** (`/pulls`, `listInbox` in `src/server/fns/inbox.ts`, Laden in `src/server/inbox.ts`): offene Pull
   Requests aller Repos aus `GET /repos/issues/search` mit `type=pulls`, je Gruppe `review_requested`, `created` oder
   ohne Schalter, optional `owner` (`SearchIssues` in `routers/api/v1/repo/issue.go`; einen unbekannten Besitzer
@@ -329,6 +370,38 @@ Kommentar stehen die Reaktionen (`useReactions` in `src/components/issue/use-rea
   gerade“), lädt die Seite alle 5 s nach (`pullRefresh` in `src/lib/pull-refresh.ts`, `pullQuery`); die API hat
   keinen Push-Kanal. Ob Forgejo noch prüft oder ein Konflikt besteht, sagt die API nicht; `mergeable: false` allein
   lädt deshalb höchstens eine Minute nach, neu nach jedem Commit im Branch oder im Ziel.
+
+### Zurücknehmen
+
+Die API kennt kein Revert. `revertPull` (`src/server/fns/revert.ts`) nimmt zurück, was der Merge am Ziel geändert hat,
+wie `git revert`. Forgejo nennt nur den letzten Commit des Merges und nicht die Variante; `mergedCommits`
+(`src/server/merged-commits.ts`) erkennt an Text und Zeit, ob es einer ist (Merge-Commit, Squash) oder mehrere (Rebase,
+Fast-forward). Baute der Pull Request auf einem früher gemergten auf, gehören dessen Commits nicht dazu
+(`GET …/commits/{sha}/pull`), ebenso wenig, was deutlich vor dem Rebase ans Ziel kam (Zeit des Committers). Der Diff des Pull Requests taugt dafür nicht: Er zählt mit, was am Ziel schon da war, etwa bei
+aufeinander aufbauenden Pull Requests. Nur der Inhalt von Binärdateien kommt aus ihm (`withBinaries`).
+
+Jeder Diff wird umgedreht (`src/lib/reverse-patch.ts`) und geht als eigener Commit an `POST …/diffpatch`, auf einen neuen
+Branch `revert-<Nummer>` am Ziel; daraus entsteht der Pull Request. Scheitert ein Commit oder ändern alle zusammen
+nichts, verschwindet der Branch wieder; verhindert das eine Schutzregel, sagt es die Meldung. Gibt es den Branch schon,
+führt Verzweigt zum offenen Pull Request dazu oder nimmt `revert-<Nummer>-2`. Forgejo wendet Patches mit
+`--whitespace=fix` an und änderte wiederhergestellte Zeilen mit Leerzeichen am Ende, einsamem CRLF und Ähnlichem still.
+Solche Diffs, Submodule, Text ohne UTF-8 und mehr als 20 Commits lehnt Verzweigt vorher ab und verweist auf die Seite des
+Commits in Forgejo.
+
+### Neues Repo
+
+`/repo/create` wie in Forgejo (`src/server/new-repo.ts`): `POST /user/repos` für die Person selbst, sonst
+`POST /orgs/{org}/repos`. Zur Auswahl stehen nur Organisationen, in denen sie es darf
+(`can_create_repository` aus `GET /users/{username}/orgs/{org}/permissions`, je Organisation eine Abfrage). Ohne ersten
+Commit legt Forgejo weder Lizenz noch `.gitignore` ab, deshalb hängen beide am README. Die Höchstzahl an Repos meldet die
+API beim Anlegen nur als 500 ohne Text; die Meldung nennt sie deshalb als möglichen Grund.
+
+Der Import (`/repo/migrate`, `src/server/import-repo.ts`) nutzt `POST /repos/migrate` mit `service: git`, also nur Code,
+Branches und Tags. Forgejo antwortet erst nach dem Klonen. Damit kein Proxy die Anfrage des Browsers abbricht, läuft sie
+auf dem Server weiter (`src/server/import-jobs.ts`, im Speicher, je Person); nach acht Sekunden fragt die Seite nur noch
+nach dem Stand. Nach einem Neustart oder auf einem zweiten Server ist er unbekannt, dann verweist die Seite auf das Repo.
+Zugangsdaten gehen nur durch; die Meldung von git wird ein Grund (`importFailure`), weil sie die Adresse enthält.
+Scheitert das Klonen, lässt Forgejo ein leeres Repo stehen. Verzweigt löscht es nicht, es könnte ein anderes treffen.
 
 ### Branches
 

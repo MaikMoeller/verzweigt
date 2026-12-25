@@ -1,16 +1,16 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import type { Notification } from "../../lib/notification-types.ts";
+import { slugSchema } from "../../lib/schemas/settings.ts";
 import type { Page } from "../../lib/types.ts";
 import { currentSession } from "../auth/session.ts";
 import { call, callNoContent, forgejo } from "../forgejo/client.ts";
 import { toNotification } from "../notifications.ts";
-import { slugSchema } from "./settings-actions.ts";
 import { unwrap, unwrapPage } from "./shared.ts";
 
 const NOTIFICATION_LIMIT = 30;
 
-export const notificationListSchema = z.object({
+const notificationListSchema = z.object({
   all: z.boolean().default(false),
   page: z.number().int().min(1).max(10_000).default(1),
 });

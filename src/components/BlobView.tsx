@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Download, FileQuestion, FileText, Pencil, Trash2 } from "lucide-react";
+import { Download, FileQuestion, FileText, Link2, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { cn } from "~/lib/cn.ts";
 import { formatBytes } from "~/lib/format.ts";
@@ -27,6 +27,7 @@ export function BlobView({
   path,
   blob,
   canEdit,
+  permalink,
 }: {
   owner: string;
   repo: string;
@@ -35,6 +36,8 @@ export function BlobView({
   blob: Blob;
   /** Auf einem Branch und mit Schreibrecht: bearbeiten und löschen */
   canEdit: boolean;
+  /** Commit für den dauerhaften Link; null, wenn die Adresse schon einen Commit nennt */
+  permalink: string | null;
 }) {
   const locale = getLocale();
   const [preview, setPreview] = useState(true);
@@ -80,6 +83,19 @@ export function BlobView({
             <Download aria-hidden="true" />
           </a>
           {blob.kind === "code" || blob.kind === "markdown" ? <CopyButton text={copyText} /> : null}
+          {permalink ? (
+            <Link
+              to="/$owner/$repo/blob/$"
+              params={{ owner, repo, _splat: joinSplat(permalink, path) }}
+              // Die gewählten Zeilen (#L10-L20) bleiben
+              hash
+              className={buttonVariants({ variant: "outline", size: "icon-sm" })}
+              aria-label={m.permalink()}
+              title={m.permalink()}
+            >
+              <Link2 aria-hidden="true" />
+            </Link>
+          ) : null}
           {canEdit && blob.kind !== "image" ? (
             <Link
               to="/$owner/$repo/edit/$"

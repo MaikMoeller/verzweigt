@@ -1,8 +1,9 @@
 import { Braces } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { type ActionsScope, type ActionVariable, actionsNameProblem } from "~/lib/actions-settings.ts";
+import { variableSchema } from "~/lib/schemas/actions.ts";
 import { m } from "~/paraglide/messages.js";
-import { removeVariable, saveVariable, variableSchema } from "~/server/fns/actions-settings.ts";
+import { removeVariable, saveVariable } from "~/server/fns/actions-settings.ts";
 import { EmptyState } from "../EmptyState.tsx";
 import { useDraftGuard } from "../issue/use-draft-guard.ts";
 import { Button } from "../ui/button.tsx";

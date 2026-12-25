@@ -1,12 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
-import { z } from "zod";
 import { CommitList } from "~/components/CommitList.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { toIssueNumber } from "~/lib/issue-search.ts";
+import { pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pullCommitsQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({ page: z.number().int().min(1).default(1).catch(1) });
+const searchSchema = searchParams({ page: pageNumber });
 
 export const Route = createFileRoute("/$owner/$repo/pulls/$number/commits")({
   validateSearch: searchSchema,

@@ -2,18 +2,18 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, stripSearchParams } from "@tanstack/react-router";
 import { GitFork } from "lucide-react";
 import { useState } from "react";
-import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { ForkForm } from "~/components/forks/ForkForm.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { RepoList } from "~/components/RepoList.tsx";
 import { Button } from "~/components/ui/button.tsx";
+import { pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { forksQuery } from "~/queries/forks.ts";
 import { repoQuery, viewerQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({ page: z.number().int().min(1).default(1).catch(1) });
+const searchSchema = searchParams({ page: pageNumber });
 
 export const Route = createFileRoute("/$owner/$repo/forks")({
   validateSearch: searchSchema,

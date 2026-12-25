@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { BookMarked, Compass, GitCommitHorizontal, Monitor, Moon, Sun, Tag } from "lucide-react";
-import { type ReactNode, useDeferredValue, useEffect, useState } from "react";
+import { BookMarked, Compass, GitCommitHorizontal, Monitor, Moon, Plus, Sun, Tag } from "lucide-react";
+import { type ReactNode, useDeferredValue, useState } from "react";
 import { applyMode, type Mode, readRecent } from "~/lib/preferences.ts";
 import { m } from "~/paraglide/messages.js";
-import { repoSearchQuery } from "~/queries/index.ts";
+import { repoSearchQuery, viewerQuery } from "~/queries/index.ts";
 import { usePalette } from "./palette-context.ts";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "./ui/command.tsx";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "./ui/dialog.tsx";
@@ -13,7 +13,7 @@ type Action = { id: string; label: string; icon: ReactNode; run: () => void };
 
 const matches = (label: string, query: string) => label.toLowerCase().includes(query.trim().toLowerCase());
 
-/** ⌘K / Strg+K: zu Seiten springen, Repos der Instanz suchen, hell und dunkel umschalten */
+/** Zu Seiten springen, Repos der Instanz suchen, hell und dunkel umschalten; geladen von LazyPalette */
 export function CommandPalette() {
   const { open, setOpen } = usePalette();
   const [query, setQuery] = useState("");
@@ -22,28 +22,20 @@ export function CommandPalette() {
   const params = useParams({ strict: false }) as { owner?: string; repo?: string };
   const repos = useQuery({ ...repoSearchQuery({ q: deferred, limit: 8 }), enabled: open && deferred.length > 0 });
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault();
-        setOpen(!open);
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, setOpen]);
-
   const close = (run: () => void) => () => {
     setOpen(false);
     setQuery("");
     run();
   };
   const goRepo = (owner: string, repo: string) => navigate({ to: "/$owner/$repo", params: { owner, repo } });
+  const { data: viewer } = useQuery(viewerQuery());
   const mode = (value: Mode) => () => applyMode(value);
 
   const pages: Action[] = [
     { id: "explore", label: m.nav_explore(), icon: <Compass />, run: () => navigate({ to: "/" }) },
   ];
+  if (viewer)
+    pages.push({ id: "new-repo", label: m.repo_new(), icon: <Plus />, run: () => navigate({ to: "/repo/create" }) });
   if (params.owner && params.repo) {
     const repoParams = { owner: params.owner, repo: params.repo };
     pages.push(

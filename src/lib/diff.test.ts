@@ -84,6 +84,7 @@ const file: DiffFile = {
   binary: false,
   generated: false,
   deferred: false,
+  digest: "",
   patch: "x",
 };
 

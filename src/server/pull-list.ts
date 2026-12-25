@@ -1,3 +1,4 @@
+import type { PullRef } from "../lib/pull-list-types.ts";
 import type { Review } from "../lib/types.ts";
 import { currentSession } from "./auth/session.ts";
 import { unwrap, unwrapPage } from "./fns/shared.ts";
@@ -53,9 +54,8 @@ export async function loadPulls(
  */
 export async function loadPullDetails(
   path: RepoPath,
-  pull: S["PullRequest"],
+  { number, sha }: Pick<PullRef, "number" | "sha">,
 ): Promise<Omit<PullDetails, "requiredApprovals">> {
-  const sha = pull.head?.sha;
   const [status, reviews] = await Promise.all([
     sha
       ? call(() =>
@@ -68,7 +68,7 @@ export async function loadPullDetails(
     // Ohne `page` liefert Forgejo alle Reviews (FindReviews in models/issues/review_list.go)
     call(() =>
       forgejo().GET("/repos/{owner}/{repo}/pulls/{index}/reviews", {
-        params: { path: { ...path, index: pull.number ?? 0 } },
+        params: { path: { ...path, index: number } },
       }),
     ),
   ]);
@@ -82,11 +82,10 @@ export async function loadPullDetails(
  * Die angemeldete Person und ihre Teams für „wartet auf mich“; die Teams nur, wenn eine Zeile ein Team anfragt (eine
  * Abfrage je Seite, GET /user/teams).
  */
-export async function loadViewer(pulls: S["PullRequest"][]): Promise<{ login: string; teams: number[] } | null> {
+export async function loadViewer(pulls: Pick<PullRef, "teams">[]): Promise<{ login: string; teams: number[] } | null> {
   const session = await currentSession();
   if (!session) return null;
-  if (!pulls.some((pull) => (pull.requested_reviewers_teams ?? []).length > 0))
-    return { login: session.viewer.login, teams: [] };
+  if (!pulls.some((pull) => pull.teams.length > 0)) return { login: session.viewer.login, teams: [] };
   const teams = await call(() => forgejo().GET("/user/teams", { params: { query: { limit: 50 } } }));
   return { login: session.viewer.login, teams: teams.ok ? teams.data.map((team) => team.id ?? 0) : [] };
 }
@@ -97,8 +96,11 @@ export async function loadViewer(pulls: S["PullRequest"][]): Promise<{ login: st
  * 0 ohne Branch-Schutz; `/branch_protections` stünde nur Admins offen (reqAdmin in routers/api/v1/api.go). Scheitert
  * die Abfrage, gilt eine Zustimmung als nötig, damit nichts ungeprüft „bereit“ heißt.
  */
-export async function loadRequiredApprovals(path: RepoPath, pulls: S["PullRequest"][]): Promise<Map<string, number>> {
-  const branches = [...new Set(pulls.filter((pull) => pull.state === "open").map((pull) => pull.base?.ref ?? ""))];
+export async function loadRequiredApprovals(
+  path: RepoPath,
+  pulls: Pick<PullRef, "base">[],
+): Promise<Map<string, number>> {
+  const branches = [...new Set(pulls.map((pull) => pull.base))];
   const entries = await Promise.all(
     branches.map(async (branch): Promise<[string, number]> => {
       const result = await call(() =>

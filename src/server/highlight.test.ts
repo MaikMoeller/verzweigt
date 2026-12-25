@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { highlightLines, isBinary, languageFor, plainLines, splitLines } from "./highlight.ts";
+import {
+  chunkLines,
+  highlightLines,
+  highlightTokens,
+  isBinary,
+  languageFor,
+  plainLines,
+  splitLines,
+} from "./highlight.ts";
 
 describe("languageFor", () => {
   it("maps names and extensions to Shiki languages", () => {
@@ -12,6 +20,42 @@ describe("languageFor", () => {
     expect(languageFor("README.md")).toBe("markdown");
     expect(languageFor("notes.unknownext")).toBe("text");
     expect(languageFor("LICENSE")).toBe("text");
+    // Namen, die jedes Objekt kennt, sind keine Sprachen
+    for (const name of ["constructor", "toString", "a.valueOf", "__proto__"]) expect(languageFor(name)).toBe("text");
+  });
+});
+
+describe("highlightTokens", () => {
+  const text = (lines: { content: string }[][] | null) =>
+    lines?.map((line) => line.map((token) => token.content).join(""));
+
+  it("rechnet in Stücken und behält den Zusammenhang über ihre Grenzen", async () => {
+    const lines = [
+      "/* open",
+      ...Array.from({ length: 400 }, () => "const inside = 1; // still a comment"),
+      "*/",
+      "const a = 1;",
+    ];
+    expect(chunkLines(lines).length).toBeGreaterThan(1);
+    expect(chunkLines(lines).flat()).toEqual(lines);
+    const tokens = await highlightTokens(lines.join("\n"), "typescript");
+    expect(text(tokens)).toEqual(lines);
+    const styles = new Set(tokens?.slice(0, -1).flatMap((line) => line.map((token) => token.style)));
+    expect(styles.size).toBe(1);
+    expect(tokens?.at(-1)?.[0]?.style).not.toBe([...styles][0]);
+  });
+
+  it("lässt sehr lange Zeilen und alles nach der Frist einfarbig, mit vollständigem Text", async () => {
+    const long = "*a _b [c](d) ".repeat(1_500);
+    const lines = await highlightTokens(`# Title\n\n${long}\n\n# End`, "markdown");
+    expect(text(lines)).toEqual(["# Title", "", long, "", "# End"]);
+    expect(lines?.[2]).toHaveLength(1);
+    expect(lines?.[4]?.some((token) => token.style)).toBe(true);
+    expect(await highlightTokens("const a = 1;\n\nb", "typescript", 0)).toEqual([
+      [{ content: "const a = 1;", style: "" }],
+      [],
+      [{ content: "b", style: "" }],
+    ]);
   });
 });
 

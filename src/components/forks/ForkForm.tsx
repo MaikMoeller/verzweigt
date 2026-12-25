@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { forkNameSchema } from "~/lib/schemas/forks.ts";
 import { m } from "~/paraglide/messages.js";
 import { forkTargetsQuery } from "~/queries/forks.ts";
-import { forkNameSchema } from "~/server/fns/forks.ts";
 import { mutationErrorText } from "../mutation-error.ts";
 import { Button } from "../ui/button.tsx";
 import { SelectField, TextField } from "../ui/field.tsx";

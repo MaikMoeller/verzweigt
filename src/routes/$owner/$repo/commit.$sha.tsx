@@ -1,16 +1,19 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
-import { z } from "zod";
+import { FolderTree } from "lucide-react";
 import { Avatar } from "~/components/Avatar.tsx";
+import { CopyButton } from "~/components/CloneButton.tsx";
 import { DiffSummary, DiffTruncated, DiffViewSwitch } from "~/components/DiffNotices.tsx";
 import { DiffViewer } from "~/components/DiffViewer.tsx";
 import { RelativeTime } from "~/components/RelativeTime.tsx";
+import { buttonVariants } from "~/components/ui/button.tsx";
 import { commitBody, commitTitle, shortSha } from "~/lib/format.ts";
+import { oneOf, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { commitQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({ view: z.enum(["split", "unified"]).default("unified").catch("unified") });
+const searchSchema = searchParams({ view: oneOf(["split", "unified"], "unified") });
 
 export const Route = createFileRoute("/$owner/$repo/commit/$sha")({
   validateSearch: searchSchema,
@@ -63,9 +66,18 @@ function CommitPage() {
                 ))}
               </span>
             ) : null}
-            <span>
+            <span className="flex items-center gap-1.5">
               {m.commit_label()} <span className="font-mono text-foreground">{shortSha(commit.sha)}</span>
+              <CopyButton text={() => commit.sha} label={m.commit_copy_sha()} />
             </span>
+            <Link
+              to="/$owner/$repo/tree/$"
+              params={{ owner: params.owner, repo: params.repo, _splat: commit.sha }}
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <FolderTree aria-hidden="true" />
+              {m.commit_browse_files()}
+            </Link>
           </span>
         </div>
       </section>
@@ -74,7 +86,8 @@ function CommitPage() {
         <DiffViewSwitch view={view} />
       </div>
       <DiffTruncated truncated={commit.truncated} omitted={commit.omitted} />
-      <DiffViewer origin={{ ...params, sha: commit.sha }} files={commit.files} mode={view} />
+      {/* Zugeklappte Dateien und die Suche im Baum gelten nur für diesen Commit */}
+      <DiffViewer key={commit.sha} origin={{ ...params, sha: commit.sha }} files={commit.files} mode={view} />
     </div>
   );
 }

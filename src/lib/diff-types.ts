@@ -12,6 +12,8 @@ export type DiffFile = {
   generated: boolean;
   /** Patch nicht mitgeschickt, sondern beim Aufklappen je Datei nachgeladen (getFilePatch) */
   deferred: boolean;
+  /** Abdruck des Patches für „angesehen“ (src/server/diff-digest.ts); ändert sich mit ihm */
+  digest: string;
   /** Unified Diff dieser Datei ab der Zeile „diff --git“; leer, wenn nachgeladen wird */
   patch: string;
 };

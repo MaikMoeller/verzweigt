@@ -147,3 +147,21 @@ test.describe("als alice", () => {
     }
   });
 });
+
+test("die Auswahl kennt auch bei über 100 Tags jeden", async ({ page }) => {
+  test.setTimeout(60_000);
+  const name = await aliceRepo(admin, "many-tags");
+  const repo = `/repos/${SEED.user}/${name}`;
+  try {
+    await admin("PATCH", repo, { private: false });
+    const names = Array.from({ length: 105 }, (_, index) => `v${index}`);
+    // Nacheinander: Auf einmal bremsen sie Forgejo so, dass gleichzeitig laufende Tests in ihre Zeitgrenze kommen
+    for (const tag_name of names) await admin("POST", `${repo}/tags`, { tag_name, target: "main" });
+    await page.goto(`/${SEED.user}/${name}`);
+    await page.getByRole("button", { name: /^Switch branch or tag/ }).click();
+    await expect(page.getByRole("option", { name: /^v\d+$/ })).toHaveCount(names.length);
+    await expect(page.getByText("Only some of them are listed.")).toHaveCount(0);
+  } finally {
+    await admin("DELETE", repo);
+  }
+});

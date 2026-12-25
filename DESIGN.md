@@ -54,6 +54,8 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
 - Grundbausteine in `src/components/ui/` im Stil von shadcn/ui auf Radix (Button, Badge, Dialog, Popover, Menü,
   Command, Input, Skeleton). Neue Bausteine zuerst dort, mit Varianten über `class-variance-authority`.
 - Icons aus `lucide-react`, 16 px, immer `aria-hidden` mit sichtbarem Text oder `aria-label` am Button.
+- Repo-Kopf auf dem Telefon: Beobachten, Stern und Klonen nur auf der Startseite des Repos; die Tabs scrollen
+  waagerecht und rücken den aktiven ins Bild.
 - Umschalter zwischen Ansichten einer Liste (offen/geschlossen, ungelesen/alle) überall gleich: `segmentClass` aus
   `src/components/ui/segmented.ts`, aktiv auf `muted`.
 - Listen mit Tastatur (Inbox, `useListKeys`): `j`/`k` setzen den echten Fokus auf den Titel der Zeile, die Zeile
@@ -70,10 +72,16 @@ Tokens setzt, jedes als `light-dark(hell, dunkel)`:
   (Prüfungen, Konflikt, Entwurf, Review, eigenes Review angefragt, Größe) in den Farben der Prüfungen
   (`CheckBits.tsx`), damit nichts nur an der Farbe hängt. Schnellfilter, die nur auf die geladene Seite wirken, stehen
   als Umschalter unter dem Kopf der Liste, mit der Zahl je Filter und einem Satz, dass sie nur die Seite betrachten.
+- Syntaxfarben im Diff wie in der Dateiansicht, zu 15 % mit der Textfarbe gemischt, damit sie auf `added` und
+  `deleted` 4,5:1 halten; die Markierung innerhalb einer Zeile steht in der Textfarbe.
+- Baum der Dateien links neben dem Diff (260 px, ab `xl`, nebeneinander ab `2xl`, klebt beim Scrollen); darunter
+  hinter dem Knopf „Dateien“ im Dialog. Bei einer einzigen Datei entfällt er.
 - Merge-Panel unter der Unterhaltung eines Pull Requests: eine Zeile je Zustand (`PanelRow`: Prüfungen, Reviews,
   geplanter Auto-Merge im Akzent, Branch hinter dem Ziel, ob und wie sich mergen lässt), Symbol in der Farbe des
   Zustands. Mergen fragt mit einem zweiten Klick nach; was sich zurücknehmen lässt (Auto-Merge planen, Branch
   aktualisieren), geht ohne Nachfrage.
+- Kopf eines offenen Pull Requests: Prüfungen, Konflikt und Reviews wie in der Liste (`StatusBits.tsx`) und ob ein
+  Issue blockiert, auf jedem Tab, mit einem Link zum Merge-Panel.
 - Zustände von Actions als Symbol mit Text für Screenreader (`RunStatusIcon`): Erfolg `added`, Fehler `deleted`,
   laufend und blockiert `warning`, wartend, abgebrochen und übersprungen `muted`; nichts dreht sich oder pulsiert,
   auch nicht beim Laufen. Logs in Geist Mono mit Zeilennummern; ANSI-Farben werden zu denselben Tokens, alles andere
@@ -107,7 +115,6 @@ erreichbar, gedrosselt; ohne interne Details), zu groß oder binär (Download st
 ## Bewusst nicht
 
 - Keine Ressourcen von fremden Servern (Schriften, Bilder, Skripte); Bilder und Avatare laufen über Verzweigt.
-- Kein Syntax-Highlighting im Diff (Bundle-Größe, `CLAUDE.md`).
 - Keine Animationen außer Farbübergängen, dem Pulsieren der Skeletons und den Übergängen von Radix; mit
   `prefers-reduced-motion: reduce` pulsiert nichts (`motion-reduce:animate-none`).
 - Keine eigene Farbe je Sprache oder Status außer den Tokens oben.

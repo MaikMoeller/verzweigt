@@ -1,16 +1,16 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, stripSearchParams } from "@tanstack/react-router";
 import { Package, Plus } from "lucide-react";
-import { z } from "zod";
 import { EmptyState } from "~/components/EmptyState.tsx";
 import { Pagination } from "~/components/Pagination.tsx";
 import { ReleaseCard } from "~/components/releases/ReleaseCard.tsx";
 import { buttonVariants } from "~/components/ui/button.tsx";
+import { pageNumber, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { releasesQuery, repoQuery } from "~/queries/index.ts";
 
-const searchSchema = z.object({ page: z.number().int().min(1).default(1).catch(1) });
+const searchSchema = searchParams({ page: pageNumber });
 
 export const Route = createFileRoute("/$owner/$repo/releases/")({
   validateSearch: searchSchema,

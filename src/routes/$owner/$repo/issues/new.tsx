@@ -1,16 +1,16 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { z } from "zod";
 import { NewIssueForm } from "~/components/issue/NewIssueForm.tsx";
 import { BLANK, TemplateChooser } from "~/components/issue/TemplateChooser.tsx";
 import type { TemplateChoice } from "~/lib/issue-templates.ts";
+import { optionalText, searchParams } from "~/lib/search-params.ts";
 import { pageTitle } from "~/lib/title.ts";
 import { m } from "~/paraglide/messages.js";
 import { issueTemplateQuery, issueTemplatesQuery } from "~/queries/issue-templates.ts";
 import { requireViewer } from "~/queries/require-viewer.ts";
 
 /** Pfad der Vorlage wie in Forgejo (`/issues/new?template=…`) oder `blank`; ohne steht hier die Auswahl */
-const searchSchema = z.object({ template: z.string().min(1).max(500).optional().catch(undefined) });
+const searchSchema = searchParams({ template: optionalText({ min: 1, max: 500 }) });
 
 /** Ob es etwas auszuwählen gibt; ohne Vorlagen und Links geht es gleich zum leeren Formular */
 const hasChoice = (choice: TemplateChoice) => choice.templates.length + choice.links.length > 0;

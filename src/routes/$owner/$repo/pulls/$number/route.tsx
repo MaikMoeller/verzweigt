@@ -3,6 +3,7 @@ import { createFileRoute, isNotFound, notFound, Outlet, redirect } from "@tansta
 import { IssueHeader } from "~/components/issue/IssueHeader.tsx";
 import { issuePermissions } from "~/components/issue/permissions.ts";
 import { ApproveButton } from "~/components/pull/ApproveButton.tsx";
+import { MergeStatus } from "~/components/pull/MergeStatus.tsx";
 import { PullSummary } from "~/components/pull/PullSummary.tsx";
 import { PullTabs } from "~/components/pull/PullTabs.tsx";
 import { toIssueNumber } from "~/lib/issue-search.ts";
@@ -52,6 +53,7 @@ function PullLayout() {
           />
         }
       />
+      <MergeStatus owner={owner} repo={repo} page={page} />
       <PullTabs owner={owner} repo={repo} pull={page.issue} />
       <Outlet />
     </div>

@@ -75,7 +75,7 @@ export const deleteArtifact = createServerFn({ method: "POST" })
 /** Höchstens so viele Eingaben; Forgejo begrenzt sie selbst (LimitDispatchInputs in modules/setting/actions.go) */
 const MAX_INPUTS = 100;
 
-export const dispatchSchema = repoSchema.extend({
+const dispatchSchema = repoSchema.extend({
   /** Nur ein Dateiname, kein Pfad: Forgejo sucht ihn im Workflow-Ordner des Refs (GetWorkflowFromCommit) */
   workflow: z
     .string()
