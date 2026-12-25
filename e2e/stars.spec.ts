@@ -56,6 +56,13 @@ test("eigene Sterne seitenweise", async ({ page }) => {
     await page.getByRole("link", { name: "Next" }).click();
     await expect(page).toHaveURL(/page=2$/);
     await expect(stars(page).getByRole("listitem")).toHaveCount(1);
+
+    // Der letzte Stern der zweiten Seite fällt weg: zurück auf die erste statt „Noch keine Sterne“
+    const last = await stars(page).getByRole("listitem").getByRole("link").first().getAttribute("href");
+    await api(login)("DELETE", `/user/starred${last}`);
+    await page.reload();
+    await expect(stars(page).getByRole("listitem")).toHaveCount(20);
+    await expect(page).toHaveURL("/user/stars");
   } finally {
     await admin("DELETE", `/admin/users/${login}?purge=true`);
   }
