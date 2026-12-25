@@ -5,6 +5,7 @@ import type { Repo } from "~/lib/types.ts";
 import { m } from "~/paraglide/messages.js";
 import { forkSyncQuery } from "~/queries/forks.ts";
 import { syncFork } from "~/server/fns/forks.ts";
+import { errorCodeOf } from "~/server/forgejo/errors.ts";
 import { mutationErrorText } from "../mutation-error.ts";
 import { Button } from "../ui/button.tsx";
 
@@ -38,11 +39,13 @@ export function ForkSyncNotice({ repo }: { repo: Repo }) {
   const update = useMutation({
     mutationFn: () => syncFork({ data: key }),
     // Dateien, Commits, README, Branches und der Stand selbst; auch nach einer Ablehnung, denn dann war er veraltet.
-    // Nicht nach einem Fehler: Ohne Sitzung verschwände mit dem Schreibrecht auch der Hinweis samt Meldung
-    onSuccess: () =>
-      client.invalidateQueries({
-        predicate: ({ queryKey }) => queryKey[1] === repo.owner && queryKey[2] === repo.name,
-      }),
+    // Nicht ohne Sitzung: Mit dem Schreibrecht verschwände auch der Hinweis samt Meldung
+    onSettled: (_, failure) =>
+      failure && errorCodeOf(failure) === "forbidden"
+        ? undefined
+        : client.invalidateQueries({
+            predicate: ({ queryKey }) => queryKey[1] === repo.owner && queryKey[2] === repo.name,
+          }),
   });
   const synced = update.data?.ok && !sync;
   const error = update.error

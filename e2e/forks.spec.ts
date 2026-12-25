@@ -254,6 +254,50 @@ test("Repo umbenannt: Fork unter dem alten Namen meldet keinen falschen Erfolg",
   }
 });
 
+test("Nach dem Forken stehen die eigenen Repos ohne Neuladen aktuell da", async ({ page }) => {
+  const w = await world("own-list");
+  try {
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.forker}`);
+    const own = page.getByRole("main").getByRole("link", { name: /^source\b/ });
+    await expect(page.getByRole("heading", { name: w.forker })).toBeVisible();
+    await expect(own).toHaveCount(0);
+    // Ohne Neuladen zur Quelle und zurück, damit die Liste im Cache bleibt
+    await page.evaluate((path) => {
+      window.history.pushState({}, "", path);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    }, `/${w.owner}/source/forks`);
+    await page.getByRole("button", { name: "New fork" }).click();
+    await form(page).getByRole("button", { name: "Create fork" }).click();
+    await expect(page).toHaveURL(`/${w.forker}/source`);
+    await page.getByRole("main").getByRole("link", { name: w.forker, exact: true }).first().click();
+    await expect(page).toHaveURL(new RegExp(`/${w.forker}/?$`));
+    await expect(own.first()).toBeVisible();
+  } finally {
+    await destroy(w);
+  }
+});
+
+test("Antwort beim Synchronisieren verloren: Die Seite zeigt den neuen Stand", async ({ page }) => {
+  const w = await world("lost-answer");
+  try {
+    await api(w.forker)("POST", `${w.source}/forks`, {});
+    await addFile(admin, w.source, "ONE.md");
+    await signIn(page, w.forker, OTHER_PASSWORD, `/${w.forker}/source`);
+    await expect(syncNotice(page)).toContainText("1 commit behind");
+    // Der Server gleicht ab, die Antwort kommt nicht an
+    await page.route("**/*", async (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      await route.fetch();
+      await route.abort();
+    });
+    await syncNotice(page).getByRole("button", { name: "Sync fork" }).click();
+    await expect(page.getByRole("link", { name: "ONE.md" }).first()).toBeVisible();
+    await expect(syncNotice(page)).not.toContainText("behind");
+  } finally {
+    await destroy(w);
+  }
+});
+
 test("Repo umbenannt: Nach dem Forken zeigt die Liste unter dem alten Namen den neuen Fork", async ({ page }) => {
   const w = await world("renamed-list");
   try {

@@ -26,10 +26,12 @@ export function useCreateFork({ owner, repo }: RepoKey) {
     mutationFn: (input: { target: string; name: string }) => createFork({ data: { owner, repo, ...input } }),
     onSuccess: async (result, input) => {
       if (!result.ok) return;
-      // Zahl und Liste der Forks an der Quelle; ohne Namen, denn die URL kann den alten oder eine andere Schreibweise haben
+      // Zahl und Liste der Forks an der Quelle, eigene Repos; ohne Namen, denn die URL kann den alten tragen
       await Promise.all([
         client.invalidateQueries({ queryKey: ["repo"] }),
         client.invalidateQueries({ queryKey: ["forks"] }),
+        client.invalidateQueries({ queryKey: ["dashboard"] }),
+        client.invalidateQueries({ queryKey: ["repos"] }),
       ]);
       await navigate({ to: "/$owner/$repo", params: { owner: input.target, repo: input.name } });
     },
